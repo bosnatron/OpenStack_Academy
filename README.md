@@ -4,6 +4,25 @@ A local Dancer2 learning website with a chess entrance challenge and lessons.
 The personal Bright Vale assistant is a separate project. Academy_Agent is a
 separate, manually started visitor monitor; it is not a chat assistant.
 
+## Start on macOS (port 5001)
+
+If the project is in `~/Projects/OpenStack_Academy` and your Perl dependencies
+are in `~/perl5`, paste the whole block into a new Terminal window.
+
+```sh
+cd ~/Projects/OpenStack_Academy
+export PERL5LIB="$HOME/perl5/lib/perl5"
+DANCER_APPHANDLER=PSGI ~/perl5/bin/plackup -s HTTP::Server::PSGI -Ilib --host 127.0.0.1 --port 5001 bin/app.psgi
+```
+
+Keep Terminal open and visit [http://127.0.0.1:5001/](http://127.0.0.1:5001/).
+The chess entrance should appear. To stop the server, press **Control+C** in
+that same Terminal window.
+
+If you see `Can't locate Plack/Runner.pm in @INC`, run the `export` line in
+the same window as `plackup`. It tells Perl where to find the modules for
+this session. If the error persists, check that Plack is installed in `~/perl5`.
+
 ## Offline chess entrance
 
 The chess entrance now runs without external downloads. Chessground is built
