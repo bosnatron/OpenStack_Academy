@@ -1,103 +1,136 @@
-Learning
-OpenStack Academy
+# Perl Academy
 
-An educational website built with Perl and Dancer2, covering Linux and open-source tools.
+A local Dancer2 learning website with a chess entrance challenge and lessons.
+The personal Bright Vale assistant is a separate project. Academy_Agent is a
+separate, manually started visitor monitor; it is not a chat assistant.
 
-## Lessons
+## Start on macOS (port 5001)
 
-1. Linux installation
-2. Linux commands
-3. Vim
-4. Apache
-5. MariaDB and MySQL
-6. Perl
-7. CPAN
-8. Dancer2
-9. Git and GitHub
+If the project is in `~/Projects/Perl_Academy` and your Perl dependencies
+are in `~/perl5`, paste the whole block into a new Terminal window.
 
-The homepage also includes interactive mate-in-three chess puzzles.
-
-## Run locally
-
-You need Perl and the following modules:
-
-- Dancer2
-- Template Toolkit
-- YAML
-- Plack
-
-If you have `cpanm`, install the dependencies from the repository directory:
-
-```bash
-cpanm --installdeps . Template YAML Plack
+```sh
+cd ~/Projects/Perl_Academy
+export PERL5LIB="$HOME/perl5/lib/perl5"
+DANCER_APPHANDLER=PSGI ~/perl5/bin/plackup -s HTTP::Server::PSGI -Ilib --host 127.0.0.1 --port 5001 bin/app.psgi
 ```
 
-Start the application:
+Keep Terminal open and visit [http://127.0.0.1:5001/](http://127.0.0.1:5001/).
+The chess entrance should appear. To stop the server, press **Control+C** in
+that same Terminal window.
 
-```bash
-export DANCER_APPHANDLER=PSGI
-plackup -s HTTP::Server::PSGI -Ilib \
-  --host 127.0.0.1 --port 5000 bin/app.psgi
+If you see `Can't locate Plack/Runner.pm in @INC`, run the `export` line in
+the same window as `plackup`. It tells Perl where to find the modules for
+this session. If the error persists, check that Plack is installed in `~/perl5`.
+
+## Offline chess entrance
+
+The chess entrance now runs without external downloads. Chessground is built
+from the owner's `bosnatron/chessground` fork; chess.js, board styles and piece
+graphics are also served locally. The X button works independently of chess
+loading. No additional runtime installation is needed for these browser assets.
+See [sources, rebuild instructions and offline tests](docs/offline-chess.md).
+
+## Chess entrance validation
+
+The server uses `Chess::Rep` 0.8+ to replay legal moves from the catalog's
+starting position and check mate after three solver moves. Equivalent winning
+lines are accepted, including either rook capturing on f8 in puzzle
+`mate-three-09tn6`. The browser and server share one puzzle catalog; a browser
+claim of checkmate alone cannot unlock lessons.
+
+Install the additional dependency once with the Perl used to run Perl Academy:
+
+```sh
+PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}" \
+PERL_MM_OPT="INSTALL_BASE=$HOME/perl5" \
+/usr/bin/perl -MCPAN -e 'install "Chess::Rep"'
 ```
 
-Open http://127.0.0.1:5000 in your browser.
+See [chess validation, tests and adding puzzles](docs/chess-validation.md).
 
-No database, OpenStack installation, or application credentials are required.
+## Run the website and collect visitor activity
 
-## Run tests
+Install the dependencies from `cpanfile` using your normal Perl environment.
+Plack, DBI and DBD::SQLite must be available. From this repository:
 
-From the repository directory:
-
-```bash
-DANCER_APPHANDLER=PSGI prove -lr t
+```sh
+ACADEMY_VISITOR_DB="$PWD/data_local/academy-visitors.sqlite" DANCER_APPHANDLER=PSGI plackup -s HTTP::Server::PSGI -Ilib --host 127.0.0.1 -p 5001 bin/app.psgi
 ```
 
-The existing suite contains 13 tests across two test files.
+The collector creates that separate private SQLite file and parent directory
+when the website starts. `data_local/`, database files and backups are ignored
+by Git. Use the same path for the monitoring agent. Do not point it at the
+personal BV conversation database. Without `ACADEMY_VISITOR_DB`, collection is
+disabled and the existing website still runs normally.
 
-**Note:** Set `DANCER_APPHANDLER=PSGI` when running tests. Without it, importing the application can start a development server.
+In another terminal, start the source copy in `Projects/Academy_Agent`:
 
-## Run with Docker
-
-The Docker deployment files are currently on the
-[`codex/render-deployment`](https://github.com/bosnatron/OpenStack_Academy/tree/codex/render-deployment)
-branch.
-
-From a checkout containing those files:
-
-```bash
-docker build -t openstack-academy .
-docker run --rm -p 10000:10000 openstack-academy
+```sh
+perl /Users/BOSNATRON/Projects/Academy_Agent/bin_local/academy-agent.pl --project-root /Users/BOSNATRON/Projects/Perl_Academy
 ```
 
-Open http://127.0.0.1:10000 in your browser.
+Open http://127.0.0.1:8084/ for the private monitoring dashboard. It reads the
+website's database without modifying it and requires no chat model. Both
+processes stop with Ctrl+C; no automatic startup or restart is installed.
 
-## Deployment
+## What is recorded
 
-The deployment branch includes:
+- Anonymous browser registrations, correlated using a hashed browser label.
+- Requested paths, HTTP methods/statuses and timestamps, including chess-unlock requests.
+- Time until response headers are ready, including delayed PSGI responses.
+- Successful HTML GET page views, request counts, recent browsers and HTTP errors.
 
-- `Dockerfile` — installs dependencies, runs tests, and starts Starman.
-- `.dockerignore` — excludes local files from the image.
-- `render.yaml` — describes a Render web service using its Free plan.
-- `DEPLOYMENT.md` — deployment instructions.
+Query strings, request bodies, authorization headers and full visitor-cookie
+values are not stored in activity events. Browser labels are not verified
+people. HTTP requests do not reveal every click, typed text or exact time on a
+page. Collection errors are reported in the website terminal; activity logging
+failure does not replace a successful website response with an error. Events
+are append-only; an explicit retention/archive policy can be chosen later.
 
-Hosting has been prepared and tested locally in Docker. No public deployment has been completed.
+The normal Plack entry point owns startup. Loading `Web.pm` does not itself
+start another HTTP server. The collector and cookie registry remain Perl Academy
+modules, separate from the personal BV runtime.
 
-Render controls free-plan availability, account verification, and usage limits. Review its current terms before deploying. A host-provided `*.onrender.com` address can be used without purchasing a custom domain.
+## No chat or assistant connection
 
-## Chess widget
+Perl Academy is an educational website. It has no chat interface or assistant
+connection. The former Smart_Chat placeholder, legacy chat page and unused API
+routes have been removed. Academy_Agent remains a separate visitor monitor.
 
-The chess widget uses:
+## Shared Perl Academy appearance
 
-- Chessground and chess.js, loaded from `esm.sh`
-- Chessground styles, loaded from `cdn.jsdelivr.net`
-- A local puzzle catalog at `public/data/mate-in-three.json`
+The shared layout uses the black and green design from
+`bosnatron.github.io/linux.html` (reference commit `3fdf699`). All nine lesson
+pages use `public/css/style.css` and `public/js/terminal-theme.js`, including
+the background gears and the same Slackware penguin fixed at the bottom left.
+The Slackware penguin is served from `public/images/slackware-mascot.svg`,
+including the welcome screen and chess entrance, so displaying it does not
+require a request to Wikimedia. Source and licensing are recorded in
+`docs/mascot-source.md`. Reduced-motion preferences disable gear rotation.
 
-Browser access to those external services is required.
+Lesson topic headings have one shared size (`--topic-size: 1.5rem`) and bold
+weight (700). Change that variable to resize them together. The homepage chess
+component keeps its original styling, puzzle data, and unlock behavior.
+Lesson files are content fragments inside `views/layouts/main.tt`; avoid adding
+page-wide styles or another HTML/head/body document inside a lesson.
 
-Puzzle data comes from the [Lichess CC0 puzzle database](https://database.lichess.org/).
-See the [Chessground repository](https://github.com/lichess-org/chessground)
-for its GPL-3.0-or-later license.
+Validation on 22 November 2026: the Perl suite passed (8 files, 146 tests),
+including missing chat routes and local image delivery. Chromium checked 26
+page states at desktop and phone widths, completed the chess challenge at both
+widths, and followed all 38 forward/back lesson-navigation links. The penguin
+loaded locally in every state without horizontal overflow. External requests
+were blocked during the latest check; all chess libraries and styles were served
+by Perl Academy itself, without cache fixtures or CDN access.
 
-## Known setup issue
+Lesson navigation is rendered once by the shared layout, after the complete
+lesson: Previous at the left and Next at the right. The unlocked lesson index
+has Next to start Step01; Step09 finishes at the index. The locked chess
+entrance has no back arrow or lesson navigation.
 
-`Makefile.PL` references a missing `lib/MyApp.pm` file. Use the dependency installation and direct test commands above instead of relying on that build file.
+The displayed site name is **Perl Academy**. The repository and local folder are named
+`Perl_Academy`.
+
+The footer links to `/license.html`, documenting the existing `perl` license
+declaration in `Makefile.PL`, Chessground's GPL-3.0-or-later license, and the
+penguin's source. Third-party credits remain intact.

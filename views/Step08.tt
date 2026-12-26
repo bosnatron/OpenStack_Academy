@@ -1,136 +1,19 @@
-  
-<!-- Grab jQuery from a CDN, fall back to local if necessary -->
-<script src="//code.jquery.com/jquery-2.1.4.min.js"></script>
-<script type="text/javascript">/* <![CDATA[ */
-    !window.jQuery && document.write('<script type="text/javascript" src="http://www.perl.ba:5000"><\/script>')
-/* ]]> */</script>
+<section class="academy-lesson" lang="bs">
+<div class="academy"><article class="lesson"><p>Perl Academy · Lekcija 8</p><h1>Dancer2 – web aplikacije u Perlu</h1><p><strong>Dancer2</strong> je Perl okvir za izradu web aplikacija. Omogućava da jednostavno povežeš URL adresu s Perl kodom koji priprema odgovor.</p><h2>Osnovna aplikacija</h2><p>Instalacija (ako koristiš <code>cpanm</code>):</p><pre><code>cpanm Dancer2</code></pre><p>Sačuvaj ovaj kod u datoteku <code>app.pl</code>:</p><pre><code>use strict;
+use warnings;
+use Dancer2;
 
-</head>
-<body>
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    
-    
-    
-    <meta name="description" content="" />
-    <meta name="author" content="" />
+get '/' =&gt; sub {
+    return 'Dobro došli u Akademiju!';
+};
 
-    <title>Linux</title>
+get '/pozdrav/:ime' =&gt; sub {
+    my $ime = route_parameters-&gt;get('ime');
+    return "Zdravo, $ime!";
+};
 
-    <!-- Bootstrap core CSS -->
-    <link href="/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/css/bootstrap-theme.min.css" rel="stylesheet">
-
-    <!-- Custom styles for this template -->
-    <link href="/css/theme.css" rel="stylesheet">
-  </head>
-
-  <body role="document">
-  
-  	
-  
-  
-  <div id="page">
-<div id ="sidebar">
-<ul id="sidebar-items">  
-
-    
-    
-    
-    <a class="navbar-brand" href="/" title="Home"><input type='submit' value='Home' /></a>
-    
-    <link href="https://maxcdn.bootstrapcdn.com/bootswatch/3.3.7/readable/bootstrap.min.css" rel="stylesheet">
-    
-    
-	<p>
-	<a class="btn btn-primary btn-lg" href="http://perldancer.org/quickstart" role="button">Dancer2</a>
-	
-	</p>
-    
-    
-    
-
-
-
-<style>
-body {
-    background-color: lightblue;
-}
-</style>
-
-<body>
-
-
-    <div class="container theme-showcase" role="main">
-
-      <!-- Main jumbotron for a primary marketing message or call to action -->
-      <div class="jumbotron">
-        <h1>Dancer2</h1>
-        <head>
-<style>
-p {
-    text-align: center;
-    color: red;
-} 
-</style>
-</head>
-<body>
-<p>Dancer2</p>
-  </body>      
-        <h2 class="featured-subtitle">Dancer2</h2>
-
-
-			   				
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-			   		
-
-      </div>
-
-    </div> <!-- /container -->
-    <h3>Sledeci korak</h3>
-           
-
- <a class="navbar-brand" href="" title="GitHub"> <input type='hidden' name='path' value=''/>
- <form action='/Step09' method='POST'><input type='submit' value='GitHub' /> 
- </a>
-    
-
-
-    <!-- Bootstrap core JavaScript
-    ================================================== -->
-    <!-- Placed at the end of the document so the pages load faster -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
-    <script>window.jQuery || document.write('<script src="/javascripts/jquery-2.2.0.min.js"><\/script>')</script>
-    <script src="/javascripts/bootstrap.min.js"></script> 
-  </body>
-</html>
-
-
-
-
-
-
-
-
-    
-
-
-   
+start;</code></pre><p>Pokreni aplikaciju:</p><pre><code>perl app.pl</code></pre><p>Otvori adresu koju server prikaže u Terminalu. Ruta <code>/</code> prikazuje početnu poruku, a <code>/pozdrav/Amina</code> koristi vrijednost iz URL-a.</p><h2>GET i POST</h2><p><code>GET</code> se obično koristi za prikaz podataka, a <code>POST</code> za slanje podataka iz obrasca.</p><pre><code>post '/poruka' =&gt; sub {
+    my $tekst = body_parameters-&gt;get('tekst') // '';
+    return "Primljena poruka: $tekst";
+};</code></pre><p>Za stvarne aplikacije potrebno je provjeravati ulazne podatke, voditi računa o sigurnosti i pravilno prikazivati korisnički tekst u HTML-u. <strong>Vježba:</strong> dodaj rutu <code>/o-nama</code> koja prikazuje kratku poruku o tvojoj aplikaciji.</p><nav aria-label="Ostale lekcije" class="links"><a href="/Step06">Perl</a><a href="/Step07">CPAN</a><a aria-current="page" href="/Step08">Dancer2</a><a href="/Step09">Git i GitHub</a></nav></article></div>
+</section>

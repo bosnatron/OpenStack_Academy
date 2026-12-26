@@ -1,30 +1,31 @@
-<section class="academy-gate" aria-label="Academy chess entrance">
-  <div class="academy-gate-heading"><span>♟️ OPENSTACK ACADEMY</span><span>Entrance challenge</span></div>
+<% IF !unlocked %>
+<section class="academy-gate" aria-label="Perl Academy chess entrance">
+  <div class="academy-gate-heading"><span>♟️ BOSNATRON / PERL ACADEMY</span><span>Entrance challenge</span></div>
   <div class="academy-board-wrap">
     <div id="academy-chessboard" class="academy-chessboard" tabindex="-1" aria-label="Chessground chessboard"></div>
     <div id="academy-welcome" class="academy-welcome">
       <div class="academy-welcome-panel">
         <button id="academy-welcome-close" class="academy-welcome-close" type="button" aria-label="Close welcome message and reveal chessboard">×</button>
-        <h1>Welcome to OpenStack Academy!</h1>
+        <h1>Welcome to Perl Academy!</h1>
         <p class="academy-welcome-lead">Solve the chess challenge to earn your access key.</p>
         <p>Checkmate in 3 moves.</p>
         <p class="academy-welcome-help">Click X to reveal the chessboard and begin.</p>
       </div>
     </div>
   </div>
-  <p id="academy-board-status" class="academy-board-status">Loading checkmate-in-three puzzles…</p>
-  <button id="academy-board-reset" type="button">Next checkmate-in-three puzzle</button>
-  <p class="academy-chess-credit">♟️ Mate-in-three puzzles from the <a href="https://database.lichess.org/">Lichess CC0 puzzle database</a>. Powered by Chessground. Special thanks to the developers and contributors of <a href="https://lichess.org">Lichess</a>. GPL-3.0-or-later · <a href="https://github.com/lichess-org/chessground#readme">Original README</a> · <a href="https://github.com/lichess-org/chessground/blob/master/LICENSE">License</a> · <a href="https://github.com/bosnatron/chessground">Our fork</a> · <a href="https://github.com/bosnatron/OpenStack_Academy">Academy source</a>.</p>
+  <p id="academy-board-status" class="academy-board-status">Solve checkmate in three. Three attempts per puzzle.</p>
+  <p class="academy-chess-credit">♟️ Powered by Chessground. Special thanks to the developers and contributors of <a href="https://lichess.org">Lichess</a>. GPL-3.0-or-later · <a href="https://github.com/lichess-org/chessground#readme">Original README</a> · <a href="https://github.com/lichess-org/chessground/blob/master/LICENSE">License</a> · <a href="https://github.com/bosnatron/chessground">Our fork</a> · <a href="https://github.com/bosnatron/Perl_Academy">Perl Academy source</a>.</p>
 </section>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lichess-org/chessground@10.5.0/assets/chessground.base.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lichess-org/chessground@10.5.0/assets/chessground.brown.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lichess-org/chessground@10.5.0/assets/chessground.cburnett.css">
-<script type="module" src="/js/academy-chess.js"></script>
+<link rel="stylesheet" href="/vendor/chessground/chessground.base.css">
+<link rel="stylesheet" href="/vendor/chessground/chessground.brown.css">
+<link rel="stylesheet" href="/vendor/chessground/chessground.cburnett.css">
+<script src="/js/academy-chess-entry.js?v=offline-1" defer></script>
 
+<% ELSE %>
 <section class="hero">
   <p class="eyebrow">Open-source technology education</p>
   <h1>Learn by building.</h1>
-  <p>OpenStack Academy offers practical lessons in Linux, development, databases, and open-source tools.</p>
+  <p>Perl Academy offers practical lessons in Linux, development, databases, and open-source tools.</p>
   <p class="motto">TIMTOWTDI — With Perl, hard jobs are possible.</p>
 </section>
 <section aria-labelledby="lessons-title">
@@ -41,3 +42,4 @@
     <li><a href="/Step09"><strong>Git and GitHub</strong><span>Track and share code</span></a></li>
   </ol>
 </section>
+<% END %>
