@@ -1,4 +1,5 @@
 {
+  "name": "perl-academy-offline-build",
   "dependencies": {
     "chess.js": "1.4.0",
     "esbuild": "0.28.1"

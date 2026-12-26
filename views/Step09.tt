@@ -1,5 +1,5 @@
 <section class="academy-lesson" lang="bs">
-<div class="academy"><article class="lesson"><p>Bosnatron Academy · Lekcija 9</p><h1>Git i GitHub – kontrola verzija</h1><p><strong>Git</strong> prati historiju izmjena u projektu na tvom računaru. <strong>GitHub</strong> je online platforma na kojoj možeš čuvati Git repozitorije i sarađivati s drugim programerima.</p><h2>Prvi repozitorij</h2><pre><code>mkdir moj-projekat
+<div class="academy"><article class="lesson"><p>Perl Academy · Lekcija 9</p><h1>Git i GitHub – kontrola verzija</h1><p><strong>Git</strong> prati historiju izmjena u projektu na tvom računaru. <strong>GitHub</strong> je online platforma na kojoj možeš čuvati Git repozitorije i sarađivati s drugim programerima.</p><h2>Prvi repozitorij</h2><pre><code>mkdir moj-projekat
 cd moj-projekat
 git init
 git status

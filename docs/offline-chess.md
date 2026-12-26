@@ -1,6 +1,6 @@
 # Local chess entrance
 
-Academy serves the board JavaScript, rules library, styles, piece graphics,
+Perl Academy serves the board JavaScript, rules library, styles, piece graphics,
 puzzle catalog and penguin from its own HTTP server. A fresh browser can solve
 the entrance and unlock lessons without contacting a CDN. The local Dancer2
 server must still be running. External lesson links and externally hosted
@@ -37,7 +37,7 @@ The server still validates the legal mating sequence; no client bypass was added
 ## Rebuilding (maintainers only)
 
 Obtain a clean checkout of the owner's Chessground fork at the revision above.
-From Academy's root, with Node/npm available:
+From Perl Academy's root, with Node/npm available:
 
 ```sh
 npm ci --prefix tools/chess-assets --ignore-scripts
@@ -53,7 +53,7 @@ those asset hashes unchanged. Node modules are ignored and are not shipped.
 ## Verification
 
 `prove -Ilib t` verifies server validation and byte-identical local asset delivery.
-With Playwright/Chromium installed, run against a disposable Academy server:
+With Playwright/Chromium installed, run against a disposable Perl Academy server:
 
 ```sh
 python t/browser/chess_offline.py --base-url http://127.0.0.1:5102 --chromium /usr/bin/chromium
@@ -63,4 +63,4 @@ Four fresh contexts block all external requests without substituting libraries:
 both rook finishes open lessons, X works with a missing library, and X works
 with a failed catalog request. Failure cases leave the lesson gate locked.
 Additional Chromium navigation checks cover 26 page states and 38 links at
-desktop and phone widths, using only Academy-served chess assets.
+desktop and phone widths, using only Perl Academy-served chess assets.

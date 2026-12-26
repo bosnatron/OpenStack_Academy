@@ -12,7 +12,7 @@
   });
 
   import('/js/academy-chess.js?v=offline-1').catch(error => {
-    notice.textContent = 'Unable to load the local chess files. Please refresh after restarting Academy.';
-    console.error('Academy chess loading failed:', error);
+    notice.textContent = 'Unable to load the local chess files. Please refresh after restarting Perl Academy.';
+    console.error('Perl Academy chess loading failed:', error);
   });
 })();

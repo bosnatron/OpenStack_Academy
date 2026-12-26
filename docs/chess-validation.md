@@ -31,13 +31,13 @@ Both sides read `public/data/mate-in-three.json` (schema 2). Each puzzle has:
 
 The server validates example solutions at startup. The browser verifies them
 too and uses the examples to guide its opponent. There is no second hardcoded
-solution table to update when adding puzzles. Restart Academy after changing
+solution table to update when adding puzzles. Restart Perl Academy after changing
 the catalog, and reload the page to obtain the same catalog in the browser.
 Retain the source and licensing information for added puzzles.
 
 ## Installation and verification
 
-Install the `Chess::Rep` requirement using Academy's Perl before restarting;
+Install the `Chess::Rep` requirement using Perl Academy's Perl before restarting;
 the README includes the Mac command. It is declared in both `cpanfile` and
 `Makefile.PL`. No Node process or external model is needed for server validation.
 
@@ -50,5 +50,5 @@ Chromium also completed both finishes through actual board clicks: `f1f8` at
 desktop width and `e8f8` at phone width. Both displayed congratulations and
 opened the lesson index. The browser check covered 26 page states and 38 lesson
 navigation clicks. The latest cloud test blocks external requests and loads the real bundled
-chess.js/Chessground packages and styles directly from Academy. See
+chess.js/Chessground packages and styles directly from Perl Academy. See
 [offline chess](offline-chess.md) for provenance and reproducible browser checks.

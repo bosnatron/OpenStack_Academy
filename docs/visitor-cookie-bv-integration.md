@@ -1,6 +1,6 @@
-# Academy visitor collection and Academy_Agent
+# Perl Academy visitor collection and Academy_Agent
 
-The collector belongs to OpenStack_Academy. Personal Bright Vale is not a
+The collector belongs to Perl_Academy. Personal Bright Vale is not a
 visitor service and its database is never a monitoring source.
 
 Set `ACADEMY_VISITOR_DB` to a private local SQLite path before manually
@@ -34,5 +34,5 @@ not include full streaming transfer or time spent reading. No automatic bans,
 deletion, service launch or restart is enabled. Data remains local and ignored
 by Git. Choose a retention/archive policy separately before sustained public use.
 
-Academy has no chat or assistant connection. The former Smart_Chat placeholder
+Perl Academy has no chat or assistant connection. The former Smart_Chat placeholder
 and unused chat routes were removed; Academy_Agent only monitors visitor activity.

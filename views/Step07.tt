@@ -1,5 +1,5 @@
 <section class="academy-lesson" lang="bs">
-<div class="academy"><article class="lesson"><p>Bosnatron Academy · Lekcija 7</p><h1>CPAN – Perl moduli</h1><p><strong>CPAN</strong> (Comprehensive Perl Archive Network) je velika zbirka Perl modula. Modul je gotova biblioteka koju možeš koristiti umjesto da sve pišeš od početka.</p><h2>Pretraživanje i instalacija</h2><p>Module možeš pronaći na <a href="https://metacpan.org/">MetaCPAN-u</a>. U Terminalu možeš koristiti standardni CPAN klijent:</p><pre><code>cpan App::cpanminus
+<div class="academy"><article class="lesson"><p>Perl Academy · Lekcija 7</p><h1>CPAN – Perl moduli</h1><p><strong>CPAN</strong> (Comprehensive Perl Archive Network) je velika zbirka Perl modula. Modul je gotova biblioteka koju možeš koristiti umjesto da sve pišeš od početka.</p><h2>Pretraživanje i instalacija</h2><p>Module možeš pronaći na <a href="https://metacpan.org/">MetaCPAN-u</a>. U Terminalu možeš koristiti standardni CPAN klijent:</p><pre><code>cpan App::cpanminus
 cpan JSON::PP</code></pre><p>Ako je <code>cpanm</code> instaliran, instalacija je kraća:</p><pre><code>cpanm Try::Tiny
 perl -MTry::Tiny -e 'print "Modul je dostupan\n"'</code></pre><p>Na nekim računarima potrebne su dodatne dozvole ili lokalna Perl instalacija. Nemoj nasumično koristiti <code>sudo</code>.</p><h2>Korištenje modula</h2><pre><code>use strict;
 use warnings;

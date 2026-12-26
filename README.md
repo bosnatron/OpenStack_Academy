@@ -1,4 +1,4 @@
-# Bosnatron Academy
+# Perl Academy
 
 A local Dancer2 learning website with a chess entrance challenge and lessons.
 The personal Bright Vale assistant is a separate project. Academy_Agent is a
@@ -6,11 +6,11 @@ separate, manually started visitor monitor; it is not a chat assistant.
 
 ## Start on macOS (port 5001)
 
-If the project is in `~/Projects/OpenStack_Academy` and your Perl dependencies
+If the project is in `~/Projects/Perl_Academy` and your Perl dependencies
 are in `~/perl5`, paste the whole block into a new Terminal window.
 
 ```sh
-cd ~/Projects/OpenStack_Academy
+cd ~/Projects/Perl_Academy
 export PERL5LIB="$HOME/perl5/lib/perl5"
 DANCER_APPHANDLER=PSGI ~/perl5/bin/plackup -s HTTP::Server::PSGI -Ilib --host 127.0.0.1 --port 5001 bin/app.psgi
 ```
@@ -39,7 +39,7 @@ lines are accepted, including either rook capturing on f8 in puzzle
 `mate-three-09tn6`. The browser and server share one puzzle catalog; a browser
 claim of checkmate alone cannot unlock lessons.
 
-Install the additional dependency once with the Perl used to run Academy:
+Install the additional dependency once with the Perl used to run Perl Academy:
 
 ```sh
 PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}" \
@@ -67,7 +67,7 @@ disabled and the existing website still runs normally.
 In another terminal, start the source copy in `Projects/Academy_Agent`:
 
 ```sh
-perl /Users/BOSNATRON/Projects/Academy_Agent/bin_local/academy-agent.pl --project-root /Users/BOSNATRON/Projects/OpenStack_Academy
+perl /Users/BOSNATRON/Projects/Academy_Agent/bin_local/academy-agent.pl --project-root /Users/BOSNATRON/Projects/Perl_Academy
 ```
 
 Open http://127.0.0.1:8084/ for the private monitoring dashboard. It reads the
@@ -89,16 +89,16 @@ failure does not replace a successful website response with an error. Events
 are append-only; an explicit retention/archive policy can be chosen later.
 
 The normal Plack entry point owns startup. Loading `Web.pm` does not itself
-start another HTTP server. The collector and cookie registry remain Academy
+start another HTTP server. The collector and cookie registry remain Perl Academy
 modules, separate from the personal BV runtime.
 
 ## No chat or assistant connection
 
-Academy is an educational website. It has no chat interface or assistant
+Perl Academy is an educational website. It has no chat interface or assistant
 connection. The former Smart_Chat placeholder, legacy chat page and unused API
 routes have been removed. Academy_Agent remains a separate visitor monitor.
 
-## Shared Academy appearance
+## Shared Perl Academy appearance
 
 The shared layout uses the black and green design from
 `bosnatron.github.io/linux.html` (reference commit `3fdf699`). All nine lesson
@@ -121,15 +121,15 @@ page states at desktop and phone widths, completed the chess challenge at both
 widths, and followed all 38 forward/back lesson-navigation links. The penguin
 loaded locally in every state without horizontal overflow. External requests
 were blocked during the latest check; all chess libraries and styles were served
-by Academy itself, without cache fixtures or CDN access.
+by Perl Academy itself, without cache fixtures or CDN access.
 
 Lesson navigation is rendered once by the shared layout, after the complete
 lesson: Previous at the left and Next at the right. The unlocked lesson index
 has Next to start Step01; Step09 finishes at the index. The locked chess
 entrance has no back arrow or lesson navigation.
 
-The displayed site name is **Bosnatron Academy**. The repository and local
-folder remain `OpenStack_Academy`, so existing paths and launch commands work.
+The displayed site name is **Perl Academy**. The repository and local folder are named
+`Perl_Academy`.
 
 The footer links to `/license.html`, documenting the existing `perl` license
 declaration in `Makefile.PL`, Chessground's GPL-3.0-or-later license, and the

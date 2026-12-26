@@ -70,7 +70,7 @@ sub wrap {
                 method=>$env->{REQUEST_METHOD}, path=>$env->{PATH_INFO}, status=>$status,
                 response_ready_ms=>$ms, is_page=>(($env->{REQUEST_METHOD}//'') eq 'GET'
                     && $status>=200 && $status<300 && $type =~ m{\Atext/html(?:;|\z)}i) ? 1 : 0); 1 };
-            warn "Academy visitor activity could not be recorded\n" unless $ok;
+            warn "Perl Academy visitor activity could not be recorded\n" unless $ok;
         };
         my $response = eval { $app->($env) };
         if (my $failure = $@) { $record->(); die $failure; }

@@ -1,5 +1,5 @@
 <section class="academy-lesson" lang="bs">
-<div class="academy"><article class="lesson"><p>Bosnatron Academy · Lekcija 8</p><h1>Dancer2 – web aplikacije u Perlu</h1><p><strong>Dancer2</strong> je Perl okvir za izradu web aplikacija. Omogućava da jednostavno povežeš URL adresu s Perl kodom koji priprema odgovor.</p><h2>Osnovna aplikacija</h2><p>Instalacija (ako koristiš <code>cpanm</code>):</p><pre><code>cpanm Dancer2</code></pre><p>Sačuvaj ovaj kod u datoteku <code>app.pl</code>:</p><pre><code>use strict;
+<div class="academy"><article class="lesson"><p>Perl Academy · Lekcija 8</p><h1>Dancer2 – web aplikacije u Perlu</h1><p><strong>Dancer2</strong> je Perl okvir za izradu web aplikacija. Omogućava da jednostavno povežeš URL adresu s Perl kodom koji priprema odgovor.</p><h2>Osnovna aplikacija</h2><p>Instalacija (ako koristiš <code>cpanm</code>):</p><pre><code>cpanm Dancer2</code></pre><p>Sačuvaj ovaj kod u datoteku <code>app.pl</code>:</p><pre><code>use strict;
 use warnings;
 use Dancer2;
 

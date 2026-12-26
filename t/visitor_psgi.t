@@ -12,7 +12,7 @@ test_psgi app=>$app,client=>sub {
     my ($cb)=@_;
     my $home=$cb->(GET '/');is($home->code,200,'actual PSGI entrypoint serves the homepage');
     my ($cookie)=grep {/\Aacademy_visitor=/} $home->header('Set-Cookie');
-    ok($cookie,'actual website response includes the Academy visitor cookie');
+    ok($cookie,'actual website response includes the Perl Academy visitor cookie');
     ($cookie)=split /;/,$cookie;
     is($cb->(GET '/css/style.css',Cookie=>$cookie)->code,200,'static activity is served through the collector');
     is($cb->(POST '/api/chess/unlock',Cookie=>$cookie,Content_Type=>'application/json',Content=>'{}')->code,400,

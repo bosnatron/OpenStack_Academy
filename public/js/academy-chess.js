@@ -1,4 +1,4 @@
-// Academy entrance: three legal solver moves, with automatic opponent defense.
+// Perl Academy entrance: three legal solver moves, with automatic opponent defense.
 // Chessground is the UI; chess.js validates legal moves and checkmate.
 import { Chessground } from '/vendor/chessground/chessground.js';
 import { Chess } from '/vendor/chess.js/chess.js';
@@ -33,7 +33,7 @@ const notice = document.getElementById('academy-board-status');
 if (board && notice) {
   try {
     const puzzles = await loadPuzzles();
-    console.info('Academy checkmate-in-three puzzles loaded:', puzzles.map(p => p.id));
+    console.info('Perl Academy checkmate-in-three puzzles loaded:', puzzles.map(p => p.id));
     // A fresh page visit starts with a random challenge; only the three
     // attempts within this loaded challenge retain the same position.
     const forcedNext = sessionStorage.getItem('academy-next-on-failure');
@@ -249,7 +249,7 @@ if (board && notice) {
     });
 
     // After server confirmation, replace the chess challenge with a centered
-    // congratulations screen for three seconds, then open the Academy.
+    // congratulations screen for three seconds, then open Perl Academy.
     window.addEventListener('academy:chess-solved', async (event) => {
       show('Checkmate! Verifying access...');
       try {
@@ -279,13 +279,13 @@ if (board && notice) {
         subtitle.textContent = 'Access Granted';
         subtitle.style.cssText = 'margin:0;color:#9ee6b4;font-size:clamp(24px,4vw,34px);font-weight:700';
         const welcome = document.createElement('p');
-        welcome.textContent = 'Welcome to Bosnatron Academy';
+        welcome.textContent = 'Welcome to Perl Academy';
         welcome.style.cssText = 'margin:0;color:#cbd5e1;font-size:16px';
         celebration.append(icon, heading, subtitle, welcome);
         document.body.appendChild(celebration);
         setTimeout(() => window.location.replace('/'), 3000);
       } catch (error) {
-        console.error('Academy unlock failed:', error);
+        console.error('Perl Academy unlock failed:', error);
         show('Checkmate confirmed, but access could not be granted. Please refresh and try again.');
       }
     });
@@ -293,6 +293,6 @@ if (board && notice) {
     show(puzzleLabel + ' — ' + solverName + ' to move. Attempt ' + (failedAttempts + 1) + ' of 3.');
   } catch (error) {
     notice.textContent = 'Unable to start the chess challenge. Please refresh the page.';
-    console.error('Academy chess challenge failed:', error);
+    console.error('Perl Academy chess challenge failed:', error);
   }
 }

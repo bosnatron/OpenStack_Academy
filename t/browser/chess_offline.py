@@ -1,4 +1,4 @@
-"""Run against a disposable Academy server with Playwright + Chromium installed.
+"""Run against a disposable Perl Academy server with Playwright + Chromium installed.
 
 python t/browser/chess_offline.py --base-url http://127.0.0.1:5102 --chromium /usr/bin/chromium
 """
@@ -56,7 +56,7 @@ with sync_playwright() as pw:
             page.locator('.lesson-next').click()
             page.wait_for_url(base + '/Step01')
         # Lesson 1 may contain external instructional images. The entrance
-        # and unlocked index must have used only Academy resources.
+        # and unlocked index must have used only Perl Academy resources.
         if finish.startswith('missing_'):
             assert not external, external
         else:

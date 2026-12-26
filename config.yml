@@ -1,4 +1,4 @@
-# Bosnatron Academy — local Dancer2 application
+# Perl Academy — local Dancer2 application
 appname: "Web"
 layout: "main"
 charset: "UTF-8"

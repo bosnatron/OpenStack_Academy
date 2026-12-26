@@ -13,11 +13,11 @@ test_psgi app => $app, client => sub {
     my $cb = shift;
     my $home = $cb->(GET '/');
     is($home->code, 200, 'homepage available without login');
-    like($home->content, qr/Bosnatron Academy/, 'homepage has site title');
+    like($home->content, qr/Perl Academy/, 'homepage has site title');
     unlike($home->content, qr/Smart_Chat|smart-chat-preview|bv-console/, 'chess entrance has no chat interface');
     like($home->content, qr{src="/images/slackware-mascot\.svg"}, 'welcome and chess entrance use the local penguin');
     my $mascot = $cb->(GET '/images/slackware-mascot.svg');
-    is($mascot->code, 200, 'penguin asset is served by Academy');
+    is($mascot->code, 200, 'penguin asset is served by Perl Academy');
     like($mascot->content, qr/<svg\b/, 'penguin asset contains SVG');
     for my $request (GET('/bv'), GET('/api/bv/status'), POST('/api/bv/message')) {
         is($cb->($request)->code, 404, $request->uri . ' has no chat route');
