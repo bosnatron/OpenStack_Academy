@@ -53,8 +53,23 @@ with sync_playwright() as pw:
                     page.wait_for_timeout(750)
             page.wait_for_selector('#lessons-title', timeout=15000)
             assert not external, external
+            assert page.locator('.lesson-list .lesson-locked').count() == 8
+            assert page.locator('.lesson-list .lesson-locked').get_by_text('Locked', exact=True).count() == 8
+            assert page.locator('.lesson-list a[href^="/Step0"]').count() == 1
+            for number in range(2, 10):
+                path = f'/Step{number:02}'
+                for method in ('get', 'post'):
+                    response = getattr(context.request, method)(base + path, max_redirects=0)
+                    assert response.status == 302, (method, path, response.status)
+                    assert response.headers.get('location', '').endswith('/')
+                page.goto(base + path, wait_until='domcontentloaded')
+                assert page.url.rstrip('/') == base, (path, page.url)
+                assert page.locator('#lessons-title').is_visible()
             page.locator('.lesson-next').click()
             page.wait_for_url(base + '/Step01')
+            assert page.locator('button.lesson-next').is_disabled()
+            assert 'questionnaire' in page.locator('#lesson-next-reason').inner_text().lower()
+            assert page.locator('a[href="/Step02"]').count() == 0
         # Lesson 1 may contain external instructional images. The entrance
         # and unlocked index must have used only Perl Academy resources.
         if finish.startswith('missing_'):

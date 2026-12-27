@@ -130,9 +130,12 @@ were blocked during the latest check; all chess libraries and styles were served
 by Perl Academy itself, without cache fixtures or CDN access.
 
 Lesson navigation is rendered once by the shared layout, after the complete
-lesson: Previous at the left and Next at the right. The unlocked lesson index
-has Next to start Step01; Step09 finishes at the index. The locked chess
-entrance has no back arrow or lesson navigation.
+lesson. After the chess challenge, the index's Next button opens Linux
+installation (Step01). The other eight lessons remain visibly locked, and
+their routes return visitors to the index. The Next button on Step01 remains
+disabled until the future questionnaire is available and passed; the
+questionnaire itself is not implemented yet. The chess entrance has no lesson
+navigation.
 
 The displayed site name is **Perl Academy**. The repository and local folder are named
 `Perl_Academy`.

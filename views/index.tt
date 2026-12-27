@@ -32,14 +32,14 @@
   <h2 id="lessons-title">Start learning</h2>
   <ol class="lesson-list">
     <li><a href="/Step01"><strong>Linux installation</strong><span>Get started with Slackware Linux</span></a></li>
-    <li><a href="/Step02"><strong>Linux commands</strong><span>Explore the command line</span></a></li>
-    <li><a href="/Step03"><strong>Vim</strong><span>Edit text efficiently</span></a></li>
-    <li><a href="/Step04"><strong>Apache</strong><span>Understand web servers</span></a></li>
-    <li><a href="/Step05"><strong>MariaDB and MySQL</strong><span>Explore relational databases</span></a></li>
-    <li><a href="/Step06"><strong>Perl</strong><span>Learn a powerful programming language</span></a></li>
-    <li><a href="/Step07"><strong>CPAN</strong><span>Discover Perl's module ecosystem</span></a></li>
-    <li><a href="/Step08"><strong>Dancer2</strong><span>Build web applications in Perl</span></a></li>
-    <li><a href="/Step09"><strong>Git and GitHub</strong><span>Track and share code</span></a></li>
+    <li><div class="lesson-locked"><strong>Linux commands</strong><span>Explore the command line</span><span class="lesson-lock-status">Locked</span></div></li>
+    <li><div class="lesson-locked"><strong>Vim</strong><span>Edit text efficiently</span><span class="lesson-lock-status">Locked</span></div></li>
+    <li><div class="lesson-locked"><strong>Apache</strong><span>Understand web servers</span><span class="lesson-lock-status">Locked</span></div></li>
+    <li><div class="lesson-locked"><strong>MariaDB and MySQL</strong><span>Explore relational databases</span><span class="lesson-lock-status">Locked</span></div></li>
+    <li><div class="lesson-locked"><strong>Perl</strong><span>Learn a powerful programming language</span><span class="lesson-lock-status">Locked</span></div></li>
+    <li><div class="lesson-locked"><strong>CPAN</strong><span>Discover Perl's module ecosystem</span><span class="lesson-lock-status">Locked</span></div></li>
+    <li><div class="lesson-locked"><strong>Dancer2</strong><span>Build web applications in Perl</span><span class="lesson-lock-status">Locked</span></div></li>
+    <li><div class="lesson-locked"><strong>Git and GitHub</strong><span>Track and share code</span><span class="lesson-lock-status">Locked</span></div></li>
   </ol>
 </section>
 <% END %>

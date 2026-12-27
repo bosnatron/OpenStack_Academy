@@ -9,7 +9,7 @@
   <% IF canonical_url %><link rel="canonical" href="<% canonical_url | html %>"><% END %>
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="terminal-theme">
+<body class="terminal-theme<% IF unlocked %> lesson-index<% END %>">
   <div class="sunlight" aria-hidden="true"></div>
   <svg id="gearField" class="gear-field" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
   <header class="site-header">
@@ -19,10 +19,11 @@
   </header>
   <main class="container" id="main-content">
     <% content %>
-    <% IF previous_page || next_page %>
+    <% IF previous_page || next_page || next_locked %>
     <nav class="lesson-navigation" aria-label="Lesson navigation">
       <% IF previous_page %><a class="academy-nav-button lesson-previous" href="<% previous_page %>" rel="prev">← Previous</a><% END %>
       <% IF next_page %><a class="academy-nav-button lesson-next" href="<% next_page %>" rel="next"><% IF last_lesson %>Finish · Home<% ELSE %>Next<% END %> →</a><% END %>
+      <% IF next_locked %><div class="lesson-next-lock"><button type="button" class="academy-nav-button lesson-next" disabled aria-describedby="lesson-next-reason">Next →</button><span id="lesson-next-reason">Locked until the questionnaire is available and passed.</span></div><% END %>
     </nav>
     <% END %>
   </main>
