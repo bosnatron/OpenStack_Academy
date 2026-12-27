@@ -6,6 +6,7 @@
   <meta name="description" content="Perl Academy: practical open-source technology education.">
   <meta name="theme-color" content="#080A0B">
   <title>Perl Academy</title>
+  <% IF canonical_url %><link rel="canonical" href="<% canonical_url | html %>"><% END %>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="terminal-theme">

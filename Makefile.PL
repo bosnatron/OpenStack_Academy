@@ -25,5 +25,4 @@ WriteMakefile(
         'Chess::Rep'  => 0.8,
     },
     dist                => { COMPRESS => 'gzip -9f', SUFFIX => 'gz', },
-    clean               => { FILES => 'MyApp-*' },
 );

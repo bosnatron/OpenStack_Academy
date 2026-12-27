@@ -31,6 +31,8 @@ public/images/slackware-mascot.svg
 public/javascripts/jquery.js
 public/js/academy-chess-entry.js
 public/js/academy-chess.js
+public/js/terminal-theme.js
+public/license.html
 public/vendor/chess-assets.json
 public/vendor/chess.js/LICENSE
 public/vendor/chess.js/chess.js
@@ -42,6 +44,7 @@ public/vendor/chessground/chessground.cburnett.css
 public/vendor/chessground/chessground.js
 t/001_base.t
 t/002_index_route.t
+t/003_canonical_domain.t
 t/browser/chess_offline.py
 t/chess_assets.t
 t/chess_challenge.t

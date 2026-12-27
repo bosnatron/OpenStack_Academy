@@ -1,5 +1,6 @@
-# Perl Academy — local Dancer2 application
+# Perl Academy — Dancer2 application
 appname: "Web"
+canonical_site_url: "https://www.perl.ba"
 layout: "main"
 charset: "UTF-8"
 template: "template_toolkit"

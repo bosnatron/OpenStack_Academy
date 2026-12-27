@@ -13,6 +13,7 @@ my $challenge = Academy::ChessChallenge->new(
 get '/' => sub {
     my $unlocked = session('academy_unlocked') ? 1 : 0;
     template 'index', { unlocked => $unlocked,
+        canonical_url => config->{canonical_site_url} . '/',
         next_page => $unlocked ? '/Step01' : undef };
 };
 
@@ -34,6 +35,7 @@ for my $number (1 .. 9) {
     get "/$name" => sub {
         return redirect '/' unless session('academy_unlocked');
         return template $name, {
+            canonical_url => config->{canonical_site_url} . "/$name",
             previous_page => $number == 1 ? '/' : sprintf('/Step%02d', $number - 1),
             next_page => $number == 9 ? '/' : sprintf('/Step%02d', $number + 1),
             last_lesson => $number == 9 ? 1 : 0,

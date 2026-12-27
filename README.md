@@ -1,8 +1,14 @@
 # Perl Academy
 
-A local Dancer2 learning website with a chess entrance challenge and lessons.
+A Dancer2 learning website with a chess entrance challenge and lessons.
 The personal Bright Vale assistant is a separate project. Academy_Agent is a
 separate, manually started visitor monitor; it is not a chat assistant.
+
+The canonical public website is [https://www.perl.ba](https://www.perl.ba).
+The application identifies its public pages with canonical URLs on that domain;
+it does not redirect local visitors or configure DNS, hosting or TLS. Local
+development continues at [http://127.0.0.1:5001/](http://127.0.0.1:5001/).
+The source repository is [bosnatron/Perl_Academy](https://github.com/bosnatron/Perl_Academy).
 
 ## Start on macOS (port 5001)
 
@@ -67,7 +73,7 @@ disabled and the existing website still runs normally.
 In another terminal, start the source copy in `Projects/Academy_Agent`:
 
 ```sh
-perl /Users/BOSNATRON/Projects/Academy_Agent/bin_local/academy-agent.pl --project-root /Users/BOSNATRON/Projects/Perl_Academy
+perl "$HOME/Projects/Academy_Agent/bin_local/academy-agent.pl" --project-root "$HOME/Projects/Perl_Academy"
 ```
 
 Open http://127.0.0.1:8084/ for the private monitoring dashboard. It reads the
