@@ -4,7 +4,7 @@ Bosnian (`bs`) is the default interface; English (`en`) is the other choice. The
 
 Interface messages live in `public/js/academy-i18n.js`. Templates use `data-i18n` keys (and the corresponding `data-i18n-aria`, `data-i18n-title`, `data-i18n-alt` and `data-i18n-content` attributes for accessible labels and metadata). Dynamic chess messages use the same catalog. Add corresponding keys for both languages when changing interface copy.
 
-Lesson content remains in its existing templates, separate from the interface catalog. The Linux choice page contains Edin’s approved Bosnian and English introductions in elements marked with `data-lesson-language`; the selector displays the matching version. The existing installation guides, commands, and code are unchanged. Additional translated teaching material is a separate future decision.
+Lesson content remains in its existing templates, separate from the interface catalog. The Linux choice page contains Edin’s approved Bosnian and English introductions in elements marked with `data-lesson-language`; the selector displays the matching version. The Slackware page displays the original Bosnian guide or its English translation using the same selector. Its commands and links are preserved. The original guide currently contains no embedded screenshots. Additional translated teaching material is a separate future decision.
 
 The existing Perl tests and browser scripts can be run against a disposable local installation:
 

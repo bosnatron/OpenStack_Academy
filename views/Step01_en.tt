@@ -1,0 +1,111 @@
+<section class="academy-lesson" lang="en">
+<div class="jumbotron">
+<h1>Installing Linux</h1>
+<h2 class="featured-subtitle">Slackware</h2>
+<p>Before we begin the installation, we need to prepare:</p>
+<p>-Find an old computer, for example a Pentium I, II, or III.</p>
+<p>-Go to the Slackware website and download Slackware 10.2 to a CD or USB drive, but to avoid complicating things with USB, let's use a CD.</p>
+<p>-Slackware 10.2 is a very old version, but it will help us with these first steps. If you do not have an old computer, I recommend having a hard drive that you will use only for Linux with your newer machine. Please keep in mind that Slackware version 14.1 or 14.2 requires 8 Gigabytes just for the operating system. With the older version 10.2, the entire hard drive can be 2 Gigabytes. First, you need to know how to download it in ISO format. If you do not know how, find someone to do it for you. If you do not know how to download it in ISO format, you probably will not know how to enter the BIOS and put the DVD-CD boot option first either, so ask the same person who helps you with the first thing to help you with the second as well.</p>
+<h3>.......</h3>
+<h1>Ready?</h1>
+<p>By now, you should have a computer in front of you and, of course, the disc on which we recorded one of the Slackware versions in ISO format—THIS IS ESSENTIAL. Turn on that computer, enter the BIOS, put CD - DVD first in the boot order, save and exit. Insert the CD-DVD disc into the DVD drive and restart.</p>
+<p>I hope everything is going according to plan.</p>
+<p>When the DVD drive starts and begins loading data from the disc, what you will see on your monitor is a black screen with white letters. Something like Welcome to Slackware and the version, about nine more lines, and finally, at the bottom:</p>
+<h2> boot: _</h2>
+<h2>Press Enter</h2>
+<p>It will continue loading. Just watch the screen until you see:</p>
+<p>Enter 1 to select a keyboard map: _</p>
+<h2>Enter again (not 1)</h2>
+<p>And finally, when everything has loaded:</p>
+<p>At the bottom of the screen, you will see something like this:</p>
+<h1>slackware login:</h1>
+<p>Type</p>
+<h2>root</h2>
+<p>press Enter</p>
+<p>Now we are logged in as the root user.</p>
+<h3>Then type fdisk -l (Press Enter)</h3>
+<p>You should now see on the screen:</p>
+<p>dev/hda or dev/hdb or dev/sda dev/sdb, or if it is something completely different, write down whatever it is on paper.</p>
+<p>Next, type fdisk and what you wrote down.</p>
+<p>If it was dev/hda</p>
+<h3>Type: fdisk dev/hda (Press Enter)</h3>
+<h1>Preparing for installation</h1>
+<p>We currently see Command (m for help): on the screen.</p>
+<p>Type the letter p and press Enter.</p>
+<h1>Partitions</h1>
+<p>What you see now are partitions.</p>
+<p>I do not know how many you have, but at least you know.</p>
+<p>You can now see partitions 1,2,3,4 and so on.</p>
+<p>However many there are, we will now delete all of them.</p>
+<p>You will see:</p>
+<h2>Command (m for help):</h2>
+<p>Here you will type the letter d.</p>
+<h2>That would be-&gt;Command (m for help):d (Press Enter)</h2>
+<p>The letter d means delete.</p>
+<p>You will delete all the numbers, however many partitions you had.</p>
+<p>When you press d, something like this will appear:Partition number(1-4)</p>
+<p>So, if you had only two, you will delete two.</p>
+<h3>d(Enter) 1(Enter), then again d(Enter) 2(Enter), and so on for each one</h3>
+<h1>Creating new partitions</h1>
+<p>Once we have deleted everything</p>
+<p>You should again see</p>
+<h2>Command (m for help):</h2>
+<p>Just to explain, we will create 3 partitions: the first will be root, the second swap, and we will call the third /home.</p>
+<h1>1 root partition</h1>
+<h2>Type n(Press Enter)</h2>
+<p>n stands for new (a new partition).</p>
+<p>Next, type the letter p(then Enter).</p>
+<h2>All three partitions will be primary.</h2>
+<p>The letter p is for primary.</p>
+<p>Next, press number 1(Press Enter).</p>
+<p>Here we will create the root partition.</p>
+<h2>Press Enter once</h2>
+<p>Which version are you installing???</p>
+<p>If it is 14. then type +10GB(Enter)</p>
+<p>If it is 10.2 type +1GB(Enter)</p>
+<h1>2 Swap partition</h1>
+<h2>Again, the same: n</h2>
+<p>Now number 2, of course (p) primary.</p>
+<h2>First, Enter</h2>
+<p>If it is version 14, then +2GB and Enter will do.</p>
+<p>If it is 10.2, +500MB and Enter.</p>
+<p>Next, we must type the letter t. For partition 2, we must type number 82, which is swap.</p>
+<p>Again, the same, only the letter t.</p>
+<h2>Command (m for help):t</h2>
+<h2>Partition number:2</h2>
+<h2>Hex code: 82</h2>
+<p>We must type number 82.</p>
+<h1> 3 /home partition</h1>
+<p>Everything the same: n(Enter), 3(Enter), and p.</p>
+<h2>Now press Enter twice</h2>
+<p>Because we will use all the remaining hard drive space for this third partition.</p>
+<h1>w</h1>
+<h2>Now press w (and press Enter)</h2>
+<p>w as in write (to save the partitions).</p>
+<h1>Back to the login position</h1>
+<p>We should now (automatically) be under the root user.</p>
+<h2>Type: setup</h2>
+<p>We begin the installation.</p>
+<p>Now follow along; there is a rudimentary graphical display. If you are asked where the root partition will be, we know that we planned it as the first one. When the question appears asking where swap is, select whatever applies, for example dev/sdb2 or something similar. When the third frame and the question asking what you want to name this partition appear, type /home.</p>
+<p>The next question will be where we want to install Slackware from.</p>
+<h2>Of course, we will choose Install from CD - DVD</h2>
+<p>Next, everything is OK until Install everything appears.</p>
+<p>Of course, we will install everything.</p>
+<h2>Select full and click OK</h2>
+<p>When the question make USB boot appears:</p>
+<p>Go to skip and click OK.</p>
+<p>Next, Install LILO:</p>
+<p>Click on simple.</p>
+<p>Next, select:</p>
+<p>KDE Desktop Environment</p>
+<h1>Set root password</h1>
+<p>That is the last step.</p>
+<p>Setting the password</p>
+<p>Type the password(Enter)</p>
+<p>Type the password once more(Enter)</p>
+<p>Restart the computer with reboot.</p>
+<h2>Type:reboot(and press Enter)</h2>
+<li>If this was too complicated, look at the original installation guide<a href="http://docs.slackware.com/slackware:install"><input type="submit" value="Slackware"/></a></li>
+<h1>STEP 2</h1>
+</div>
+</section>

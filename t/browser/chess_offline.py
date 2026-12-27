@@ -76,7 +76,11 @@ with sync_playwright() as pw:
             assert page.locator('a.linux-choice-debian').count() == 1
             page.locator('a.linux-choice-slackware').click()
             page.wait_for_url(base + '/Step01/slackware')
+            assert page.get_by_text('Creating new partitions', exact=True).is_visible()
+            page.locator('.academy-language-select').select_option('bs')
             assert page.get_by_text('Kreiranje novih particija', exact=True).is_visible()
+            page.locator('.academy-language-select').select_option('en')
+            assert page.get_by_text('Creating new partitions', exact=True).is_visible()
             assert page.locator('button.lesson-next').is_disabled()
             page.locator('.lesson-previous').click()
             page.wait_for_url(base + '/Step01')

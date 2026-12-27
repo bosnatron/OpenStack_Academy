@@ -1,0 +1,6 @@
+<div data-lesson-language="bs" lang="bs">
+  <% INCLUDE Step01.tt %>
+</div>
+<div data-lesson-language="en" lang="en" hidden>
+  <% INCLUDE Step01_en.tt %>
+</div>

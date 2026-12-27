@@ -59,6 +59,8 @@ tools/chess-assets/build.mjs
 tools/chess-assets/package-lock.json
 tools/chess-assets/package.json
 views/Step01.tt
+views/Step01_en.tt
+views/SlackwareGuide.tt
 views/Step02.tt
 views/Step03.tt
 views/Step04.tt

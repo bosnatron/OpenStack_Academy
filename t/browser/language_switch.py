@@ -84,8 +84,41 @@ with sync_playwright() as pw:
     assert page.locator('button.lesson-next').is_disabled()
     page.locator('a.linux-choice-slackware').click()
     page.wait_for_url(base + '/Step01/slackware')
-    assert page.get_by_text('Kreiranje novih particija', exact=True).is_visible()
+    bs_guide = page.locator('[data-lesson-language="bs"]')
+    en_guide = page.locator('[data-lesson-language="en"]')
+    assert en_guide.is_visible() and bs_guide.is_hidden()
+    assert page.get_by_text('Creating new partitions', exact=True).is_visible()
+    # Keep every original structural element, link, image and input in order.
+    structure = '(nodes) => nodes.map(n => [n.tagName, n.getAttribute("href"), n.getAttribute("src"), n.getAttribute("type"), n.getAttribute("value")])'
+    assert bs_guide.locator('*').evaluate_all(structure) == en_guide.locator('*').evaluate_all(structure)
+    commands_and_prompts = [
+        'fdisk -l', 'fdisk dev/hda', 'dev/hda', 'dev/hdb', 'dev/sda', 'dev/sdb',
+        'dev/sdb2', 'Command (m for help):', 'Partition number(1-4)',
+        'd(Enter) 1(Enter)', 'd(Enter) 2(Enter)', 'n(Enter)', '3(Enter)',
+        '+10GB', '+1GB', '+2GB', '+500MB', 'Command (m for help):t',
+        'Partition number:2', 'Hex code: 82', '/home', 'Install from CD - DVD',
+        'Install everything', 'make USB boot', 'Install LILO', 'KDE Desktop Environment',
+        'Set root password', 'setup', 'reboot',
+    ]
+    original_text = bs_guide.text_content()
+    translated_text = en_guide.inner_text()
+    for command in commands_and_prompts:
+        assert original_text.count(command) > 0
+        assert original_text.count(command) == translated_text.count(command), command
+    original_images = bs_guide.locator('img').evaluate_all('(items) => items.map(i => i.getAttribute("src"))')
+    translated_images = en_guide.locator('img').evaluate_all('(items) => items.map(i => i.getAttribute("src"))')
+    assert original_images == translated_images
     assert selector.input_value() == 'en' and page.locator('button.lesson-next').is_disabled()
+    page.reload(wait_until='domcontentloaded')
+    assert selector.input_value() == 'en' and en_guide.is_visible() and bs_guide.is_hidden()
+    page.evaluate('window.guideMarker = 44')
+    selector.select_option('bs')
+    assert page.evaluate('window.guideMarker') == 44
+    assert bs_guide.is_visible() and en_guide.is_hidden()
+    assert page.get_by_text('Kreiranje novih particija', exact=True).is_visible()
+    assert page.locator('button.lesson-next').is_disabled()
+    selector.select_option('en')
+    assert en_guide.is_visible() and bs_guide.is_hidden()
     page.goto(base + '/Step01/debian', wait_until='domcontentloaded')
     assert page.get_by_text('Coming soon.', exact=True).is_visible()
     selector.select_option('bs')

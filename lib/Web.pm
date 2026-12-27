@@ -51,7 +51,7 @@ for my $number (1 .. 9) {
 
 get '/Step01/slackware' => sub {
     return redirect '/' unless session('academy_unlocked');
-    return first_lesson_page('Step01', '/Step01/slackware', '/Step01');
+    return first_lesson_page('SlackwareGuide', '/Step01/slackware', '/Step01');
 };
 
 get '/Step01/debian' => sub {
