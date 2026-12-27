@@ -1,5 +1,10 @@
 <section class="academy-lesson" aria-labelledby="linux-choice-title">
   <h1 id="linux-choice-title">Linux installation</h1>
+  <div class="linux-introduction">
+    <p>My Slackware installation guide was originally prepared in 2016. Slackware remains my personal favourite Linux distribution. However, many people recommend Debian as a starting point for newcomers to Linux.</p>
+    <p>Choose whichever distribution suits you best. Both paths will take you to the next lesson.</p>
+    <p>— Edin, PerlAcademy</p>
+  </div>
   <p>Choose a distribution to view its installation guide.</p>
   <ul class="lesson-list">
     <li><a class="linux-choice-slackware" href="/Step01/slackware"><strong>Slackware</strong><span>Open the existing installation guide</span></a></li>
