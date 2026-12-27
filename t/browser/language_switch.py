@@ -57,8 +57,28 @@ with sync_playwright() as pw:
     page.wait_for_url(base + '/Step01')
     assert selector.input_value() == 'bs'
     assert page.get_by_role('heading', name='Instalacija Linuxa').is_visible()
-    assert page.locator('.linux-introduction').get_attribute('lang') == 'en'
+    bs_intro = page.locator('.linux-introduction[lang="bs"]')
+    en_intro = page.locator('.linux-introduction[lang="en"]')
+    assert bs_intro.is_visible() and en_intro.is_hidden()
+    assert bs_intro.locator('p').all_inner_texts() == [
+        'Moj vodič za instalaciju Slackwarea prvi put je pripremljen 2016. godine. Slackware je i dalje moja omiljena Linux distribucija. Ipak, mnogi preporučuju Debian kao dobar početak za one koji se prvi put susreću s Linuxom.',
+        'Izaberite distribuciju koja vam najviše odgovara. Oba izbora vode vas do sljedeće lekcije.',
+        '— Edin, PerlAcademy',
+    ]
     assert page.locator('button.lesson-next').is_disabled()
+    page.evaluate('window.languageTestMarker = 43')
+    selector.select_option('en')
+    assert page.evaluate('window.languageTestMarker') == 43
+    assert en_intro.is_visible() and bs_intro.is_hidden()
+    assert en_intro.locator('p').all_inner_texts() == [
+        'My Slackware installation guide was originally prepared in 2016. Slackware remains my personal favourite Linux distribution. However, many people recommend Debian as a starting point for newcomers to Linux.',
+        'Choose whichever distribution suits you best. Both paths will take you to the next lesson.',
+        '— Edin, PerlAcademy',
+    ]
+    page.reload(wait_until='domcontentloaded')
+    assert selector.input_value() == 'en' and en_intro.is_visible() and bs_intro.is_hidden()
+    selector.select_option('bs')
+    assert bs_intro.is_visible() and en_intro.is_hidden()
     selector.select_option('en')
     assert page.get_by_role('heading', name='Linux installation').is_visible()
     assert page.locator('button.lesson-next').is_disabled()

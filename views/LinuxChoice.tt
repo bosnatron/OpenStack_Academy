@@ -1,6 +1,11 @@
 <section class="academy-lesson" aria-labelledby="linux-choice-title">
   <h1 id="linux-choice-title" data-i18n="linux_installation">Instalacija Linuxa</h1>
-  <div class="linux-introduction" lang="en">
+  <div class="linux-introduction" lang="bs" data-lesson-language="bs">
+    <p>Moj vodič za instalaciju Slackwarea prvi put je pripremljen 2016. godine. Slackware je i dalje moja omiljena Linux distribucija. Ipak, mnogi preporučuju Debian kao dobar početak za one koji se prvi put susreću s Linuxom.</p>
+    <p>Izaberite distribuciju koja vam najviše odgovara. Oba izbora vode vas do sljedeće lekcije.</p>
+    <p>— Edin, PerlAcademy</p>
+  </div>
+  <div class="linux-introduction" lang="en" data-lesson-language="en" hidden>
     <p>My Slackware installation guide was originally prepared in 2016. Slackware remains my personal favourite Linux distribution. However, many people recommend Debian as a starting point for newcomers to Linux.</p>
     <p>Choose whichever distribution suits you best. Both paths will take you to the next lesson.</p>
     <p>— Edin, PerlAcademy</p>

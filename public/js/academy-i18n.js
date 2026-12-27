@@ -99,6 +99,7 @@
   }
   function render() {
     document.documentElement.lang = language;
+    document.querySelectorAll('[data-lesson-language]').forEach(node => { node.hidden = node.dataset.lessonLanguage !== language; });
     document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
     document.querySelectorAll('[data-i18n-aria]').forEach(node => { node.setAttribute('aria-label', t(node.dataset.i18nAria)); });
     document.querySelectorAll('[data-i18n-alt]').forEach(node => { node.setAttribute('alt', t(node.dataset.i18nAlt)); });
