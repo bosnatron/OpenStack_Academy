@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bs">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Perl Academy: practical open-source technology education.">
+  <meta name="description" content="Perl Academy: praktično obrazovanje o otvorenim tehnologijama." data-i18n-content="description">
   <meta name="theme-color" content="#080A0B">
   <title>Perl Academy</title>
   <% IF canonical_url %><link rel="canonical" href="<% canonical_url | html %>"><% END %>
   <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/academy-i18n.js" defer></script>
 </head>
 <body class="terminal-theme<% IF unlocked || linux_choice %> lesson-index<% END %>">
   <div class="sunlight" aria-hidden="true"></div>
@@ -15,22 +16,23 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">Perl Academy</a>
+      <label class="language-selector"><span data-i18n="language">Jezik</span><select class="academy-language-select" disabled><option value="bs">Bosanski</option><option value="en">English</option></select></label>
     </div>
   </header>
   <main class="container" id="main-content">
     <% content %>
     <% IF previous_page || next_page || next_locked %>
-    <nav class="lesson-navigation" aria-label="Lesson navigation">
-      <% IF previous_page %><a class="academy-nav-button lesson-previous" href="<% previous_page %>" rel="prev">← Previous</a><% END %>
-      <% IF next_page %><a class="academy-nav-button lesson-next" href="<% next_page %>" rel="next"><% IF last_lesson %>Finish · Home<% ELSE %>Next<% END %> →</a><% END %>
-      <% IF next_locked %><div class="lesson-next-lock"><button type="button" class="academy-nav-button lesson-next" disabled aria-describedby="lesson-next-reason">Next →</button><span id="lesson-next-reason">Locked until the questionnaire is available and passed.</span></div><% END %>
+    <nav class="lesson-navigation" aria-label="Navigacija kroz lekcije" data-i18n-aria="navigation">
+      <% IF previous_page %><a class="academy-nav-button lesson-previous" href="<% previous_page %>" rel="prev" data-i18n="previous">← Prethodno</a><% END %>
+      <% IF next_page %><a class="academy-nav-button lesson-next" href="<% next_page %>" rel="next"><% IF last_lesson %><span data-i18n="finish">Završi · Početna →</span><% ELSE %><span data-i18n="next">Sljedeće →</span><% END %></a><% END %>
+      <% IF next_locked %><div class="lesson-next-lock"><button type="button" class="academy-nav-button lesson-next" disabled aria-describedby="lesson-next-reason" data-i18n="next">Sljedeće →</button><span id="lesson-next-reason" data-i18n="next_locked">Zaključano dok upitnik ne bude dostupan i položen.</span></div><% END %>
     </nav>
     <% END %>
   </main>
   <footer class="site-footer">
-    <div class="container">© 2026 Perl Academy · <a href="/license.html">Copyright and licenses</a></div>
+    <div class="container">© 2026 Perl Academy · <a href="/license.html" data-i18n="licenses">Autorska prava i licence</a></div>
   </footer>
-  <img class="slackware-penguin" src="/images/slackware-mascot.svg" width="512" height="594" alt="Tux penguin">
+  <img class="slackware-penguin" src="/images/slackware-mascot.svg" width="512" height="594" alt="Pingvin Tux" data-i18n-alt="mascot">
   <div id="creditMagnifier" class="magnifier" aria-hidden="true"><p id="magnifiedCredit" class="magnified-credit"></p></div>
   <script src="/js/terminal-theme.js" defer></script>
 </body>

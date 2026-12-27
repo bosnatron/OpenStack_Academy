@@ -1,0 +1,17 @@
+# Multilingual interface
+
+Bosnian (`bs`) is the default interface; English (`en`) is the other choice. The selector stores the preference as `perl-academy-language` in browser local storage. It updates the current page without reloading, and does not modify the chess session or lesson access. A browser that disables local storage can change language on the current page but cannot retain that choice for future pages. The selector requires JavaScript; otherwise the Bosnian interface remains available.
+
+Interface messages live in `public/js/academy-i18n.js`. Templates use `data-i18n` keys (and the corresponding `data-i18n-aria`, `data-i18n-title`, `data-i18n-alt` and `data-i18n-content` attributes for accessible labels and metadata). Dynamic chess messages use the same catalog. Add corresponding keys for both languages when changing interface copy.
+
+Lesson content remains in its existing templates. Changing the interface language does not translate or change those templates, commands, code, or the introduction attributed to Edin. Translated teaching material is a separate future decision.
+
+The existing Perl tests and browser scripts can be run against a disposable local installation:
+
+```sh
+prove -Ilib -r t
+python t/browser/chess_offline.py --base-url http://127.0.0.1:5002 --chromium /usr/bin/chromium
+python t/browser/language_switch.py --base-url http://127.0.0.1:5002 --chromium /usr/bin/chromium
+```
+
+Start the application on the chosen local port before the browser scripts. They require Playwright and Chromium; adjust the executable path for the local system.

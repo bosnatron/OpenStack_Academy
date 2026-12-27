@@ -31,6 +31,7 @@ public/images/slackware-mascot.svg
 public/javascripts/jquery.js
 public/js/academy-chess-entry.js
 public/js/academy-chess.js
+public/js/academy-i18n.js
 public/js/terminal-theme.js
 public/license.html
 public/vendor/chess-assets.json
@@ -71,3 +72,5 @@ views/DebianPlaceholder.tt
 views/index.tt
 views/layouts/main.tt
 views/login.tt
+t/browser/language_switch.py
+docs/multilingual-interface.md

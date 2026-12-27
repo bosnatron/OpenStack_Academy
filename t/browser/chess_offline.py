@@ -22,6 +22,7 @@ with sync_playwright() as pw:
     for finish, width in [('f1', 1440), ('e8', 390), ('missing_library', 390), ('missing_catalog', 390)]:
         context = browser.new_context(viewport={'width': width, 'height': 900}, service_workers='block')
         context.add_init_script("sessionStorage.setItem('academy-next-on-failure','mate-three-09tn6')")
+        context.add_init_script("localStorage.setItem('perl-academy-language','en')")
         external = []
         def route(request):
             url = request.request.url

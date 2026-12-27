@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bs">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Perl Academy: practical open-source technology education.">
+  <meta name="description" content="Perl Academy: praktično obrazovanje o otvorenim tehnologijama." data-i18n-content="description">
   <meta name="theme-color" content="#080A0B">
-  <title>Copyright and licenses — Perl Academy</title>
+  <title data-i18n="license_title">Autorska prava i licence — Perl Academy</title>
   <link rel="canonical" href="https://www.perl.ba/license.html">
   <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/academy-i18n.js" defer></script>
 </head>
 <body class="terminal-theme">
   <div class="sunlight" aria-hidden="true"></div>
@@ -15,12 +16,14 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">Perl Academy</a>
-      <nav aria-label="Main navigation"><a class="terminal-home" href="/" aria-label="Back to Perl Academy home" title="Perl Academy home">←</a></nav>
+      <label class="language-selector"><span data-i18n="language">Jezik</span><select class="academy-language-select" disabled><option value="bs">Bosanski</option><option value="en">English</option></select></label>
+      <nav aria-label="Glavna navigacija" data-i18n-aria="main_navigation"><a class="terminal-home" href="/" aria-label="Povratak na početnu stranicu Perl Academy" data-i18n-aria="home_label" title="Povratak na početnu stranicu Perl Academy" data-i18n-title="home_label">←</a></nav>
     </div>
   </header>
   <main class="container" id="main-content">
     <section class="academy-lesson">
-      <h1>Copyright and licenses</h1>
+      <h1 data-i18n="licenses">Autorska prava i licence</h1>
+      <div lang="en">
       <p>© 2026 Perl Academy. Original Perl Academy material is credited to Bosnatron. Third-party material remains credited to its respective authors.</p>
       <h2>Perl Academy software</h2>
       <p>The project's existing Perl package metadata declares the <code>perl</code> license: the same terms as Perl itself, using the Artistic License or the GNU General Public License. See <a href="https://dev.perl.org/licenses/">Perl licensing terms</a>. This notice preserves that declaration.</p>
@@ -29,13 +32,14 @@
       <p>Legal-move checking in the browser uses chess.js 1.4.0 by Jeff Hlywa and contributors, distributed locally under the <a href="/vendor/chess.js/LICENSE">BSD-2-Clause license</a>. <a href="/vendor/chess-assets.json">Asset versions and checksums</a>.</p>
       <p>The Slackware penguin is served locally. This SVG redraw is by Wyatt8740, from <a href="https://commons.wikimedia.org/wiki/File:Slackware-mascot.svg">Wikimedia Commons</a>, where it is licensed for unrestricted use and redistribution. It is not claimed as original Perl Academy artwork.</p>
       <p>Other libraries retain their own licenses. This page does not replace their license texts.</p>
-      <a class="academy-nav-button" href="/">← Perl Academy home</a>
+      </div>
+      <a class="academy-nav-button" href="/" data-i18n="home">← Početna stranica Perl Academy</a>
     </section>
   </main>
   <footer class="site-footer">
-    <div class="container">© 2026 Perl Academy · <a href="/license.html">Copyright and licenses</a></div>
+    <div class="container">© 2026 Perl Academy · <a href="/license.html" data-i18n="licenses">Autorska prava i licence</a></div>
   </footer>
-  <img class="slackware-penguin" src="/images/slackware-mascot.svg" width="512" height="594" alt="Tux penguin">
+  <img class="slackware-penguin" src="/images/slackware-mascot.svg" width="512" height="594" alt="Pingvin Tux" data-i18n-alt="mascot">
   <div id="creditMagnifier" class="magnifier" aria-hidden="true"><p id="magnifiedCredit" class="magnified-credit"></p></div>
   <script src="/js/terminal-theme.js" defer></script>
 </body>

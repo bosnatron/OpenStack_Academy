@@ -16,6 +16,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid #ACF2AE; outline-offs
 .site-header { position: relative; z-index: 4; min-height: 86px; background: #1C2022; border-bottom: 1px solid rgba(116,210,134,.4); box-shadow: 0 2px 12px #0005; }
 .header-inner { min-height: 86px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand { font-size: var(--topic-size); font-weight: 700; line-height: 1.25; color: #ACF2AE; text-decoration: none; }
+.language-selector { display: flex; align-items: center; gap: .4rem; color: #BCEBC2; font-size: .85rem; }
+.academy-language-select { max-width: 100%; padding: .35rem .45rem; border: 1px solid #618C6B; border-radius: 7px; background: #1C2022; color: #BCEBC2; font: inherit; }
+.academy-language-select:focus-visible { outline: 2px solid #ACF2AE; outline-offset: 4px; }
 .terminal-home { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(153,227,168,.75); border-radius: 50%; color: #A7F5B4; font: 34px/1 Arial,sans-serif; text-decoration: none; }
 .terminal-home:hover { background: rgba(105,184,111,.18); }
 #main-content { position: relative; z-index: 2; min-height: 70vh; padding-block: 2rem 3rem; }
@@ -73,7 +76,7 @@ nav.links a[aria-current=page] { font-weight: 700; border-color: #ACF2AE; }
 .academy-board-status { margin: .8rem 0; color: #e4edf6; font-size: .85rem; text-align: center; }
 .academy-chess-credit { margin: .6rem 0 0; color: #cbd5e1; font-size: .76rem; text-align: center; }
 .academy-chess-credit a { color: #d4e6ff; }
-@media (max-width: 420px) { .academy-gate { padding: .6rem; } .academy-gate-heading { font-size: .72rem; } .academy-welcome-close { top: 6px; right: 6px; width: 38px; height: 38px; } }
+@media (max-width: 420px) { .header-inner { flex-wrap: wrap; gap: .5rem; padding-block: .5rem; } .language-selector { margin-left: auto; } .academy-gate { padding: .6rem; } .academy-gate-heading { font-size: .72rem; } .academy-welcome-close { top: 6px; right: 6px; width: 38px; height: 38px; } }
 
 /* The chess entrance keeps its original typography and board presentation. */
 .academy-gate { font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height: 1.6; }

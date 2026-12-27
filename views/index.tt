@@ -1,45 +1,45 @@
 <% IF !unlocked %>
-<section class="academy-gate" aria-label="Perl Academy chess entrance">
-  <div class="academy-gate-heading"><span>♟️ BOSNATRON / PERL ACADEMY</span><span>Entrance challenge</span></div>
+<section class="academy-gate" aria-label="Šahovski izazov za ulazak u Perl Academy" data-i18n-aria="chess_section">
+  <div class="academy-gate-heading"><span>♟️ BOSNATRON / PERL ACADEMY</span><span data-i18n="chess_entrance">Izazov za ulazak</span></div>
   <div class="academy-board-wrap">
-    <div id="academy-chessboard" class="academy-chessboard" tabindex="-1" aria-label="Chessground chessboard"></div>
+    <div id="academy-chessboard" class="academy-chessboard" tabindex="-1" aria-label="Šahovska ploča" data-i18n-aria="chess_board"></div>
     <div id="academy-welcome" class="academy-welcome">
       <div class="academy-welcome-panel">
-        <button id="academy-welcome-close" class="academy-welcome-close" type="button" aria-label="Close welcome message and reveal chessboard">×</button>
-        <h1>Welcome to Perl Academy!</h1>
-        <p class="academy-welcome-lead">Solve the chess challenge to earn your access key.</p>
-        <p>Checkmate in 3 moves.</p>
-        <p class="academy-welcome-help">Click X to reveal the chessboard and begin.</p>
+        <button id="academy-welcome-close" class="academy-welcome-close" type="button" aria-label="Zatvori poruku dobrodošlice i prikaži šahovsku ploču" data-i18n-aria="chess_close">×</button>
+        <h1 data-i18n="welcome_title">Dobro došli u Perl Academy!</h1>
+        <p class="academy-welcome-lead" data-i18n="welcome_lead">Riješite šahovski izazov da dobijete pristup.</p>
+        <p data-i18n="welcome_mate">Mat u 3 poteza.</p>
+        <p class="academy-welcome-help" data-i18n="welcome_help">Kliknite na X da otkrijete ploču i počnete.</p>
       </div>
     </div>
   </div>
-  <p id="academy-board-status" class="academy-board-status">Solve checkmate in three. Three attempts per puzzle.</p>
-  <p class="academy-chess-credit">♟️ Powered by Chessground. Special thanks to the developers and contributors of <a href="https://lichess.org">Lichess</a>. GPL-3.0-or-later · <a href="https://github.com/lichess-org/chessground#readme">Original README</a> · <a href="https://github.com/lichess-org/chessground/blob/master/LICENSE">License</a> · <a href="https://github.com/bosnatron/chessground">Our fork</a> · <a href="https://github.com/bosnatron/Perl_Academy">Perl Academy source</a>.</p>
+  <p id="academy-board-status" class="academy-board-status" data-i18n="chess_initial">Pronađite mat u tri poteza. Tri pokušaja po zadatku.</p>
+  <p class="academy-chess-credit"><span data-i18n="credit_intro">♟️ Pokreće Chessground. Posebna zahvalnost programerima i saradnicima</span> <a href="https://lichess.org">Lichess</a>. GPL-3.0-or-later · <a href="https://github.com/lichess-org/chessground#readme" data-i18n="credit_original">Originalni README</a> · <a href="https://github.com/lichess-org/chessground/blob/master/LICENSE" data-i18n="credit_license">Licenca</a> · <a href="https://github.com/bosnatron/chessground" data-i18n="credit_fork">Naša verzija</a> · <a href="https://github.com/bosnatron/Perl_Academy" data-i18n="credit_source">Izvorni kod Perl Academy</a>.</p>
 </section>
 <link rel="stylesheet" href="/vendor/chessground/chessground.base.css">
 <link rel="stylesheet" href="/vendor/chessground/chessground.brown.css">
 <link rel="stylesheet" href="/vendor/chessground/chessground.cburnett.css">
-<script src="/js/academy-chess-entry.js?v=offline-1" defer></script>
+<script src="/js/academy-chess-entry.js?v=i18n-1" defer></script>
 
 <% ELSE %>
 <section class="hero">
-  <p class="eyebrow">Open-source technology education</p>
-  <h1>Learn by building.</h1>
-  <p>Perl Academy offers practical lessons in Linux, development, databases, and open-source tools.</p>
-  <p class="motto">TIMTOWTDI — With Perl, hard jobs are possible.</p>
+  <p class="eyebrow" data-i18n="hero_eyebrow">Obrazovanje o otvorenim tehnologijama</p>
+  <h1 data-i18n="hero_title">Učite kroz rad.</h1>
+  <p data-i18n="hero_description">Perl Academy nudi praktične lekcije o Linuxu, razvoju softvera, bazama podataka i alatima otvorenog koda.</p>
+  <p class="motto" data-i18n="hero_motto">TIMTOWTDI — Uz Perl su teški poslovi mogući.</p>
 </section>
 <section aria-labelledby="lessons-title">
-  <h2 id="lessons-title">Start learning</h2>
+  <h2 id="lessons-title" data-i18n="lessons_title">Počnite učiti</h2>
   <ol class="lesson-list">
-    <li><a href="/Step01"><strong>Linux installation</strong><span>Choose Slackware or Debian</span></a></li>
-    <li><div class="lesson-locked"><strong>Linux commands</strong><span>Explore the command line</span><span class="lesson-lock-status">Locked</span></div></li>
-    <li><div class="lesson-locked"><strong>Vim</strong><span>Edit text efficiently</span><span class="lesson-lock-status">Locked</span></div></li>
-    <li><div class="lesson-locked"><strong>Apache</strong><span>Understand web servers</span><span class="lesson-lock-status">Locked</span></div></li>
-    <li><div class="lesson-locked"><strong>MariaDB and MySQL</strong><span>Explore relational databases</span><span class="lesson-lock-status">Locked</span></div></li>
-    <li><div class="lesson-locked"><strong>Perl</strong><span>Learn a powerful programming language</span><span class="lesson-lock-status">Locked</span></div></li>
-    <li><div class="lesson-locked"><strong>CPAN</strong><span>Discover Perl's module ecosystem</span><span class="lesson-lock-status">Locked</span></div></li>
-    <li><div class="lesson-locked"><strong>Dancer2</strong><span>Build web applications in Perl</span><span class="lesson-lock-status">Locked</span></div></li>
-    <li><div class="lesson-locked"><strong>Git and GitHub</strong><span>Track and share code</span><span class="lesson-lock-status">Locked</span></div></li>
+    <li><a href="/Step01"><strong data-i18n="linux_installation">Instalacija Linuxa</strong><span data-i18n="linux_choose">Izaberite Slackware ili Debian</span></a></li>
+    <li><div class="lesson-locked"><strong data-i18n="linux_commands">Linux komande</strong><span data-i18n="linux_commands_desc">Istražite komandnu liniju</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
+    <li><div class="lesson-locked"><strong>Vim</strong><span data-i18n="vim_desc">Efikasno uređujte tekst</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
+    <li><div class="lesson-locked"><strong>Apache</strong><span data-i18n="apache_desc">Upoznajte web servere</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
+    <li><div class="lesson-locked"><strong data-i18n="database_name">MariaDB i MySQL</strong><span data-i18n="database_desc">Istražite relacijske baze podataka</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
+    <li><div class="lesson-locked"><strong>Perl</strong><span data-i18n="perl_desc">Naučite moćan programski jezik</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
+    <li><div class="lesson-locked"><strong>CPAN</strong><span data-i18n="cpan_desc">Otkrijte ekosistem Perl modula</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
+    <li><div class="lesson-locked"><strong>Dancer2</strong><span data-i18n="dancer_desc">Pravite web aplikacije u Perlu</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
+    <li><div class="lesson-locked"><strong data-i18n="git_name">Git i GitHub</strong><span data-i18n="git_desc">Pratite i dijelite kod</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
   </ol>
 </section>
 <% END %>

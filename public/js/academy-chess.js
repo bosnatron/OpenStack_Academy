@@ -29,6 +29,9 @@ async function loadPuzzles() {
 
 const board = document.getElementById('academy-chessboard');
 const notice = document.getElementById('academy-board-status');
+// A missing interface catalog must not prevent the chessboard from starting.
+const i18n = window.AcademyI18n || { t: () => 'Šahovski izazov', setStatus: (node, draw) => { node.textContent = draw(); } };
+const t = (key, values) => i18n.t(key, values);
 
 if (board && notice) {
   try {
@@ -40,7 +43,6 @@ if (board && notice) {
     sessionStorage.removeItem('academy-next-on-failure');
     const puzzle = puzzles.find(p => p.id === forcedNext)
       || puzzles[Math.floor(Math.random() * puzzles.length)];
-    const puzzleLabel = 'Checkmate in three';
     const proof = new Chess(puzzle.fen);
     for (const uci of puzzle.line) {
       proof.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' });
@@ -51,7 +53,7 @@ if (board && notice) {
 
     let game = new Chess(puzzle.fen);
     const solverColor = game.turn();
-    const solverName = solverColor === 'w' ? 'White' : 'Black';
+    const solverName = () => t(solverColor === 'w' ? 'white' : 'black');
     let solverMoves = 0;
     let failedAttempts = 0;
     let played = [];
@@ -60,7 +62,7 @@ if (board && notice) {
     let replyTimer;
     let resetTimer;
     const uciOf = m => m.from + m.to + (m.promotion || '');
-    const show = message => { notice.textContent = message; };
+    const show = draw => i18n.setStatus(notice, draw);
     function failAttempt(reason) {
       failedAttempts++;
       
@@ -70,17 +72,18 @@ if (board && notice) {
         if (puzzles.length < 2) {
           failedAttempts = 0;
           
-          resetTimer = setTimeout(() => resetPuzzle('Three attempts used. No other verified puzzle available; try again.'), 1100);
+          resetTimer = setTimeout(() => resetPuzzle(() => t('chess_retry')), 1100);
           return;
         }
         const alternatives = puzzles.filter(p => p.id !== puzzle.id);
         const next = alternatives[Math.floor(Math.random() * alternatives.length)];
         sessionStorage.setItem('academy-next-on-failure', next.id);
-        show(reason + ' Three attempts used. Loading a new random puzzle...');
+        show(() => t('chess_failure_new', { reason: t(reason) }));
         resetTimer = setTimeout(() => window.location.reload(), 1100);
       } else {
-        show(reason + ' Attempt ' + failedAttempts + ' of 3 used.');
-        resetTimer = setTimeout(() => resetPuzzle('Attempt ' + (failedAttempts + 1) + ' of 3. Find checkmate.'), 1100);
+        const used = failedAttempts;
+        show(() => t('chess_failure_used', { reason: t(reason), count: used }));
+        resetTimer = setTimeout(() => resetPuzzle(() => t('chess_reset', { count: used + 1 })), 1100);
       }
     }
 
@@ -108,7 +111,7 @@ if (board && notice) {
       });
     }
 
-    function resetPuzzle(message = puzzleLabel + ' — ' + solverName + ' to move. Checkmate in three moves. (Move 1 of 3)') {
+    function resetPuzzle(message = () => t('chess_start', { color: solverName(), count: 1 })) {
       clearTimeout(replyTimer);
       clearTimeout(resetTimer);
       game = new Chess(puzzle.fen);
@@ -176,23 +179,24 @@ if (board && notice) {
     function opponentReply() {
       const candidates = game.moves({ verbose: true });
       if (!candidates.length) {
-        failAttempt('No legal opponent reply.');
+        failAttempt('chess_no_reply');
         return;
       }
       const selected = defensiveReply(candidates);
       const move = game.move(selected);
       played.push(uciOf(move));
       if (game.isCheckmate()) {
-        failAttempt('The opponent checkmated you.');
+        failAttempt('chess_opponent_mate');
         return;
       }
       if (game.isGameOver()) {
-        failAttempt('The game ended without your checkmate.');
+        failAttempt('chess_ended');
         return;
       }
       busy = false;
       redraw([move.from, move.to]);
-      show('Your move ' + (solverMoves + 1) + ' of 3. Find checkmate.');
+      const moveNumber = solverMoves + 1;
+      show(() => t('chess_your_move', { count: moveNumber }));
     }
 
     function afterSolverMove(from, to) {
@@ -202,7 +206,7 @@ if (board && notice) {
         move = game.move({ from, to, promotion: 'q' });
       } catch {
         redraw(undefined);
-        show('Illegal move. Choose a highlighted legal destination.');
+        show(() => t('chess_illegal'));
         return;
       }
       solverMoves++;
@@ -214,20 +218,20 @@ if (board && notice) {
         if (game.isCheckmate()) {
           solved = true;
           redraw([from, to]);
-          show('CHECKMATE! Puzzle solved in three ' + solverName + ' moves.');
+          show(() => t('chess_solved', { color: solverName() }));
           window.dispatchEvent(new CustomEvent('academy:chess-solved', {
             detail: { puzzleId: puzzle.id, line: [...played] },
           }));
         } else {
-          failAttempt('No checkmate on move three.');
+          failAttempt('chess_no_mate');
         }
         return;
       }
       if (game.isGameOver()) {
-        failAttempt('Game ended before move three.');
+        failAttempt('chess_early_end');
         return;
       }
-      show('Opponent is choosing a defensive reply...');
+      show(() => t('chess_thinking'));
       replyTimer = setTimeout(opponentReply, 450);
     }
 
@@ -251,7 +255,7 @@ if (board && notice) {
     // After server confirmation, replace the chess challenge with a centered
     // congratulations screen for three seconds, then open Perl Academy.
     window.addEventListener('academy:chess-solved', async (event) => {
-      show('Checkmate! Verifying access...');
+      show(() => t('chess_verifying'));
       try {
         const response = await fetch('/api/chess/unlock', {
           method: 'POST',
@@ -273,26 +277,29 @@ if (board && notice) {
         icon.textContent = '✓';
         icon.style.cssText = 'font-size:64px;color:#9ee6b4;line-height:1';
         const heading = document.createElement('h1');
-        heading.textContent = 'Congratulations!';
+        heading.dataset.i18n = 'chess_congratulations';
+        heading.textContent = t('chess_congratulations');
         heading.style.cssText = 'margin:0;font-size:clamp(30px,6vw,48px)';
         const subtitle = document.createElement('p');
-        subtitle.textContent = 'Access Granted';
+        subtitle.dataset.i18n = 'chess_access';
+        subtitle.textContent = t('chess_access');
         subtitle.style.cssText = 'margin:0;color:#9ee6b4;font-size:clamp(24px,4vw,34px);font-weight:700';
         const welcome = document.createElement('p');
-        welcome.textContent = 'Welcome to Perl Academy';
+        welcome.dataset.i18n = 'chess_welcome';
+        welcome.textContent = t('chess_welcome');
         welcome.style.cssText = 'margin:0;color:#cbd5e1;font-size:16px';
         celebration.append(icon, heading, subtitle, welcome);
         document.body.appendChild(celebration);
         setTimeout(() => window.location.replace('/'), 3000);
       } catch (error) {
         console.error('Perl Academy unlock failed:', error);
-        show('Checkmate confirmed, but access could not be granted. Please refresh and try again.');
+        show(() => t('chess_unlock_failed'));
       }
     });
 
-    show(puzzleLabel + ' — ' + solverName + ' to move. Attempt ' + (failedAttempts + 1) + ' of 3.');
+    show(() => t('chess_start', { color: solverName(), count: failedAttempts + 1 }));
   } catch (error) {
-    notice.textContent = 'Unable to start the chess challenge. Please refresh the page.';
+    i18n.setStatus(notice, () => t('chess_load_failed'));
     console.error('Perl Academy chess challenge failed:', error);
   }
 }

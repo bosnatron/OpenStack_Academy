@@ -28,7 +28,7 @@ test_psgi app => $app, client => sub {
     is($first->code, 200, 'Linux installation is available');
     like($first->content, qr{<button\b[^>]*class="academy-nav-button lesson-next"[^>]*disabled}, 'Linux Next is a disabled button');
     unlike($first->content, qr{href="/Step02"}, 'Linux Next does not link to lesson two');
-    like($first->content, qr/questionnaire/i, 'Linux Next explains the future requirement');
+    like($first->content, qr/upitnik/i, 'Linux Next explains the future requirement');
     for my $n (2 .. 9) {
         my $path = sprintf '/Step%02d', $n;
         for my $method ('GET', 'POST') {

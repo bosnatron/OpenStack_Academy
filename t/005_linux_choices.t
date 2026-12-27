@@ -33,7 +33,7 @@ test_psgi app => $app, client => sub {
     like($slack->content, qr{class="academy-nav-button lesson-previous" href="/Step01"}, 'Slackware returns to the chooser');
     my $debian = $cb->(GET '/Step01/debian', Cookie => $cookie);
     like($debian->content, qr/Debian/, 'Debian page is identified');
-    like($debian->content, qr/coming soon/i, 'Debian page is clearly marked as forthcoming');
+    like($debian->content, qr/uskoro/i, 'Debian page is clearly marked as forthcoming');
     unlike($debian->content, qr/Kreiranje novih particija/, 'Debian placeholder is not the Slackware guide');
     like($debian->content, qr{class="academy-nav-button lesson-previous" href="/Step01"}, 'Debian returns to the chooser');
     for my $n (2..9) {

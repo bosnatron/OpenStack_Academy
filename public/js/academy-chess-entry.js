@@ -11,8 +11,10 @@
     board.focus();
   });
 
-  import('/js/academy-chess.js?v=offline-1').catch(error => {
-    notice.textContent = 'Unable to load the local chess files. Please refresh after restarting Perl Academy.';
+  import('/js/academy-chess.js?v=i18n-1').catch(error => {
+    const i18n = window.AcademyI18n;
+    if (i18n) i18n.setStatus(notice, () => i18n.t('chess_files_failed'));
+    else notice.textContent = 'Šahovski izazov nije dostupan.';
     console.error('Perl Academy chess loading failed:', error);
   });
 })();
