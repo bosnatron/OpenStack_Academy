@@ -8,7 +8,7 @@
   <title>Perl Academy</title>
   <% IF canonical_url %><link rel="canonical" href="<% canonical_url | html %>"><% END %>
   <link rel="stylesheet" href="/css/style.css">
-  <script src="/js/academy-i18n.js?v=lesson-1" defer></script>
+  <script src="/js/academy-i18n.js?v=orbital-1" defer></script>
 </head>
 <body class="terminal-theme<% IF unlocked || linux_choice %> lesson-index<% END %>">
   <div class="sunlight" aria-hidden="true"></div>

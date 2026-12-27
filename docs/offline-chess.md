@@ -27,12 +27,11 @@ No npm, Node, build step or internet download is needed to **run** the supplied
 assets. `Chess::Rep` remains the installed Perl dependency for server-side
 validation, as described in `chess-validation.md`.
 
-## Independent welcome control
+## Orbital entrance and chess control
 
-`academy-chess-entry.js` attaches the X handler before importing the chess code.
-A missing library produces a visible error rather than disabling that control.
-Missing puzzle data likewise leaves X usable. Neither failure unlocks lessons.
-The server still validates the legal mating sequence; no client bypass was added.
+The orbital entrance uses the approved preview at commit `53e7c22`. Its Initialize Challenge button reveals the existing chessboard before importing the chess code. A missing library or puzzle catalog produces a visible error; neither failure unlocks lessons. The server still validates the legal mating sequence. The puzzle chooses the side to move, so the entrance does not promise a specific colour.
+
+The camel image is extracted unchanged from the approved preview and is served locally. The rotating cube respects reduced-motion settings and can be paused. The entrance control works independently of the animation script.
 
 ## Rebuilding (maintainers only)
 

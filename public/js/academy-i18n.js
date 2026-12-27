@@ -41,6 +41,15 @@
       chess_welcome: 'Dobro došli u Perl Academy', chess_unlock_failed: 'Mat je potvrđen, ali pristup nije odobren. Osvježite stranicu i pokušajte ponovo.',
       chess_load_failed: 'Šahovski izazov se ne može pokrenuti. Osvježite stranicu.',
       chess_files_failed: 'Lokalne šahovske datoteke se ne mogu učitati. Osvježite stranicu nakon ponovnog pokretanja Perl Academy.',
+      orbit_entrance: 'ULAZ • 01', orbit_control: 'KONTROLA MISIJE / PRISTUP',
+      orbit_think_first: 'Prvo razmisli.', orbit_think_twice: 'Razmisli još jednom.', orbit_solve: 'Riješi problem.',
+      orbit_mate: 'Mat u tri poteza.', orbit_attempts: 'Tri pokušaja.', orbit_initialize: 'POKRENI IZAZOV',
+      orbit_awaiting: 'Čeka se korisnik.', orbit_logic_module: 'LOGIČKI MODUL / 01', orbit_alignment: 'ORBITALNO PORAVNANJE',
+      orbit_cube: 'Rotirajuća trodimenzionalna šahovska kocka', orbit_camel: 'Gravirani dromedar',
+      orbit_logic: '01 / LOGIKA', orbit_systems: '04 / SISTEMI', orbit_challenge: '02 / IZAZOV',
+      orbit_cube_control: '03 / KONTROLA', orbit_module: 'MODUL / 01', orbit_ready: 'STATUS / SPREMNO',
+      orbit_three_moves: 'TRI POTEZA', orbit_think: 'RAZMISLI', orbit_access: 'PRISTUP',
+      orbit_footer: 'ŠAHOVSKI IZAZOV / PRISTUP', orbit_pause: 'Pauziraj rotaciju', orbit_resume: 'Nastavi rotaciju',
       white: 'bijeli', black: 'crni'
     },
     en: {
@@ -82,6 +91,15 @@
       chess_welcome: 'Welcome to Perl Academy', chess_unlock_failed: 'Checkmate confirmed, but access could not be granted. Please refresh and try again.',
       chess_load_failed: 'Unable to start the chess challenge. Please refresh the page.',
       chess_files_failed: 'Unable to load the local chess files. Please refresh after restarting Perl Academy.',
+      orbit_entrance: 'ENTRANCE • 01', orbit_control: 'MISSION CONTROL / ACCESS',
+      orbit_think_first: 'Think first.', orbit_think_twice: 'Think twice.', orbit_solve: 'Solve the problem.',
+      orbit_mate: 'Checkmate in three moves.', orbit_attempts: 'Three attempts.', orbit_initialize: 'INITIALIZE CHALLENGE',
+      orbit_awaiting: 'Awaiting operator.', orbit_logic_module: 'LOGIC MODULE / 01', orbit_alignment: 'ORBITAL ALIGNMENT',
+      orbit_cube: 'Rotating three-dimensional chess cube', orbit_camel: 'Natural engraved dromedary camel',
+      orbit_logic: '01 / LOGIC', orbit_systems: '04 / SYSTEMS', orbit_challenge: '02 / CHALLENGE',
+      orbit_cube_control: '03 / CONTROL', orbit_module: 'MODULE / 01', orbit_ready: 'STATUS / READY',
+      orbit_three_moves: 'THREE MOVES', orbit_think: 'THINK', orbit_access: 'ACCESS',
+      orbit_footer: 'CHESS CHALLENGE / ACCESS', orbit_pause: 'Pause rotation', orbit_resume: 'Resume rotation',
       white: 'White', black: 'Black'
     }
   };

@@ -1,17 +1,9 @@
 <% IF !unlocked %>
-<section class="academy-gate" aria-label="Šahovski izazov za ulazak u Perl Academy" data-i18n-aria="chess_section">
+<% INCLUDE OrbitalEntrance.tt %>
+<section id="academy-chess-gate" class="academy-gate" hidden aria-label="Šahovski izazov za ulazak u Perl Academy" data-i18n-aria="chess_section">
   <div class="academy-gate-heading"><span>♟️ BOSNATRON / PERL ACADEMY</span><span data-i18n="chess_entrance">Izazov za ulazak</span></div>
   <div class="academy-board-wrap">
     <div id="academy-chessboard" class="academy-chessboard" tabindex="-1" aria-label="Šahovska ploča" data-i18n-aria="chess_board"></div>
-    <div id="academy-welcome" class="academy-welcome">
-      <div class="academy-welcome-panel">
-        <button id="academy-welcome-close" class="academy-welcome-close" type="button" aria-label="Zatvori poruku dobrodošlice i prikaži šahovsku ploču" data-i18n-aria="chess_close">×</button>
-        <h1 data-i18n="welcome_title">Dobro došli u Perl Academy!</h1>
-        <p class="academy-welcome-lead" data-i18n="welcome_lead">Riješite šahovski izazov da dobijete pristup.</p>
-        <p data-i18n="welcome_mate">Mat u 3 poteza.</p>
-        <p class="academy-welcome-help" data-i18n="welcome_help">Kliknite na X da otkrijete ploču i počnete.</p>
-      </div>
-    </div>
   </div>
   <p id="academy-board-status" class="academy-board-status" data-i18n="chess_initial">Pronađite mat u tri poteza. Tri pokušaja po zadatku.</p>
   <p class="academy-chess-credit"><span data-i18n="credit_intro">♟️ Pokreće Chessground. Posebna zahvalnost programerima i saradnicima</span> <a href="https://lichess.org">Lichess</a>. GPL-3.0-or-later · <a href="https://github.com/lichess-org/chessground#readme" data-i18n="credit_original">Originalni README</a> · <a href="https://github.com/lichess-org/chessground/blob/master/LICENSE" data-i18n="credit_license">Licenca</a> · <a href="https://github.com/bosnatron/chessground" data-i18n="credit_fork">Naša verzija</a> · <a href="https://github.com/bosnatron/Perl_Academy" data-i18n="credit_source">Izvorni kod Perl Academy</a>.</p>
@@ -19,7 +11,7 @@
 <link rel="stylesheet" href="/vendor/chessground/chessground.base.css">
 <link rel="stylesheet" href="/vendor/chessground/chessground.brown.css">
 <link rel="stylesheet" href="/vendor/chessground/chessground.cburnett.css">
-<script src="/js/academy-chess-entry.js?v=i18n-1" defer></script>
+<script src="/js/academy-chess-entry.js?v=orbital-1" defer></script>
 
 <% ELSE %>
 <section class="hero">

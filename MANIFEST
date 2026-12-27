@@ -76,3 +76,8 @@ views/layouts/main.tt
 views/login.tt
 t/browser/language_switch.py
 docs/multilingual-interface.md
+public/css/orbital-entrance.css
+public/images/orbital-camel.png
+public/js/orbital-entrance.js
+views/OrbitalEntrance.tt
+t/browser/orbital_entrance.py

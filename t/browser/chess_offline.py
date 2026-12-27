@@ -37,9 +37,10 @@ with sync_playwright() as pw:
         context.route('**/*', route)
         page = context.new_page()
         page.goto(base, wait_until='domcontentloaded')
-        # Click immediately; no need to wait for chess initialization.
-        page.locator('#academy-welcome-close').click()
-        assert page.locator('#academy-welcome').is_hidden()
+        # Initialize immediately; the actual board opens before chess import finishes.
+        page.locator('#pa-init').click()
+        assert page.locator('#pa-orbit').is_hidden()
+        assert page.locator('#academy-chess-gate').is_visible()
         if finish.startswith('missing_'):
             page.wait_for_function("document.querySelector('#academy-board-status').textContent.includes('Unable')")
             for path in ('/Step01', '/Step01/slackware', '/Step01/debian'):
