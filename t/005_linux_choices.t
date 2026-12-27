@@ -19,7 +19,7 @@ test_psgi app => $app, client => sub {
     my $choose = $cb->(GET '/Step01', Cookie => $cookie);
     is($choose->code, 200, 'Linux installation choice page opens');
     like($choose->content, qr{href="/Step01/slackware"}, 'Slackware card links to the guide');
-    like($choose->content, qr{href="/Step01/debian"}, 'Debian card links to the placeholder');
+    like($choose->content, qr{href="/Step01/debian"}, 'Debian card links to the guide');
     unlike($choose->content, qr/Kreiranje novih particija/, 'guide text is not shown before choosing');
     for my $path ('/Step01', '/Step01/slackware', '/Step01/debian') {
         my $res = $cb->(GET $path, Cookie => $cookie);
@@ -33,8 +33,11 @@ test_psgi app => $app, client => sub {
     like($slack->content, qr{class="academy-nav-button lesson-previous" href="/Step01"}, 'Slackware returns to the chooser');
     my $debian = $cb->(GET '/Step01/debian', Cookie => $cookie);
     like($debian->content, qr/Debian/, 'Debian page is identified');
-    like($debian->content, qr/uskoro/i, 'Debian page is clearly marked as forthcoming');
-    unlike($debian->content, qr/Kreiranje novih particija/, 'Debian placeholder is not the Slackware guide');
+    like($debian->content, qr/Instalacija Debiana 13/, 'Bosnian Debian guide is present');
+    like($debian->content, qr/Installing Debian 13/, 'English Debian guide is present');
+    like($debian->content, qr/setterm --foreground green/, 'guide includes practical terminal exercise');
+    like($debian->content, qr/Verification note/, 'guide discloses verification limits');
+    unlike($debian->content, qr/Kreiranje novih particija/, 'Debian guide is not the Slackware guide');
     like($debian->content, qr{class="academy-nav-button lesson-previous" href="/Step01"}, 'Debian returns to the chooser');
     for my $n (2..9) {
         my $path = sprintf '/Step%02d', $n;

@@ -36,7 +36,7 @@ sub first_lesson_page {
         canonical_url => config->{canonical_site_url} . $url,
         previous_page => $previous,
         next_locked => 1,
-        linux_choice => $page eq 'LinuxChoice' ? 1 : 0,
+        linux_choice => ($page eq 'LinuxChoice' || $page eq 'DebianGuide') ? 1 : 0,
     };
 }
 
@@ -56,7 +56,7 @@ get '/Step01/slackware' => sub {
 
 get '/Step01/debian' => sub {
     return redirect '/' unless session('academy_unlocked');
-    return first_lesson_page('DebianPlaceholder', '/Step01/debian', '/Step01');
+    return first_lesson_page('DebianGuide', '/Step01/debian', '/Step01');
 };
 
 # Preserve legacy form links without allowing them to bypass lesson locks.

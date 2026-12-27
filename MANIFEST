@@ -70,7 +70,9 @@ views/Step07.tt
 views/Step08.tt
 views/Step09.tt
 views/LinuxChoice.tt
-views/DebianPlaceholder.tt
+views/DebianGuide.tt
+views/DebianGuide_bs.tt
+views/DebianGuide_en.tt
 views/index.tt
 views/layouts/main.tt
 views/login.tt

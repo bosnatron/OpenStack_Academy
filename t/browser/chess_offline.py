@@ -56,8 +56,8 @@ with sync_playwright() as pw:
                     page.wait_for_timeout(750)
             page.wait_for_selector('#lessons-title', timeout=15000)
             assert not external, external
-            assert page.locator('.lesson-list .lesson-locked').count() == 8
-            assert page.locator('.lesson-list .lesson-locked').get_by_text('Locked', exact=True).count() == 8
+            assert page.locator('.lesson-list .lesson-locked').count() == 10
+            assert page.locator('.lesson-list .lesson-locked').get_by_text('Locked', exact=True).count() == 10
             assert page.locator('.lesson-list a[href^="/Step0"]').count() == 1
             for number in range(2, 10):
                 path = f'/Step{number:02}'
@@ -87,8 +87,8 @@ with sync_playwright() as pw:
             page.wait_for_url(base + '/Step01')
             page.locator('a.linux-choice-debian').click()
             page.wait_for_url(base + '/Step01/debian')
-            assert page.get_by_role('heading', name='Debian').is_visible()
-            assert page.get_by_text('Coming soon.', exact=True).is_visible()
+            assert page.get_by_role('heading', name='Installing Debian 13 without a graphical desktop').is_visible()
+            assert page.get_by_role('heading', name='Verification note').is_visible()
             assert page.locator('button.lesson-next').is_disabled()
             assert page.locator('a[href="/Step02"]').count() == 0
             page.locator('.lesson-previous').click()

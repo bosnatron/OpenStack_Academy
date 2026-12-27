@@ -22,7 +22,9 @@ test_psgi app => $app, client => sub {
     is($index->code, 200, 'index remains available');
     like($index->content, qr{class="academy-nav-button lesson-next" href="/Step01"}, 'homepage Next opens Linux installation');
     my @locks = $index->content =~ /class="lesson-locked"/g;
-    is(scalar @locks, 8, 'eight lessons are visibly locked');
+    is(scalar @locks, 10, 'ten lessons are visibly locked');
+    like($index->content, qr{<strong>Vim</strong>.*?<strong>tmux</strong>.*?<strong>Lynx</strong>.*?<strong>Apache</strong>}s, 'tmux and Lynx follow Vim as separate locked cards');
+    unlike($index->content, qr{href="[^"]*(?:tmux|lynx)[^"]*"}i, 'new locked cards have no links');
     unlike($index->content, qr{href="/Step0[2-9]"}, 'locked lessons are not links');
     my $first = $cb->(GET '/Step01', Cookie => $cookie);
     is($first->code, 200, 'Linux installation is available');
@@ -40,6 +42,9 @@ test_psgi app => $app, client => sub {
         }
         my $head = $cb->(HEAD $path, Cookie => $cookie);
         isnt($head->code, 200, "HEAD $path cannot expose the locked lesson");
+    }
+    for my $path ('/Step10', '/Step11', '/tmux', '/lynx') {
+        isnt($cb->(GET $path, Cookie => $cookie)->code, 200, "$path has no unlocked future lesson");
     }
     is($cb->(GET '/views/Step02.tt', Cookie => $cookie)->code, 404, 'template is not available as a static bypass');
 };

@@ -1,0 +1,303 @@
+<article class="academy-lesson debian-guide">
+<h1 id="instalacija-debiana-13-bez-grafičkog-okruženja">Instalacija Debiana 13 bez grafičkog okruženja</h1>
+<h2 id="šta-ćemo-instalirati">1. Šta ćemo instalirati?</h2>
+<p>U ovom vodiču instalirat ćemo <strong>Debian 13</strong>, verziju Linuxa poznatu i pod nazivom <strong>Trixie</strong>.</p>
+<p>Debian ćemo instalirati bez grafičkog radnog okruženja: neće biti klasične radne površine s ikonama i prozorima. Nakon prijave radit ćemo u <strong>terminalu</strong> — našem radnom okruženju u kojem na ekranu, najčešće crne pozadine, upisujemo naredbe pomoću tastature.</p>
+<p>Za instalaciju ćemo koristiti Debianov tekstualni instalacijski program. On ima menije i pitanja kroz koja se krećemo tastaturom.</p>
+<p>Ovaj vodič opisuje instalaciju Debiana na <strong>cijeli odabrani disk</strong>. Nije vodič za istovremeno korištenje Windowsa i Debiana na istom disku.</p>
+<h2 id="šta-nam-je-potrebno">2. Šta nam je potrebno?</h2>
+<p>Pripremite:</p>
+<ul>
+<li>Stariji <strong>ili</strong> noviji laptop ili desktop računar sa 64-bitnim Intel ili AMD procesorom.</li>
+<li>Preporučeno najmanje <strong>4 GB RAM-a</strong> i <strong>64 GB prostora na disku</strong>.</li>
+<li>Drugi računar s Windowsom i pristupom internetu, na kojem ćemo pripremiti instalaciju.</li>
+<li>Nov ili prazan USB stick, preporučeno <strong>najmanje 8 GB</strong>.</li>
+<li>Pristup internetu za računar na koji instaliramo Debian. Ako koristite Wi-Fi, pripremite naziv mreže i lozinku.</li>
+<li>Pristup administratorskom nalogu na Windows računaru ili osobi koja može odobriti pokretanje programa Rufus.</li>
+<li>Tačnu oznaku modela računara na koji instalirate Debian.</li>
+</ul>
+<p>Godina proizvodnje sama po sebi nije presudna. Važno je da računar ima odgovarajući procesor, memoriju, prostor i mogućnost pokretanja s USB-a. Za neka računala mogu biti potrebni dodatni upravljački programi, posebno za Wi-Fi.</p>
+<h3 id="koliko-prostora-zauzima-instalacija">Koliko prostora zauzima instalacija?</h3>
+<p>Debian preuzimamo kao <strong>ISO datoteku</strong>: jednu datoteku koja sadrži pripremljene instalacijske podatke. Dio tih podataka je sažet, odnosno spremljen tako da zauzima manje prostora za preuzimanje.</p>
+<p>Tokom instalacije program dodatno preuzima pakete s interneta. <strong>Paket</strong> je pripremljena zbirka datoteka potrebnih za neki dio sistema ili programa. Paketi se tokom instalacije raspakuju, pa instalirani sistem može zauzimati više prostora nego preuzete datoteke.</p>
+<p>Preporučenih <strong>64 GB</strong> ostavlja prostor za sistem, nadogradnje i kasniji rad. Stvarna potrošnja zavisi od odabranih paketa i buduće upotrebe.</p>
+<h2 id="sačuvajte-podatke-i-pripremite-povratak-na-windows">3. Sačuvajte podatke i pripremite povratak na Windows</h2>
+<p><strong>Postupak u ovom vodiču briše cijeli disk koji odaberete za Debian.</strong> To uključuje postojeći Windows, lične datoteke i moguće particije za oporavak. Priprema instalacijskog USB-a također briše sadržaj tog USB-a.</p>
+<p>Prije nastavka:</p>
+<ol type="1">
+<li>Sačuvajte sve što želite zadržati na drugom uređaju ili drugom sigurnom mjestu. Provjerite da se kopije zaista mogu otvoriti.</li>
+<li>Nakon provjere isključite uređaj na kojem se nalazi sigurnosna kopija, kako ga ne biste slučajno odabrali tokom instalacije.</li>
+<li>Ako biste se kasnije mogli vratiti na Windows, <strong>prije brisanja</strong> pripremite Windows instalacijski medij na <strong>zasebnom USB-u</strong>. Proučite upute Microsofta i proizvođača računara.</li>
+<li>Provjerite koje izdanje Windowsa imate, kako funkcioniše njegova aktivacija na tom računaru i imate li potrebne lozinke ili ključeve za oporavak, uključujući BitLocker ako ga koristite.</li>
+<li>Provjerite jesu li za vaš računar dostupni potrebni Windows upravljački programi.</li>
+</ol>
+<p>Sam postupak ponovne instalacije Windowsa može zavisiti od računara i licence. Nemojte pretpostaviti da će se proizvođačka particija za oporavak sačuvati ili da je ponovna aktivacija zagarantovana.</p>
+<p><strong>Nastavite samo ako ste sigurni da se disk odabran za Debian smije potpuno obrisati.</strong> Ako želite sačuvati postojeći Windows na tom disku, zaustavite se: potreban je drugačiji postupak.</p>
+<h2 id="pronađite-tipku-za-boot-menu-prije-paljenja">4. Pronađite tipku za Boot Menu prije paljenja</h2>
+<p>Na računaru na koji ćete instalirati Debian prvo saznajte <strong>proizvođača i tačan model</strong>. Oznaka modela često se nalazi na kućištu, naljepnici ili u dokumentaciji uređaja.</p>
+<p>Na drugom uređaju potražite u uputama proizvođača modela izraz <strong>Boot Menu</strong> ili <strong>Boot Device Menu</strong>. To je meni u kojem biramo s kojeg uređaja će se računar pokrenuti.</p>
+<p>Tipka zavisi od modela. Može biti <strong>F12, F9, F11, Esc</strong> ili neka druga tipka navedena u uputama proizvođača. Nemojte pretpostaviti da ista tipka vrijedi za sve računare.</p>
+<p>Zapišite pronađenu tipku. Koristit ćemo je kasnije, odmah nakon uključivanja računara.</p>
+<h2 id="preuzmite-debian-na-windows-računaru">5. Preuzmite Debian na Windows računaru</h2>
+<ol type="1">
+<li>Na Windows računaru otvorite internet preglednik koji već koristite.</li>
+<li>Otvorite službenu Debianovu stranicu za preuzimanje: <strong><a href="https://www.debian.org/distrib/">debian.org/distrib</a></strong></li>
+<li>Pronađite instalacijsku sliku za <strong>Debian 13 Trixie</strong>, arhitekturu <strong>amd64</strong> i vrstu <strong>netinst</strong>.
+<ul>
+<li><code>amd64</code> je naziv koji Debian koristi za odgovarajuće 64-bitne Intel i AMD računare.</li>
+<li><code>netinst</code> označava instalacijsku sliku koja tokom instalacije može preuzimati dodatne pakete s interneta.</li>
+</ul></li>
+<li>Preuzmite ISO datoteku. Njen naziv će sadržavati <code>debian-13</code>, <code>amd64</code> i <code>netinst</code>, a završavat će s <code>.iso</code>. Tačan broj izdanja može se promijeniti.</li>
+<li>Sačekajte da preuzimanje završi.</li>
+<li>Otvorite <strong>File Explorer / Istraživač datoteka</strong>, a zatim <strong>Downloads / Preuzimanja</strong>. Pronađite preuzetu ISO datoteku.</li>
+</ol>
+<p>Na istoj službenoj lokaciji za izabranu sliku pronađite i datoteku <strong><code>SHA256SUMS</code></strong>. U njoj se nalazi kontrolna vrijednost za svaku ponuđenu ISO datoteku.</p>
+<h2 id="provjerite-preuzetu-iso-datoteku">6. Provjerite preuzetu ISO datoteku</h2>
+<p><strong>SHA-256</strong> je način da se iz datoteke izračuna duga kontrolna vrijednost. Uporedit ćemo vrijednost svoje ISO datoteke s vrijednošću koju Debian objavljuje za <strong>isti naziv datoteke</strong>.</p>
+<h3 id="pronađite-debianovu-vrijednost">Pronađite Debianovu vrijednost</h3>
+<ol type="1">
+<li>Otvorite ili preuzmite <code>SHA256SUMS</code> sa službene lokacije s koje ste odabrali ISO.</li>
+<li>U datoteci pronađite red s <strong>potpuno istim nazivom</strong> kao vaša preuzeta ISO datoteka.</li>
+<li>Sačuvajte taj red otvoren kako biste mogli uporediti dugu vrijednost na njegovom početku.</li>
+</ol>
+<h3 id="izračunajte-vrijednost-u-windowsu">Izračunajte vrijednost u Windowsu</h3>
+<p>Za ovu provjeru koristimo <strong>Windows PowerShell</strong>, Windowsov alat u koji možemo upisati naredbu.</p>
+<ol type="1">
+<li><p>U folderu <strong>Downloads / Preuzimanja</strong> pronađite ISO datoteku.</p></li>
+<li><p>Kopirajte njenu punu putanju pomoću opcije <strong>Copy as path / Kopiraj kao putanju</strong>. Na nekim verzijama Windowsa opcija se može nalaziti u dodatnom meniju ili nakon što pri desnom kliku držite <strong>Shift</strong>.</p></li>
+<li><p>Otvorite Windows meni <strong>Start</strong>, upišite <code>PowerShell</code> i otvorite <strong>Windows PowerShell</strong>. Za ovu provjeru nije potrebno pokretanje kao administrator.</p></li>
+<li><p>Upišite sljedeći dio naredbe, uključujući razmak na kraju:</p>
+<pre class="powershell"><code>Get-FileHash -Algorithm SHA256 -LiteralPath </code></pre></li>
+<li><p>Nakon tog razmaka zalijepite kopiranu putanju do ISO datoteke. Putanja treba biti pod navodnicima ako ih je Windows dodao.</p></li>
+<li><p>Pritisnite <strong>Enter</strong>.</p></li>
+<li><p>Pronađite rezultat označen kao <strong>Hash</strong> i uporedite ga s vrijednošću iz reda za isti ISO u <code>SHA256SUMS</code>.</p></li>
+</ol>
+<p>Velika i mala slova u zapisu te vrijednosti nisu bitna, ali svi znakovi moraju odgovarati.</p>
+<ul>
+<li><strong>Ako se vrijednosti podudaraju</strong>, nastavite.</li>
+<li><strong>Ako se razlikuju</strong>, nemojte koristiti ISO. Ponovo provjerite da upoređujete isti naziv datoteke i po potrebi je ponovo preuzmite.</li>
+</ul>
+<p>Ovo poređenje provjerava odgovara li datoteka objavljenoj kontrolnoj vrijednosti. <strong>Samo poređenje vrijednosti ne potvrđuje digitalni potpis ni autentičnost izvora.</strong> Debian opisuje dodatnu provjeru potpisa u <a href="https://www.debian.org/CD/verify">službenim uputama za provjeru slika</a>.</p>
+<h2 id="pripremite-instalacijski-usb-pomoću-rufusa">7. Pripremite instalacijski USB pomoću Rufusa</h2>
+<p>Rufus je program koji od ISO datoteke priprema USB s kojeg se računar može pokrenuti.</p>
+<ol type="1">
+<li>Priključite <strong>nov ili prazan USB</strong> u Windows računar.</li>
+<li>Na službenoj stranici <strong><a href="https://rufus.ie/">rufus.ie</a></strong> preuzmite Rufus.</li>
+<li>Otvorite preuzeti Rufus.</li>
+<li>Ako Windows zatraži administratorsku potvrdu, odobrite je samo ako ste sigurni da pokrećete Rufus koji ste upravo preuzeli sa službene stranice. Potvrda je potrebna zato što program mora pisati direktno na USB.</li>
+<li>U polju <strong>Device</strong> odaberite svoj instalacijski USB. Provjerite naziv i kapacitet. Ako niste sigurni koji je uređaj, zaustavite se.</li>
+<li>Pored izbora instalacijske slike pritisnite <strong>SELECT</strong>.</li>
+<li>Pronađite provjerenu Debian <code>amd64 netinst</code> ISO datoteku, označite je i otvorite.</li>
+<li>Pritisnite <strong>START</strong>.</li>
+<li>Ako Rufus prikaže pitanje o načinu zapisivanja <strong>ISOHybrid</strong> slike, odaberite <strong>Write in DD Image mode</strong>, zatim potvrdite. Debianove slike mogu se zapisati direktno na cijeli USB.</li>
+<li>Pročitajte upozorenje o brisanju sadržaja. Još jednom provjerite da je odabran pravi USB, pa potvrdite samo ako se njegov sadržaj smije obrisati.</li>
+<li>Sačekajte da Rufus završi i pokaže da je uređaj spreman, npr. <strong>READY</strong>. Nemojte uklanjati USB dok zapisivanje traje.</li>
+</ol>
+<p>Izgled i dodatna pitanja Rufusa mogu se razlikovati prema verziji i slici. Ako ne možete pouzdano prepoznati odabrani uređaj ili način zapisivanja, zaustavite se prije potvrde.</p>
+<h3 id="sigurno-uklonite-usb-iz-windows-računara">Sigurno uklonite USB iz Windows računara</h3>
+<ol type="1">
+<li>Otvorite <strong>This PC / Ovaj računar</strong>.</li>
+<li>Desnim klikom odaberite instalacijski USB.</li>
+<li>Odaberite <strong>Eject / Izbaci</strong>.</li>
+<li>Kada Windows potvrdi da se uređaj može ukloniti, <strong>fizički izvadite USB</strong>.</li>
+</ol>
+<p>Ako se nakon zapisivanja Debianove slike USB ne prikazuje u <strong>This PC / Ovaj računar</strong>, koristite Windowsovu opciju za sigurno uklanjanje uređaja u sistemskoj traci. Ako Windows ponudi formatiranje USB-a, <strong>nemojte ga formatirati</strong>: time biste uklonili pripremljenu instalaciju.</p>
+<h2 id="pokrenite-računar-s-instalacijskog-usb-a">8. Pokrenite računar s instalacijskog USB-a</h2>
+<ol type="1">
+<li>Provjerite da znate tačnu <strong>Boot Menu</strong> tipku za svoj model iz koraka 4.</li>
+<li>Isključite računar na koji ćete instalirati Debian.</li>
+<li>Priključite pripremljeni Debian USB.</li>
+<li>Uključite računar.</li>
+<li>Odmah nakon uključivanja <strong>uzastopno pritiskajte i puštajte</strong> tipku za Boot Menu sve dok se meni ne pojavi.</li>
+<li>U meniju strelicama odaberite instalacijski USB. Može biti prikazan pod nazivom proizvođača USB-a ili kao USB uređaj. Pritisnite <strong>Enter</strong>.</li>
+</ol>
+<p>Ako vidite izbor <strong>UEFI</strong> i <strong>Legacy/BIOS</strong>, raspoložive opcije zavise od računara. Ovaj vodič ne zahtijeva nasumično mijenjanje postavki firmwarea. Ako niste sigurni koji unos odgovara USB-u ili računar ne prepoznaje USB, zaustavite se i provjerite upute za svoj model.</p>
+<h2 id="instalacija-bez-grafičkog-prikaza-non-gui">9. Instalacija bez grafičkog prikaza (Non-GUI)</h2>
+<p>Kada se pojavi Debianov početni meni:</p>
+<ol type="1">
+<li>Strelicom odaberite <strong>Install</strong>.</li>
+<li>Pritisnite <strong>Enter</strong>.</li>
+</ol>
+<p>Opcija <strong>Graphical install</strong> pokreće grafički instalacijski program. U ovom vodiču koristimo <strong>Install</strong>, odnosno tekstualni instalacijski program.</p>
+<h3 id="kako-koristiti-instalacijske-ekrane">Kako koristiti instalacijske ekrane?</h3>
+<ul>
+<li><strong>Strelice</strong> pomjeraju izbor gore i dolje.</li>
+<li><strong>Enter</strong> potvrđuje označeni izbor.</li>
+<li><strong>Tab</strong> pomjera izbor između polja i dugmadi poput <strong>Continue</strong>, <strong>Yes</strong> ili <strong>No</strong>.</li>
+<li><strong>Space / razmaknica</strong> označava ili uklanja oznaku s opcije na listama s kućicama.</li>
+</ul>
+<p>Označena stavka ili dugme bit će vizuelno istaknuti. Prije nego što pritisnete Enter, pogledajte šta je trenutno označeno.</p>
+<p>Redoslijed pojedinih pitanja može se razlikovati. Instalacijski program može prikazati dodatna pitanja zavisno od računara, mreže i vrste instalacijske slike.</p>
+<h2 id="jezik-lokacija-i-tastatura">10. Jezik, lokacija i tastatura</h2>
+<h3 id="choose-language">Choose language</h3>
+<ol type="1">
+<li>Na ekranu <strong>Choose language</strong> odaberite <strong>English</strong>.</li>
+<li>Pritisnite <strong>Enter</strong>.</li>
+</ol>
+<p>Ekrani instalacije zato će koristiti engleske nazive koje objašnjavamo u ovom vodiču.</p>
+<h3 id="select-your-location">Select your location</h3>
+<ol type="1">
+<li>Na ekranu <strong>Select your location</strong> odaberite svoju lokaciju.</li>
+<li>Ako Bosna i Hercegovina nije na početnoj listi, odaberite <strong>other</strong>, zatim <strong>Europe</strong>, pa <strong>Bosnia and Herzegovina</strong>.</li>
+<li>Potvrdite s <strong>Enter</strong>.</li>
+</ol>
+<p>Lokacija pomaže pri izboru vremenske zone i drugih regionalnih postavki.</p>
+<h3 id="configure-locales">Configure locales</h3>
+<p>Ako se pojavi ekran <strong>Configure locales</strong>, odaberite ponuđenu postavku koju želite koristiti za regionalne formate. Ako ste odabrali engleski jezik i prikazana je opcija <strong>United States – en_US.UTF-8</strong>, možete je odabrati za ovaj primjer.</p>
+<h3 id="configure-the-keyboard">Configure the keyboard</h3>
+<ol type="1">
+<li>Na ekranu <strong>Configure the keyboard</strong> odaberite raspored koji odgovara vašoj tastaturi.</li>
+<li>Naprimjer, odaberite <strong>Bosnian</strong> ako koristite odgovarajući bosanski raspored.</li>
+<li>Pritisnite <strong>Enter</strong>.</li>
+</ol>
+<p>Ovaj izbor utiče na znakove koje upisujete, uključujući znakove u lozinkama.</p>
+<h2 id="mreža-i-naziv-računara">11. Mreža i naziv računara</h2>
+<p>Instalacijski program pokušat će prepoznati mrežu.</p>
+<p>Ako koristi Wi-Fi i prikaže listu mreža, odaberite svoju mrežu, unesite njenu lozinku i nastavite. Nazivi ekrana i pitanja zavise od mrežnog uređaja. Ako mreža nije pronađena ili program traži upravljački program koji nemate, nemojte pretpostavljati odgovor: provjerite mrežni uređaj i upute za taj računar.</p>
+<h3 id="hostname">Hostname</h3>
+<p>Na ekranu <strong>Hostname</strong> upišite:</p>
+<pre class="text"><code>perlacademy</code></pre>
+<p>Zatim odaberite <strong>Continue</strong> i pritisnite <strong>Enter</strong>.</p>
+<p>To je ime računara. Kasnije ćemo ga vidjeti u prijavi kao <code>perlacademy login:</code>.</p>
+<h3 id="domain-name">Domain name</h3>
+<p>Ako se pojavi <strong>Domain name</strong>, a nemate posebno dodijeljen naziv domene, ostavite polje prazno. Odaberite <strong>Continue</strong> i pritisnite <strong>Enter</strong>.</p>
+<h3 id="debian-archive-mirror-i-proxy">Debian archive mirror i proxy</h3>
+<p>U nekom trenutku instalacije može se pojaviti izbor Debianovog mrežnog poslužitelja, odnosno <strong>mirror</strong>-a. To je mjesto s kojeg instalacijski program preuzima pakete.</p>
+<ol type="1">
+<li>Ako se traži država, odaberite odgovarajuću državu.</li>
+<li>Ako se prikaže lista poslužitelja, možete odabrati ponuđeni Debianov poslužitelj, primjerice <strong>deb.debian.org</strong>.</li>
+<li>Ako se pojavi <strong>HTTP proxy information</strong> i ne koristite posebno podešen proxy, ostavite polje prazno i nastavite.</li>
+</ol>
+<p>Ova pitanja se, zavisno od instalacijske slike, mogu pojaviti ranije ili kasnije.</p>
+<h2 id="root-i-korisnički-nalog">12. Root i korisnički nalog</h2>
+<h3 id="root-password">Root password</h3>
+<p><strong>Root</strong> je administratorski nalog s najširim ovlaštenjima na sistemu.</p>
+<p>Za ovaj početnički primjer nećemo postavljati zasebnu root lozinku:</p>
+<ol type="1">
+<li>Kada se pojavi <strong>Root password</strong>, ostavite polje prazno.</li>
+<li>Odaberite <strong>Continue</strong> i pritisnite <strong>Enter</strong>.</li>
+<li>Na narednom ekranu <strong>Re-enter password to verify</strong> također ostavite polje prazno.</li>
+<li>Ponovo odaberite <strong>Continue</strong>.</li>
+</ol>
+<p>Debian će tada onemogućiti prijavu root lozinkom i omogućiti prvom običnom korisniku da, kada je potrebno i uz odgovarajuću provjeru, koristi administratorske ovlasti putem <code>sudo</code>.</p>
+<h3 id="full-name-for-the-new-user">Full name for the new user</h3>
+<p>Na ekranu <strong>Full name for the new user</strong> upišite:</p>
+<pre class="text"><code>Terra</code></pre>
+<p>Odaberite <strong>Continue</strong>.</p>
+<h3 id="username-for-your-account">Username for your account</h3>
+<p>Na ekranu <strong>Username for your account</strong> upišite malim slovima:</p>
+<pre class="text"><code>terra</code></pre>
+<p>Odaberite <strong>Continue</strong>.</p>
+<h3 id="choose-a-password-for-the-new-user">Choose a password for the new user</h3>
+<ol type="1">
+<li>Unesite lozinku za korisnika <code>terra</code>.</li>
+<li>Odaberite <strong>Continue</strong>.</li>
+<li>Na ekranu <strong>Re-enter password to verify</strong> unesite istu lozinku ponovo.</li>
+<li>Odaberite <strong>Continue</strong>.</li>
+</ol>
+<p>Zapamtite lozinku. Tokom unosa možda nećete vidjeti znakove ili ćete vidjeti samo oznake umjesto njih.</p>
+<p>Ako se pojavi izbor vremenske zone, odaberite zonu koja odgovara vašoj lokaciji.</p>
+<h2 id="odabir-i-priprema-diska">13. Odabir i priprema diska</h2>
+<p><strong>Ovo je korak u kojem birate disk koji će biti obrisan.</strong> Upute se odnose samo na disk koji ste prethodno provjerili i potvrdili da se smije u cijelosti obrisati.</p>
+<h3 id="partition-disks">Partition disks</h3>
+<ol type="1">
+<li><p>Na ekranu <strong>Partition disks</strong> odaberite:</p>
+<pre class="text"><code>Guided - use entire disk</code></pre>
+<p>To znači da će instalacijski program predložiti raspored prostora na cijelom odabranom disku.</p></li>
+<li><p>Pritisnite <strong>Enter</strong>.</p></li>
+</ol>
+<p>Nemojte za ovaj vodič birati opcije s <strong>LVM</strong>, <strong>encrypted LVM</strong> ili <strong>Manual</strong>.</p>
+<h3 id="select-disk-to-partition">Select disk to partition</h3>
+<ol type="1">
+<li>Na listi pronađite <strong>unutrašnji disk namijenjen Debianu</strong>.</li>
+<li>Uporedite model i kapacitet s podacima koje ste ranije provjerili.</li>
+<li>Nemojte odabrati instalacijski USB niti disk sa sigurnosnom kopijom.</li>
+<li>Kada ste sigurni, označite odgovarajući unutrašnji disk i pritisnite <strong>Enter</strong>.</li>
+</ol>
+<p>Nazivi poput <code>/dev/sda</code> ili <code>/dev/nvme0n1</code> mogu se razlikovati. Nemojte odabrati disk samo zato što se njegov naziv podudara s primjerom.</p>
+<p><strong>Ako niste potpuno sigurni koji je disk pravi, zaustavite se.</strong></p>
+<h3 id="partitioning-scheme">Partitioning scheme</h3>
+<p>Odaberite:</p>
+<pre class="text"><code>All files in one partition (recommended for new users)</code></pre>
+<p>Pritisnite <strong>Enter</strong>. Instalacijski program će pripremiti prijedlog rasporeda. Na UEFI računaru prijedlog može uključivati i EFI particiju potrebnu za pokretanje.</p>
+<h3 id="pregled-i-konačna-potvrda">Pregled i konačna potvrda</h3>
+<ol type="1">
+<li>Pregledajte prikazani prijedlog i provjerite da se odnosi na disk koji ste odabrali.</li>
+<li>Odaberite <strong>Finish partitioning and write changes to disk</strong>.</li>
+<li>Kada se pojavi pitanje <strong>Write the changes to disks?</strong>, pažljivo pročitajte sažetak.</li>
+</ol>
+<p><strong>Odaberite <code>Yes</code> samo ako ste potvrdili da je naveden pravi unutrašnji disk i da se cijeli njegov sadržaj smije obrisati.</strong> Ako niste sigurni, odaberite <strong>No</strong> i vratite se nazad.</p>
+<p>Nakon potvrde instalacijski program priprema disk i instalira osnovni Debian sistem. Sačekajte da završi.</p>
+<h2 id="izbor-programa-bez-grafičke-radne-površine">14. Izbor programa: bez grafičke radne površine</h2>
+<p>Može se pojaviti pitanje <strong>Participate in the package usage survey?</strong> To je dobrovoljno slanje statistike o korištenim paketima. Možete odabrati <strong>Yes</strong> ili <strong>No</strong>; izbor ne mijenja cilj ovog vodiča.</p>
+<p>Na ekranu <strong>Software selection</strong> vidjet ćete listu s kućicama:</p>
+<ul>
+<li><code>[*]</code> znači da je stavka odabrana.</li>
+<li><code>[ ]</code> znači da nije odabrana.</li>
+</ul>
+<p>Pomoću strelica dođite do stavke, a <strong>razmaknicom</strong> uključite ili uklonite oznaku.</p>
+<p>Za našu instalaciju:</p>
+<ol type="1">
+<li>Provjerite <strong>Debian desktop environment</strong>. Ako je označen sa <code>[*]</code>, pritisnite razmaknicu da postane <code>[ ]</code>.</li>
+<li>Provjerite <strong>GNOME</strong>. Ako je označen, također uklonite oznaku.</li>
+<li>Provjerite da ni druga grafička okruženja, kao što su <strong>Xfce</strong>, <strong>KDE Plasma</strong>, <strong>Cinnamon</strong>, <strong>MATE</strong>, <strong>LXDE</strong> ili <strong>LXQt</strong>, nisu označena.</li>
+<li>Ostavite <strong>standard system utilities</strong> označeno sa <code>[*]</code>.</li>
+<li>Ostale opcije ostavite neoznačene za ovaj vodič.</li>
+<li>Pritisnite <strong>Tab</strong> da označite <strong>Continue</strong>, a zatim <strong>Enter</strong>.</li>
+</ol>
+<p>Instalacijski program sada preuzima i instalira odabrane pakete. Sačekajte završetak.</p>
+<h2 id="grub-pokretanje-instaliranog-debiana">15. GRUB: pokretanje instaliranog Debiana</h2>
+<p><strong>GRUB</strong> je program koji pomaže računaru da pokrene instalirani operativni sistem.</p>
+<p>Na nekim računarima instalacijski program može sam postaviti GRUB. Na drugima, naročito pri instalaciji u BIOS načinu, može prikazati dodatna pitanja.</p>
+<p>Ako vidite <strong>Install the GRUB boot loader to your primary drive?</strong> i instalirate Debian kao jedini sistem na prethodno odabrani disk, odaberite <strong>Yes</strong>.</p>
+<p>Ako se pojavi <strong>Device for boot loader installation</strong>:</p>
+<ol type="1">
+<li>Na listi pronađite <strong>isti unutrašnji disk</strong> na koji ste instalirali Debian.</li>
+<li>Strelicom ga označite i pritisnite <strong>Enter</strong>.</li>
+<li>Nemojte izabrati instalacijski USB.</li>
+<li>Opciju <strong>Enter device manually</strong> ne morate koristiti ako je odgovarajući disk prikazan na listi.</li>
+</ol>
+<p>Ako niste sigurni koji je uređaj pravi, zaustavite se i provjerite prije nastavka.</p>
+<h2 id="završetak-instalacije-i-prvo-pokretanje">16. Završetak instalacije i prvo pokretanje</h2>
+<p>Kada se pojavi <strong>Installation complete</strong>:</p>
+<ol type="1">
+<li>Izvadite instalacijski USB iz računara, kako se instalacijski program ne bi ponovo pokrenuo.</li>
+<li>Odaberite <strong>Continue</strong> i pritisnite <strong>Enter</strong>.</li>
+<li>Računar će se ponovo pokrenuti.</li>
+</ol>
+<p>Nakon pokretanja Debiana trebali biste vidjeti tekstualni ekran za prijavu, uključujući:</p>
+<pre class="text"><code>perlacademy login:</code></pre>
+<p>Ako se umjesto toga ponovo pojavi instalacijski meni, provjerite jeste li izvadili instalacijski USB i ponovo pokrenite računar.</p>
+<h2 id="prijavite-se">17. Prijavite se</h2>
+<p>Na mjestu:</p>
+<pre class="text"><code>perlacademy login:</code></pre>
+<p>upišite:</p>
+<pre class="text"><code>terra</code></pre>
+<p>Pritisnite <strong>Enter</strong>.</p>
+<p>Kada se pojavi:</p>
+<pre class="text"><code>Password:</code></pre>
+<p>upišite lozinku koju ste postavili za korisnika <code>terra</code> i pritisnite <strong>Enter</strong>.</p>
+<p><strong>Dok upisujete lozinku, znakovi se neće prikazivati.</strong> To je uobičajeno; nastavite s unosom i pritisnite Enter.</p>
+<p>Nakon uspješne prijave pojavit će se tekst sličan ovome:</p>
+<pre class="text"><code>terra@perlacademy:~$</code></pre>
+<p>Znak iza kojeg možete upisivati naredbe označava da terminal čeka vaš unos.</p>
+<h2 id="provjerite-verziju-debiana">18. Provjerite verziju Debiana</h2>
+<p>Upišite:</p>
+<pre class="text"><code>cat /etc/debian_version</code></pre>
+<p>Pritisnite <strong>Enter</strong>.</p>
+<p>Naredba <code>cat</code> ovdje prikazuje sadržaj datoteke u kojoj Debian bilježi verziju. Trebali biste vidjeti broj verzije; kod Debiana 13 počinje s <code>13</code>, dok se ostatak broja može razlikovati zavisno od izdanja i nadogradnji.</p>
+<h2 id="prva-praktična-vježba-promjena-boje-teksta">19. Prva praktična vježba: promjena boje teksta</h2>
+<p>Sada ćemo promijeniti boju teksta koji se ispisuje u terminalu. Naredbe unosite <strong>jednu po jednu</strong>, a nakon svake pritisnite <strong>Enter</strong>.</p>
+<p>Za zelenu boju:</p>
+<pre class="text"><code>setterm --foreground green</code></pre>
+<p>Za crvenu boju:</p>
+<pre class="text"><code>setterm --foreground red</code></pre>
+<p>Za povratak na podrazumijevanu boju teksta:</p>
+<pre class="text"><code>setterm --foreground default</code></pre>
+<p>Opcija <code>--foreground</code> određuje boju teksta. Naredbe utiču na naredni ispis u terminalu; izgled može zavisiti od terminala i njegovih postavki.</p>
+<p>Time je Debian instaliran i spreman za naš rad u tekstualnom okruženju.</p>
+<h2 id="napomena-o-provjeri">Napomena o provjeri</h2>
+<p>Tekstualni instalacijski program provjeren je u virtuelnim mašinama pomoću manje Debianove mrežne slike, ne pomoću tačnog netinst USB-a opisanog ovdje. BIOS instalacija stigla je do prijave bez grafičkog okruženja; verzija i naredbe za boju su isprobane. UEFI je provjeren do predloženog rasporeda diska, ne do prvog pokretanja. Koraci za Windows i Rufus provjereni su prema dokumentaciji i objavljenom tekstu interfejsa, ali nisu izvedeni na fizičkom Windows računaru ili USB-u. Izgled i redoslijed ekrana mogu se razlikovati.</p>
+<p>Izvori: <a href="https://www.debian.org/releases/trixie/amd64/">Debian 13 instalacijski priručnik</a> · <a href="https://www.debian.org/CD/verify">Provjera Debianovih slika</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash?view=powershell-5.1">Microsoft Get-FileHash</a> · <a href="https://rufus.ie/">Rufus</a>.</p>
+
+</article>

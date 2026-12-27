@@ -1,0 +1,6 @@
+<div data-lesson-language="bs" lang="bs">
+  <% INCLUDE DebianGuide_bs.tt %>
+</div>
+<div data-lesson-language="en" lang="en" hidden>
+  <% INCLUDE DebianGuide_en.tt %>
+</div>

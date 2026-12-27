@@ -13,6 +13,6 @@
   <p data-i18n="choose_distribution">Izaberite distribuciju da pogledate vodič za instalaciju.</p>
   <ul class="lesson-list">
     <li><a class="linux-choice-slackware" href="/Step01/slackware"><strong>Slackware</strong><span data-i18n="slackware_desc">Otvorite postojeći vodič za instalaciju</span></a></li>
-    <li><a class="linux-choice-debian" href="/Step01/debian"><strong>Debian</strong><span data-i18n="debian_desc">Vodič uskoro</span></a></li>
+    <li><a class="linux-choice-debian" href="/Step01/debian"><strong>Debian</strong><span data-i18n="debian_desc">Otvorite vodič za instalaciju</span></a></li>
   </ul>
 </section>

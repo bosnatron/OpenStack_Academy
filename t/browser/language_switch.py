@@ -54,7 +54,12 @@ with sync_playwright() as pw:
     move('f1', 'f8')
     page.wait_for_selector('#lessons-title', timeout=15000)
     assert page.get_by_role('heading', name='Start learning').is_visible()
-    assert page.locator('.lesson-list .lesson-locked').count() == 8
+    assert page.locator('.lesson-list .lesson-locked').count() == 10
+    titles = page.locator('.lesson-list li strong').all_inner_texts()
+    assert titles.index('tmux') == titles.index('Vim') + 1
+    assert titles.index('Lynx') == titles.index('tmux') + 1
+    assert page.locator('.lesson-locked').filter(has=page.get_by_text('tmux', exact=True)).count() == 1
+    assert page.locator('.lesson-locked').filter(has=page.get_by_text('Lynx', exact=True)).count() == 1
     assert selector.input_value() == 'en'
     page.reload(wait_until='domcontentloaded')
     assert selector.input_value() == 'en' and page.locator('#lessons-title').is_visible()
@@ -127,9 +132,18 @@ with sync_playwright() as pw:
     selector.select_option('en')
     assert en_guide.is_visible() and bs_guide.is_hidden()
     page.goto(base + '/Step01/debian', wait_until='domcontentloaded')
-    assert page.get_by_text('Coming soon.', exact=True).is_visible()
+    assert page.get_by_role('heading', name='Installing Debian 13 without a graphical desktop').is_visible()
+    assert page.evaluate("Number(getComputedStyle(document.querySelector('#main-content')).zIndex) > Number(getComputedStyle(document.querySelector('.slackware-penguin')).zIndex)")
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+    assert page.locator('[data-lesson-language="bs"]').is_hidden()
+    assert page.get_by_text('Verification note', exact=True).is_visible()
     selector.select_option('bs')
-    assert page.get_by_text('Uskoro.', exact=True).is_visible()
+    assert page.get_by_role('heading', name='Instalacija Debiana 13 bez grafičkog okruženja').is_visible()
+    assert page.locator('[data-lesson-language="en"]').is_hidden()
+    assert page.get_by_text('Napomena o provjeri', exact=True).is_visible()
+    for command in ('cat /etc/debian_version', 'setterm --foreground green', 'setterm --foreground red', 'setterm --foreground default'):
+        assert page.locator('[data-lesson-language="bs"] code').get_by_text(command, exact=True).count() == 1
+        assert page.locator('[data-lesson-language="en"] code').get_by_text(command, exact=True).count() == 1
     assert page.locator('button.lesson-next').is_disabled()
     for n in range(2, 10):
         assert context.request.get(base + f'/Step{n:02}', max_redirects=0).status == 302
@@ -154,6 +168,6 @@ with sync_playwright() as pw:
     context.close()
     browser.close()
     print(json.dumps({'status': 'PASS', 'checks': ['Bosnian default', 'mid-game change without reload',
-        'English persistence', 'Bosnian and English lesson navigation', 'eight locked lessons',
+        'English persistence', 'Bosnian and English lesson navigation', 'ten locked lessons',
         'disabled Next', 'both lesson paths', 'license and error pages', 'cross-tab preference',
         'invalid preference fallback'], 'viewport': '390x900', 'external_network': 'blocked'}))
