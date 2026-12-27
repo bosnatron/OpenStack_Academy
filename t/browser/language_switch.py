@@ -73,7 +73,7 @@ with sync_playwright() as pw:
     en_intro = page.locator('.linux-introduction[lang="en"]')
     assert bs_intro.is_visible() and en_intro.is_hidden()
     assert bs_intro.locator('p').all_inner_texts() == [
-        'Moj vodič za instalaciju Slackwarea prvi put je pripremljen 2016. godine. Slackware je i dalje moja omiljena Linux distribucija. Ipak, mnogi preporučuju Debian kao dobar početak za one koji se prvi put susreću s Linuxom.',
+        'Moj vodič za instalaciju Slackwarea prvi put je pripremljen 2016. godine. Slackware je i dalje moja omiljena Linux distribucija. Debian je također moćna i svestrana Linux distribucija koju preferiraju i mnogi vrlo iskusni korisnici Linuxa.',
         'Izaberite distribuciju koja vam najviše odgovara. Oba izbora vode vas do sljedeće lekcije.',
         '— Edin, PerlAcademy',
     ]
@@ -83,7 +83,7 @@ with sync_playwright() as pw:
     assert page.evaluate('window.languageTestMarker') == 43
     assert en_intro.is_visible() and bs_intro.is_hidden()
     assert en_intro.locator('p').all_inner_texts() == [
-        'My Slackware installation guide was originally prepared in 2016. Slackware remains my personal favourite Linux distribution. However, many people recommend Debian as a starting point for newcomers to Linux.',
+        'My Slackware installation guide was originally prepared in 2016. Slackware remains my personal favourite Linux distribution. Debian is also a powerful and versatile Linux distribution preferred by many highly experienced Linux users.',
         'Choose whichever distribution suits you best. Both paths will take you to the next lesson.',
         '— Edin, PerlAcademy',
     ]
