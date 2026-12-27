@@ -46,6 +46,7 @@ t/001_base.t
 t/002_index_route.t
 t/003_canonical_domain.t
 t/004_lesson_access.t
+t/005_linux_choices.t
 t/browser/chess_offline.py
 t/chess_assets.t
 t/chess_challenge.t
@@ -65,6 +66,8 @@ views/Step06.tt
 views/Step07.tt
 views/Step08.tt
 views/Step09.tt
+views/LinuxChoice.tt
+views/DebianPlaceholder.tt
 views/index.tt
 views/layouts/main.tt
 views/login.tt

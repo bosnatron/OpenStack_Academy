@@ -30,18 +30,34 @@ post '/api/chess/unlock' => sub {
     return JSON::PP::encode_json({ ok => JSON::PP::true, unlocked => JSON::PP::true });
 };
 
+sub first_lesson_page {
+    my ($page, $url, $previous) = @_;
+    return template $page, {
+        canonical_url => config->{canonical_site_url} . $url,
+        previous_page => $previous,
+        next_locked => 1,
+        linux_choice => $page eq 'LinuxChoice' ? 1 : 0,
+    };
+}
+
 for my $number (1 .. 9) {
     my $name = sprintf 'Step%02d', $number;
     get "/$name" => sub {
         return redirect '/' unless session('academy_unlocked');
         return redirect '/' if $number > 1;
-        return template $name, {
-            canonical_url => config->{canonical_site_url} . "/$name",
-            previous_page => '/',
-            next_locked => 1,
-        };
+        return first_lesson_page('LinuxChoice', '/Step01', '/');
     };
 }
+
+get '/Step01/slackware' => sub {
+    return redirect '/' unless session('academy_unlocked');
+    return first_lesson_page('Step01', '/Step01/slackware', '/Step01');
+};
+
+get '/Step01/debian' => sub {
+    return redirect '/' unless session('academy_unlocked');
+    return first_lesson_page('DebianPlaceholder', '/Step01/debian', '/Step01');
+};
 
 # Preserve legacy form links without allowing them to bypass lesson locks.
 post '/' => sub { redirect(session('academy_unlocked') ? '/Step01' : '/') };

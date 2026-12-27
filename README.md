@@ -131,7 +131,9 @@ by Perl Academy itself, without cache fixtures or CDN access.
 
 Lesson navigation is rendered once by the shared layout, after the complete
 lesson. After the chess challenge, the index's Next button opens Linux
-installation (Step01). The other eight lessons remain visibly locked, and
+installation (Step01), where visitors can choose the existing Slackware guide
+or a forthcoming Debian guide placeholder. Both choices are part of the first
+lesson. The other eight lessons remain visibly locked, and
 their routes return visitors to the index. The Next button on Step01 remains
 disabled until the future questionnaire is available and passed; the
 questionnaire itself is not implemented yet. The chess entrance has no lesson

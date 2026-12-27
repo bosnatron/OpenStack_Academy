@@ -1,0 +1,8 @@
+<section class="academy-lesson" aria-labelledby="linux-choice-title">
+  <h1 id="linux-choice-title">Linux installation</h1>
+  <p>Choose a distribution to view its installation guide.</p>
+  <ul class="lesson-list">
+    <li><a class="linux-choice-slackware" href="/Step01/slackware"><strong>Slackware</strong><span>Open the existing installation guide</span></a></li>
+    <li><a class="linux-choice-debian" href="/Step01/debian"><strong>Debian</strong><span>Guide coming soon</span></a></li>
+  </ul>
+</section>

@@ -9,7 +9,7 @@
   <% IF canonical_url %><link rel="canonical" href="<% canonical_url | html %>"><% END %>
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="terminal-theme<% IF unlocked %> lesson-index<% END %>">
+<body class="terminal-theme<% IF unlocked || linux_choice %> lesson-index<% END %>">
   <div class="sunlight" aria-hidden="true"></div>
   <svg id="gearField" class="gear-field" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
   <header class="site-header">

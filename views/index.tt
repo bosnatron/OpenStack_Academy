@@ -31,7 +31,7 @@
 <section aria-labelledby="lessons-title">
   <h2 id="lessons-title">Start learning</h2>
   <ol class="lesson-list">
-    <li><a href="/Step01"><strong>Linux installation</strong><span>Get started with Slackware Linux</span></a></li>
+    <li><a href="/Step01"><strong>Linux installation</strong><span>Choose Slackware or Debian</span></a></li>
     <li><div class="lesson-locked"><strong>Linux commands</strong><span>Explore the command line</span><span class="lesson-lock-status">Locked</span></div></li>
     <li><div class="lesson-locked"><strong>Vim</strong><span>Edit text efficiently</span><span class="lesson-lock-status">Locked</span></div></li>
     <li><div class="lesson-locked"><strong>Apache</strong><span>Understand web servers</span><span class="lesson-lock-status">Locked</span></div></li>

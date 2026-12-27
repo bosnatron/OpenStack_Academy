@@ -41,7 +41,8 @@ with sync_playwright() as pw:
         assert page.locator('#academy-welcome').is_hidden()
         if finish.startswith('missing_'):
             page.wait_for_function("document.querySelector('#academy-board-status').textContent.includes('Unable')")
-            assert context.request.get(base + '/Step01', max_redirects=0).status == 302
+            for path in ('/Step01', '/Step01/slackware', '/Step01/debian'):
+                assert context.request.get(base + path, max_redirects=0).status == 302
         else:
             page.wait_for_function("document.querySelector('#academy-board-status').textContent.includes('Attempt 1')")
             for source, target in [('d5', 'f7'), ('e3', 'e8'), (finish, 'f8')]:
@@ -70,6 +71,22 @@ with sync_playwright() as pw:
             assert page.locator('button.lesson-next').is_disabled()
             assert 'questionnaire' in page.locator('#lesson-next-reason').inner_text().lower()
             assert page.locator('a[href="/Step02"]').count() == 0
+            assert page.locator('a.linux-choice-slackware').count() == 1
+            assert page.locator('a.linux-choice-debian').count() == 1
+            page.locator('a.linux-choice-slackware').click()
+            page.wait_for_url(base + '/Step01/slackware')
+            assert page.get_by_text('Kreiranje novih particija', exact=True).is_visible()
+            assert page.locator('button.lesson-next').is_disabled()
+            page.locator('.lesson-previous').click()
+            page.wait_for_url(base + '/Step01')
+            page.locator('a.linux-choice-debian').click()
+            page.wait_for_url(base + '/Step01/debian')
+            assert page.get_by_role('heading', name='Debian').is_visible()
+            assert page.get_by_text('Coming soon.', exact=True).is_visible()
+            assert page.locator('button.lesson-next').is_disabled()
+            assert page.locator('a[href="/Step02"]').count() == 0
+            page.locator('.lesson-previous').click()
+            page.wait_for_url(base + '/Step01')
         # Lesson 1 may contain external instructional images. The entrance
         # and unlocked index must have used only Perl Academy resources.
         if finish.startswith('missing_'):
