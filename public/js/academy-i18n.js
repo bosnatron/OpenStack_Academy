@@ -49,6 +49,7 @@
       orbit_logic: '01 / LOGIKA', orbit_systems: '04 / SISTEMI', orbit_challenge: '02 / IZAZOV',
       orbit_cube_control: '03 / KONTROLA', orbit_module: 'MODUL / 01', orbit_ready: 'STATUS / SPREMNO',
       orbit_three_moves: 'TRI POTEZA', orbit_think: 'RAZMISLI', orbit_access: 'PRISTUP',
+      orbit_modules: '05 / MODULI', orbit_perl_modules: 'PERL MODULI', orbit_data: '06 / PODACI', orbit_databases: 'BAZE PODATAKA',
       orbit_footer: 'ŠAHOVSKI IZAZOV / PRISTUP', orbit_pause: 'Pauziraj rotaciju', orbit_resume: 'Nastavi rotaciju',
       white: 'bijeli', black: 'crni'
     },
@@ -99,6 +100,7 @@
       orbit_logic: '01 / LOGIC', orbit_systems: '04 / SYSTEMS', orbit_challenge: '02 / CHALLENGE',
       orbit_cube_control: '03 / CONTROL', orbit_module: 'MODULE / 01', orbit_ready: 'STATUS / READY',
       orbit_three_moves: 'THREE MOVES', orbit_think: 'THINK', orbit_access: 'ACCESS',
+      orbit_modules: '05 / MODULES', orbit_perl_modules: 'PERL MODULES', orbit_data: '06 / DATA', orbit_databases: 'DATABASES',
       orbit_footer: 'CHESS CHALLENGE / ACCESS', orbit_pause: 'Pause rotation', orbit_resume: 'Resume rotation',
       white: 'White', black: 'Black'
     }

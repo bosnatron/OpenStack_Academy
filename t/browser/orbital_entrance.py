@@ -47,6 +47,13 @@ with sync_playwright() as pw:
         page.wait_for_function("document.querySelector('#pa-cube img').complete && document.querySelector('#pa-cube img').naturalWidth > 0")
         assert hashlib.sha256(ctx.request.get(base + '/images/orbital-camel.png').body()).hexdigest() == expected_camel
         assert cube.evaluate("e => getComputedStyle(e).animationName") == 'pa-spin'
+        assert cube.locator('.face').count() == 6
+        assert cube.locator('.up em').text_content() == 'CPAN'
+        assert cube.locator('.down em').text_content() == 'SQL'
+        assert cube.locator('.up b').text_content() == 'PERL MODULI'
+        assert cube.locator('.down b').text_content() == 'BAZE PODATAKA'
+        if not reduced:
+            assert cube.evaluate("e => getComputedStyle(e).animationDuration") == '51s'
         assert motion.get_attribute('aria-pressed') == ('true' if reduced else 'false')
         assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
         for target in (start, motion):
@@ -57,6 +64,8 @@ with sync_playwright() as pw:
         assert page.get_by_text('Think twice.', exact=True).is_visible()
         assert page.get_by_text('Solve the problem.', exact=True).is_visible()
         assert start.inner_text().startswith('INITIALIZE CHALLENGE')
+        assert cube.locator('.up b').text_content() == 'PERL MODULES'
+        assert cube.locator('.down b').text_content() == 'DATABASES'
         assert not any('/js/academy-chess.js' in url for url in requests)
         motion.click()
         assert motion.get_attribute('aria-pressed') == ('false' if reduced else 'true')
