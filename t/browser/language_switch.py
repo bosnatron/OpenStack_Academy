@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     assert selector.count() == 1 and selector.input_value() == 'bs'
     assert page.locator('html').get_attribute('lang') == 'bs'
     assert page.locator('#pa-orbit').is_visible() and page.locator('#academy-chess-gate').is_hidden()
-    assert page.get_by_text('Prvo razmisli.', exact=True).is_visible()
+    assert page.get_by_text('Prvo misli.', exact=True).is_visible()
     selector.select_option('en')
     assert page.get_by_text('Think first.', exact=True).is_visible()
     assert page.get_by_text('Think twice.', exact=True).is_visible()

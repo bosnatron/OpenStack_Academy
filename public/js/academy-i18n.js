@@ -42,7 +42,7 @@
       chess_load_failed: 'Šahovski izazov se ne može pokrenuti. Osvježite stranicu.',
       chess_files_failed: 'Lokalne šahovske datoteke se ne mogu učitati. Osvježite stranicu nakon ponovnog pokretanja Perl Academy.',
       orbit_entrance: 'ULAZ • 01', orbit_control: 'KONTROLA MISIJE / PRISTUP',
-      orbit_think_first: 'Prvo razmisli.', orbit_think_twice: 'Razmisli još jednom.', orbit_solve: 'Riješi problem.',
+      orbit_think_first: 'Prvo misli.', orbit_think_twice: 'Pa razmisli još jednom.', orbit_solve: 'Pa radi na problemu.',
       orbit_mate: 'Mat u tri poteza.', orbit_attempts: 'Tri pokušaja.', orbit_initialize: 'RIJEŠI PROBLEM',
       orbit_awaiting: 'Čeka se korisnik.', orbit_logic_module: 'LOGIČKI MODUL / 01', orbit_alignment: 'ORBITALNO PORAVNANJE',
       orbit_cube: 'Rotirajuća trodimenzionalna šahovska kocka', orbit_camel: 'Gravirani dromedar',
