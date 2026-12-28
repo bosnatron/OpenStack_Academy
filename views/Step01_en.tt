@@ -105,7 +105,6 @@
 <p>Type the password once more(Enter)</p>
 <p>Restart the computer with reboot.</p>
 <h2>Type:reboot(and press Enter)</h2>
-<li>If this was too complicated, look at the original installation guide<a href="http://docs.slackware.com/slackware:install"><input type="submit" value="Slackware"/></a></li>
-<h1>STEP 2</h1>
+<li>If this was too complicated, look at the original installation guide<a href="http://docs.slackware.com/slackware:install"><input type="submit" value="Slackware" style="font-size:inherit"/></a></li>
 </div>
 </section>

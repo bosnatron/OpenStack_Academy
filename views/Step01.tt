@@ -143,8 +143,7 @@
 <p>Jos jednom lozinku(Enter)</p>
 <p>Restartujte racunar sa reboot</p>
 <h2>Kucajte:reboot(i stisnite Enter)</h2>
-<li>Ako je ovo bilo previse komplikovano pogledajte orginalnu verziju instalacije<a href="http://docs.slackware.com/slackware:install"><input type="submit" value="Slackware"/></a></li>
-<h1>KORAK 2</h1>
+<li>Ako je ovo bilo previse komplikovano pogledajte orginalnu verziju instalacije<a href="http://docs.slackware.com/slackware:install"><input type="submit" value="Slackware" style="font-size:inherit"/></a></li>
 
 </div>
 
