@@ -1,0 +1,76 @@
+package Academy::Professor;
+use strict;
+use warnings;
+use Carp qw(croak);
+use Academy::SessionGuard;
+use Academy::School;
+use Academy::ReportExport;
+use Academy::TeachingMaterials;
+
+# Internal boundary. Session data must be obtained from the server-side engine.
+sub new {
+    my ($class,%args)=@_;
+    return bless {guard=>Academy::SessionGuard->new(%args),school=>Academy::School->new(dbh=>$args{dbh}),export=>Academy::ReportExport->new(font_path=>$args{font_path}),materials=>Academy::TeachingMaterials->new(dbh=>$args{dbh}),dbh=>$args{dbh}},$class;
+}
+sub _run {
+    my ($self,$method,$args,@allowed)=@_;
+    my %allowed=map {$_=>1} ('session',@allowed);
+    croak 'invalid request' if grep {!$allowed{$_}} keys %$args;
+    my %fields=%$args;delete $fields{session};
+    return $self->{guard}->perform(session=>$args->{session},role=>'professor',action=>sub {
+        my ($ctx)=@_;
+        return {data=>$self->{school}->$method(%fields,professor_id=>$ctx->{account_id}),last_seen=>$ctx->{last_seen}};
+    });
+}
+sub create_class {my ($s,%a)=@_;$s->_run('create_class',\%a,qw(school city grade academic_year language course capacity))}
+sub list_classes {my ($s,%a)=@_;$s->_run('list_classes',\%a)}
+sub update_class {my ($s,%a)=@_;$s->_run('update_class',\%a,qw(class_id expected_revision school city grade academic_year language course capacity))}
+sub issue_invitation {my ($s,%a)=@_;$s->_run('issue_invitation',\%a,qw(class_id expires_at))}
+sub list_invitations {my ($s,%a)=@_;$s->_run('list_invitations',\%a,qw(class_id))}
+sub revoke_invitation {my ($s,%a)=@_;$s->_run('revoke_invitation',\%a,qw(class_id invitation_id))}
+sub remove_member {my ($s,%a)=@_;$s->_run('remove_member',\%a,qw(class_id learner_id))}
+sub archive_class {my ($s,%a)=@_;$s->_run('archive_class',\%a,qw(class_id expected_revision))}
+sub lessons {
+    my ($self,%args)=@_;
+    croak 'invalid request' if grep {$_ ne 'session'} keys %args;
+    return $self->{guard}->perform(session=>$args{session},role=>'professor',action=>sub {
+        my ($ctx)=@_;Academy::School::_professor($self->{dbh},$ctx->{account_id});
+        my $rows=$self->{dbh}->selectall_arrayref('SELECT id,position FROM academy_lessons ORDER BY position',{Slice=>{}});
+        return {data=>$rows,last_seen=>$ctx->{last_seen}};
+    });
+}
+sub _report {
+    my ($self,$professor,$class)=@_;
+    my $report=$self->{school}->class_report(class_id=>$class,professor_id=>$professor);
+    my $rows=$self->{dbh}->selectall_arrayref(q{SELECT m.learner_id,i.username FROM academy_class_members m
+      LEFT JOIN academy_local_identities i ON i.account_id=m.learner_id WHERE m.class_id=?},{Slice=>{}},$class);
+    my %names=map {$_->{learner_id}=>$_->{username}} @$rows;
+    $_->{username}=$names{$_->{learner_id}} for @{$report->{members}},@{$report->{results}};
+    return $report;
+}
+sub class_report {
+    my ($self,%args)=@_;
+    croak 'invalid request' if grep {$_ ne 'session' && $_ ne 'class_id'} keys %args;
+    return $self->{guard}->perform(session=>$args{session},role=>'professor',action=>sub {
+        my ($ctx)=@_;return {data=>$self->_report($ctx->{account_id},$args{class_id}),last_seen=>$ctx->{last_seen}};
+    });
+}
+sub materials {
+    my ($self,%args)=@_;
+    my %allowed=map {$_=>1} qw(session lesson_id language);
+    croak 'invalid request' if grep {!$allowed{$_}} keys %args;
+    return $self->{guard}->perform(session=>$args{session},role=>'professor',action=>sub {
+        my ($ctx)=@_;return {data=>$self->{materials}->for_professor(professor_id=>$ctx->{account_id},lesson_id=>$args{lesson_id},language=>$args{language}),last_seen=>$ctx->{last_seen}};
+    });
+}
+sub export_report {
+    my ($self,%args)=@_;
+    my %allowed=map {$_=>1} qw(session class_id format language);
+    croak 'invalid request' if grep {!$allowed{$_}} keys %args;
+    return $self->{guard}->perform(session=>$args{session},role=>'professor',action=>sub {
+        my ($ctx)=@_;
+        my $report=$self->_report($ctx->{account_id},$args{class_id});
+        return {data=>$self->{export}->render(report=>$report,format=>$args{format},language=>$args{language}),last_seen=>$ctx->{last_seen}};
+    });
+}
+1;

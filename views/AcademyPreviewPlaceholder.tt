@@ -1,0 +1,4 @@
+<section class="academy-lesson">
+  <h1><% preview_name | html %></h1>
+  <p data-i18n="preview_pending">Lekcija se priprema.</p>
+</section>

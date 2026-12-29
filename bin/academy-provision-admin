@@ -1,0 +1,29 @@
+#!/usr/bin/env perl
+use strict;
+use warnings;
+use FindBin;
+use lib "$FindBin::Bin/../lib";
+use Getopt::Long qw(GetOptions);
+use File::Basename qw(dirname);
+use File::Spec;
+use Cwd qw(abs_path);
+use DBI;
+use DBD::SQLite::Constants qw(SQLITE_OPEN_READWRITE);
+use Academy::BootstrapAdmin;
+
+# Offline only. Never register this program as a web route.
+Getopt::Long::Configure(qw(no_auto_abbrev no_ignore_case));
+my ($database,$account,$confirm);
+GetOptions('database=s'=>\$database,'account-id=s'=>\$account,'confirm=s'=>\$confirm) or die "Invalid arguments\n";
+die "Explicit confirmation required\n" unless defined($confirm) && $confirm eq 'PROVISION-FIRST-ADMIN';
+die "Absolute private database path required\n" unless defined($database) && $database !~ /[;\x00\r\n]/ && File::Spec->file_name_is_absolute($database) && -f $database && !-l $database;
+my $real=abs_path($database);die "Canonical database path required\n" unless defined($real) && $real eq $database;
+my $parent=dirname($database);my @file=stat($database);my @dir=stat($parent);
+die "Private owner-only database and directory required\n" unless @file && @dir && $file[4]==$> && $dir[4]==$> && !($file[2]&0077) && !($dir[2]&0077);
+my $dbh=DBI->connect("dbi:SQLite:dbname=$database",'','',{
+    RaiseError=>1,PrintError=>0,AutoCommit=>1,sqlite_open_flags=>SQLITE_OPEN_READWRITE,
+}) or die "Cannot open database\n";
+$dbh->do('PRAGMA foreign_keys=ON');
+Academy::BootstrapAdmin->new(dbh=>$dbh)->provision_first(account_id=>$account);
+$dbh->disconnect;
+print "First administrator provisioned.\n";

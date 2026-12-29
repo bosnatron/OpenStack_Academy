@@ -1,0 +1,24 @@
+use strict;
+use warnings;
+use Test::More;
+use File::Temp qw(tempdir);
+use DBI;
+use Academy::Migrations;
+plan skip_all=>'Unix ownership and mode checks require native platform qualification' if $^O eq 'MSWin32';
+my $dir=tempdir(CLEANUP=>1);my $path="$dir/admin.sqlite";
+Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations');
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0});
+$db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1),(2,1)');$db->disconnect;
+chmod 0600,$path or die $!;
+sub run_cli {system($^X,'-Ilib','bin/academy-provision-admin',@_) >> 8}
+ok(run_cli('--database',$path,'--account-id',1)!=0,'missing confirmation does not provision');
+chmod 0644,$path or die $!;
+ok(run_cli('--database',$path,'--account-id',1,'--confirm','PROVISION-FIRST-ADMIN')!=0,'insecure database permissions are refused');
+chmod 0600,$path or die $!;
+is(run_cli('--database',$path,'--account-id',1,'--confirm','PROVISION-FIRST-ADMIN'),0,'explicit offline provisioning succeeds for verified identity');
+ok(run_cli('--database',$path,'--account-id',2,'--confirm','PROVISION-FIRST-ADMIN')!=0,'bootstrap cannot add another administrator');
+my $check=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0});
+is($check->selectrow_array(q{SELECT COUNT(*) FROM academy_account_roles WHERE role='administrator' AND status='active'}),1,'exactly one administrator was provisioned');
+is($check->selectrow_array(q{SELECT COUNT(*) FROM academy_admin_audit WHERE action='administrator_bootstrap'}),1,'offline provisioning is audited');
+$check->disconnect;
+done_testing;

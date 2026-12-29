@@ -257,9 +257,12 @@ if (board && notice) {
     window.addEventListener('academy:chess-solved', async (event) => {
       show(() => t('chess_verifying'));
       try {
+        const headers = { 'Content-Type': 'application/json' };
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+        if (csrf) headers['X-CSRF-Token'] = csrf;
         const response = await fetch('/api/chess/unlock', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           credentials: 'same-origin',
           body: JSON.stringify(event.detail),
         });

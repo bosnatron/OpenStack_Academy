@@ -1,0 +1,21 @@
+appname: AcademyAuthFixture
+environment: development
+session: Simple
+plugins:
+  DBIC:
+    default:
+      dsn: 'dbi:SQLite:dbname=:memory:'
+      schema_class: Academy::Schema
+      options:
+        on_connect_do: ['PRAGMA foreign_keys = ON']
+  Auth::Extensible:
+    no_login_handler: 1
+    no_default_pages: 1
+    realms:
+      local:
+        provider: DBIC
+        schema_name: default
+        users_resultset: LocalIdentity
+        users_username_column: username
+        users_password_column: password_hash
+        users_password_check: check_password

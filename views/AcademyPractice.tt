@@ -1,0 +1,12 @@
+<section class="academy-lesson" aria-labelledby="practice-title">
+  <h1 id="practice-title" data-i18n="practice_title">Terminal za vježbu</h1>
+  <p data-i18n="practice_intro">Ovo je samo vježba s unaprijed pripremljenim odgovorima. Unos ne pokreće komande na računaru.</p>
+  <p data-i18n="practice_examples">Primjeri: whoami, pwd, cat /etc/debian_version</p>
+  <form id="practice-form" class="academy-auth-form" method="post" action="/academy/api/practice/terminal">
+    <label for="practice-input" data-i18n="practice_input">Unos za vježbu</label>
+    <input id="practice-input" name="input" maxlength="256" autocomplete="off" required>
+    <button type="submit" class="academy-nav-button" data-i18n="practice_submit">Provjeri</button>
+  </form>
+  <pre id="practice-output" role="status" aria-live="polite"></pre>
+</section>
+<script src="/js/academy-practice.js" defer></script>

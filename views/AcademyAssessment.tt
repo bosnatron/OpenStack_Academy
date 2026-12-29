@@ -1,0 +1,11 @@
+<section class="academy-lesson" aria-labelledby="assessment-title">
+  <h1 id="assessment-title" data-i18n="assessment_title">Upitnik</h1>
+  <p data-i18n="assessment_intro">Odgovorite na svih deset pitanja, a zatim pošaljite upitnik.</p>
+  <form id="assessment-form" data-lesson-id="<% lesson_id %>" data-class-id="<% class_id %>">
+    <div id="assessment-questions"></div>
+    <button id="assessment-grade" type="submit" class="academy-nav-button" data-i18n="assessment_submit" disabled>Pošalji upitnik</button>
+  </form>
+  <p id="assessment-status" role="status" aria-live="polite"></p>
+  <button id="assessment-retry" type="button" class="academy-nav-button" data-i18n="assessment_retry" hidden>Pokušaj ponovo</button>
+</section>
+<script src="/js/academy-assessment.js" defer></script>

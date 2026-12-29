@@ -5,6 +5,17 @@ use Dancer2;
 use JSON::PP ();
 use Academy::ChessChallenge;
 our $VERSION = '0.2.0';
+die 'OIDC requires explicit foundation and local-auth modes'
+  if ($ENV{PERLACADEMY_OIDC_MODE} // '') eq '1' && (($ENV{PERLACADEMY_FOUNDATION_MODE} // '') ne '1' || ($ENV{PERLACADEMY_LOCAL_AUTH_MODE} // '') ne '1');
+die 'registration requires explicit foundation and local-auth modes'
+  if ($ENV{PERLACADEMY_REGISTRATION_MODE} // '') eq '1' && (($ENV{PERLACADEMY_FOUNDATION_MODE} // '') ne '1' || ($ENV{PERLACADEMY_LOCAL_AUTH_MODE} // '') ne '1');
+
+# In HTTPS foundation mode the session cookie must be Secure even if the
+# deployment omitted or explicitly disabled that setting. Loopback HTTP mode
+# remains separate and is restricted by the existing loopback middleware.
+if (($ENV{PERLACADEMY_FOUNDATION_MODE} // '') eq '1' && ($ENV{PERLACADEMY_CSRF_SECURE} // '') eq '1') {
+    config->{engines}{session}{DBIC}{is_secure} = 1;
+}
 
 my $challenge = Academy::ChessChallenge->new(
     catalog_path => path(config->{appdir}, 'public', 'data', 'mate-in-three.json'),
@@ -12,9 +23,21 @@ my $challenge = Academy::ChessChallenge->new(
 
 get '/' => sub {
     my $unlocked = session('academy_unlocked') ? 1 : 0;
+    my $next=$unlocked ? '/Step01' : undef;
+    my $authenticated=0;
+    my $professor_access=0;
+    if ($unlocked && foundation_auth_enabled()) {
+        $authenticated=Academy::ApiRoutes->learner_signed_in(session->id);
+        $professor_access=Academy::ApiRoutes->professor_authorized(session->id) if $authenticated;
+        $next='/academy/sign-in' unless $authenticated;
+        $next='/academy/waiting' if $authenticated && !Academy::ApiRoutes->learner_authorized(session->id);
+    }
     template 'index', { unlocked => $unlocked,
         canonical_url => config->{canonical_site_url} . '/',
-        next_page => $unlocked ? '/Step01' : undef };
+        admin_access => foundation_auth_enabled(),
+        authenticated => $authenticated,
+        professor_access => $professor_access,
+        next_page => $next };
 };
 
 post '/api/chess/unlock' => sub {
@@ -32,30 +55,64 @@ post '/api/chess/unlock' => sub {
 
 sub first_lesson_page {
     my ($page, $url, $previous) = @_;
+    my $assessment_id; my $assessment_classes=[]; my $assessment_default=0;
+    if ($page eq 'LinuxChoice' && foundation_auth_enabled()) {
+        my $overview=eval {Academy::ApiRoutes->learner_overview(session->id)};
+        if ($overview) {
+            my ($first)=grep {$_->{position}==1 && $_->{unlocked} && $_->{student_available} && $_->{assessment_enabled}} @{$overview->{data}{lessons}};
+            $assessment_id=$first->{id} if $first;
+            $assessment_classes=$overview->{data}{classes};
+            $assessment_default=$overview->{data}{independent_approved} || @$assessment_classes == 1;
+        }
+    }
     return template $page, {
         canonical_url => config->{canonical_site_url} . $url,
         previous_page => $previous,
         next_locked => 1,
+        authenticated => foundation_auth_enabled(),
         linux_choice => ($page eq 'LinuxChoice' || $page eq 'DebianGuide') ? 1 : 0,
+        assessment_id => $assessment_id,
+        assessment_classes => $assessment_classes,
+        assessment_default => $assessment_default,
     };
 }
+
+sub foundation_auth_enabled {
+    return (($ENV{PERLACADEMY_FOUNDATION_MODE} // '') eq '1' && ($ENV{PERLACADEMY_LOCAL_AUTH_MODE} // '') eq '1') ? 1 : 0;
+}
+sub first_lesson_gate {
+    return redirect '/' unless session('academy_unlocked');
+    if (foundation_auth_enabled()) {
+        return redirect '/academy/sign-in' unless Academy::ApiRoutes->learner_signed_in(session->id);
+        return redirect '/academy/waiting' unless Academy::ApiRoutes->learner_authorized(session->id);
+    }
+    return;
+}
+
+get '/academy/waiting' => sub {
+    return redirect '/' unless session('academy_unlocked');
+    return redirect '/academy/sign-in' unless foundation_auth_enabled() && Academy::ApiRoutes->learner_signed_in(session->id);
+    return redirect '/Step01' if Academy::ApiRoutes->learner_authorized(session->id);
+    return template 'AcademyWaiting',{authenticated=>1,unlocked=>1,
+      professor_access=>Academy::ApiRoutes->professor_authorized(session->id),previous_page=>'/'};
+};
 
 for my $number (1 .. 9) {
     my $name = sprintf 'Step%02d', $number;
     get "/$name" => sub {
-        return redirect '/' unless session('academy_unlocked');
         return redirect '/' if $number > 1;
+        my $denied=first_lesson_gate();return $denied if $denied;
         return first_lesson_page('LinuxChoice', '/Step01', '/');
     };
 }
 
 get '/Step01/slackware' => sub {
-    return redirect '/' unless session('academy_unlocked');
+    my $denied=first_lesson_gate();return $denied if $denied;
     return first_lesson_page('SlackwareGuide', '/Step01/slackware', '/Step01');
 };
 
 get '/Step01/debian' => sub {
-    return redirect '/' unless session('academy_unlocked');
+    my $denied=first_lesson_gate();return $denied if $denied;
     return first_lesson_page('DebianGuide', '/Step01/debian', '/Step01');
 };
 
@@ -67,7 +124,32 @@ for my $number (2 .. 9) {
 }
 
 
-get '/login'  => sub { redirect '/' };
+get '/login'  => sub { redirect(foundation_auth_enabled() ? '/academy/sign-in' : '/') };
 get '/logout' => sub { redirect '/' };
+
+# The incomplete foundation is disabled by default. Explicit activation
+# requires a separately configured DBIC session database and session limits.
+if (($ENV{PERLACADEMY_FOUNDATION_MODE} // '') eq '1') {
+    require Academy::ApiRoutes;
+    Academy::ApiRoutes->install_from_config;
+    if (($ENV{PERLACADEMY_LOCAL_AUTH_MODE} // '') eq '1') {
+        require Academy::AuthRoutes;
+        Academy::AuthRoutes->install_from_config;
+        require Academy::AdminRoutes;
+        Academy::AdminRoutes->install;
+        require Academy::ProfessorRoutes;
+        Academy::ProfessorRoutes->install;
+        if (($ENV{PERLACADEMY_REGISTRATION_MODE} // '') eq '1') {
+            require Academy::RegistrationConfig;
+            Academy::RegistrationConfig->install_from_config;
+        }
+        if (($ENV{PERLACADEMY_OIDC_MODE} // '') eq '1') {
+            require Academy::OIDCConfig;
+            my $prepared=Academy::OIDCConfig->prepare(config,$ENV{PERLACADEMY_OIDC_CLIENT_SECRET});
+            require Academy::OIDCRoutes;
+            Academy::OIDCRoutes->install(prepared=>$prepared);
+        }
+    }
+}
 
 1;

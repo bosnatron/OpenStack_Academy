@@ -2,6 +2,11 @@
 .gitignore
 MANIFEST
 MANIFEST.SKIP
+docs/common-password-blocklist.md
+lib/Academy/CommonPasswords.pm
+t/common_passwords_v78.t
+t/common_passwords_fork_v79.t
+tools/build-common-passwords.pl
 Makefile.PL
 README.md
 bin/app.psgi

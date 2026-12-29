@@ -1,0 +1,60 @@
+<section class="academy-lesson" aria-labelledby="professor-title">
+  <h1 id="professor-title" data-i18n="professor_title">Moji razredi</h1>
+  <p data-i18n="professor_intro">Pregledajte svoje razrede ili kreirajte novi.</p>
+  <section aria-labelledby="professor-materials-title">
+    <h2 id="professor-materials-title" data-i18n="professor_materials">Materijali za profesore</h2>
+    <label for="professor-materials-lesson" data-i18n="professor_materials_choose">Izaberite lekciju</label>
+    <select id="professor-materials-lesson" disabled><option value="" data-i18n="professor_materials_choose">Izaberite lekciju</option></select>
+    <p id="professor-materials-status" role="status" aria-live="polite"></p>
+    <div id="professor-materials-list"></div>
+  </section>
+  <ul id="professor-classes" aria-live="polite"></ul>
+  <section aria-labelledby="professor-details-title">
+    <h2 id="professor-details-title" data-i18n="professor_details">Detalji razreda</h2>
+    <label for="professor-class" data-i18n="professor_select_class">Izaberite razred</label>
+    <select id="professor-class"><option value="" data-i18n="professor_no_class">Nema izabranog razreda</option></select>
+    <button id="professor-refresh" type="button" class="academy-nav-button" data-i18n="professor_refresh">Osvježi detalje</button>
+    <p data-i18n="professor_refresh_note">Osvježavanje ponovo učitava i polja za uređivanje razreda.</p>
+    <p id="professor-details-status" role="status" aria-live="polite"></p>
+    <div id="professor-edit-controls" hidden>
+      <h3 data-i18n="professor_edit">Uredi razred</h3>
+      <form id="professor-edit-form" class="academy-auth-form" method="post" action="/academy/api/classes/update">
+        <label for="edit-school" data-i18n="professor_school">Škola</label><input id="edit-school" name="school" maxlength="200" required>
+        <label for="edit-city" data-i18n="professor_city">Grad</label><input id="edit-city" name="city" maxlength="200" required>
+        <label for="edit-grade" data-i18n="professor_grade">Razred / odjeljenje</label><input id="edit-grade" name="grade" maxlength="200" required>
+        <label for="edit-year" data-i18n="professor_year">Školska godina</label><input id="edit-year" name="academic_year" pattern="[0-9]{4}/[0-9]{4}" required>
+        <label for="edit-language" data-i18n="professor_language">Jezik razreda</label><select id="edit-language" name="language"><option value="bs">Bosanski</option><option value="en">English</option></select>
+        <label for="edit-course" data-i18n="professor_course">Kurs</label><input id="edit-course" name="course" maxlength="200" required>
+        <label for="edit-capacity" data-i18n="professor_capacity">Broj učenika</label><input id="edit-capacity" name="capacity" type="number" min="1" max="9999" required>
+        <button type="submit" class="academy-nav-button" data-i18n="professor_save">Sačuvaj razred</button>
+      </form>
+      <button id="professor-archive" type="button" class="academy-nav-button" data-i18n="professor_archive">Arhiviraj razred</button>
+    </div>
+    <h3 data-i18n="professor_members">Učenici</h3><ul id="professor-members"></ul>
+    <h3 data-i18n="professor_results">Rezultati</h3><ul id="professor-results"></ul>
+    <p><a id="professor-csv" class="academy-nav-button" href="#" data-i18n="professor_export_csv" hidden>Preuzmi CSV</a>
+      <% IF pdf_available %><a id="professor-pdf" class="academy-nav-button" href="#" data-i18n="professor_export_pdf" hidden>Preuzmi PDF</a><% END %></p>
+    <h3 data-i18n="professor_invitations">Pozivnice</h3><ul id="professor-invitations"></ul>
+    <form id="professor-invite-form" class="academy-auth-form" method="post" action="/academy/api/classes/invitations/issue">
+      <label for="professor-expiry" data-i18n="professor_expiry">Pozivnica ističe</label>
+      <input id="professor-expiry" name="expiry" type="datetime-local" required>
+      <button type="submit" class="academy-nav-button" data-i18n="professor_issue">Kreiraj pozivnicu</button>
+    </form>
+    <p id="professor-invite-note" data-i18n="professor_invite_note" hidden>Kopirajte ovaj kod sada; neće biti ponovo prikazan.</p>
+    <code id="professor-invite-token"></code>
+  </section>
+  <h2 data-i18n="professor_create">Kreiraj razred</h2>
+  <form id="professor-create-class" class="academy-auth-form" method="post" action="/academy/api/classes/create">
+    <label for="school" data-i18n="professor_school">Škola</label><input id="school" name="school" maxlength="200" required>
+    <label for="city" data-i18n="professor_city">Grad</label><input id="city" name="city" maxlength="200" required>
+    <label for="grade" data-i18n="professor_grade">Razred / odjeljenje</label><input id="grade" name="grade" maxlength="200" required>
+    <label for="academic_year" data-i18n="professor_year">Školska godina</label><input id="academic_year" name="academic_year" placeholder="2026/2027" pattern="[0-9]{4}/[0-9]{4}" required>
+    <label for="class_language" data-i18n="professor_language">Jezik razreda</label><select id="class_language" name="language"><option value="bs">Bosanski</option><option value="en">English</option></select>
+    <label for="course" data-i18n="professor_course">Kurs</label><input id="course" name="course" maxlength="200" required>
+    <label for="capacity" data-i18n="professor_capacity">Broj učenika</label><input id="capacity" name="capacity" type="number" min="1" max="9999" required>
+    <button type="submit" class="academy-nav-button" data-i18n="professor_create">Kreiraj razred</button>
+    <p id="professor-status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+<script src="/js/academy-professor.js" defer></script>
+<script src="/js/academy-professor-materials.js" defer></script>

@@ -12,7 +12,24 @@
   </div>
   <p data-i18n="choose_distribution">Izaberite distribuciju da pogledate vodič za instalaciju.</p>
   <ul class="lesson-list">
-    <li><a class="linux-choice-slackware" href="/Step01/slackware"><strong>Slackware</strong><span data-i18n="slackware_desc">Otvorite postojeći vodič za instalaciju</span></a></li>
-    <li><a class="linux-choice-debian" href="/Step01/debian"><strong>Debian</strong><span data-i18n="debian_desc">Otvorite vodič za instalaciju</span></a></li>
+    <li><a class="linux-choice-slackware" href="<% IF admin_preview %>/academy/admin/preview/1/slackware<% ELSE %>/Step01/slackware<% END %>"><strong>Slackware</strong><span data-i18n="slackware_desc">Otvorite postojeći vodič za instalaciju</span></a></li>
+    <li><a class="linux-choice-debian" href="<% IF admin_preview %>/academy/admin/preview/1/debian<% ELSE %>/Step01/debian<% END %>"><strong>Debian</strong><span data-i18n="debian_desc">Otvorite vodič za instalaciju</span></a></li>
   </ul>
+  <% IF assessment_id && assessment_default %><p><a class="academy-nav-button" href="/academy/assessment/<% assessment_id %>" data-i18n="assessment_title">Upitnik</a></p><% END %>
+  <% IF assessment_id %><% FOREACH class IN assessment_classes %><p><a class="academy-nav-button" href="/academy/assessment/<% assessment_id %>?class_id=<% class.id %>"><span data-i18n="assessment_title">Upitnik</span> · <% class.school | html %> · <% class.grade | html %></a></p><% END %><% END %>
+  <% IF authenticated %><p><a class="academy-nav-button" href="/academy/practice" data-i18n="practice_title">Terminal za vježbu</a></p>
+  <section aria-labelledby="learner-progress-title"><h2 id="learner-progress-title" data-i18n="learner_progress_title">Moj napredak</h2>
+    <p id="learner-progress-status" role="status" aria-live="polite"></p><ul id="learner-lessons"></ul><ul id="learner-attempts"></ul>
+  </section><script src="/js/academy-progress.js" defer></script>
+  <section aria-labelledby="join-class-title"><h2 id="join-class-title" data-i18n="join_title">Pridruži se razredu</h2>
+    <form id="join-class-form" class="academy-auth-form" method="post" action="/academy/api/classes/join">
+      <label for="join-token" data-i18n="join_code">Kod pozivnice</label><input id="join-token" name="token" minlength="64" maxlength="64" pattern="[0-9a-f]{64}" autocomplete="off" required>
+      <button type="submit" class="academy-nav-button" data-i18n="join_submit">Pridruži se</button><p id="join-status" role="status" aria-live="polite"></p>
+    </form></section><script src="/js/academy-join.js" defer></script>
+  <section aria-labelledby="professor-request-title"><h2 id="professor-request-title" data-i18n="professor_request_title">Zahtjev za status profesora</h2>
+    <p data-i18n="professor_request_note">Status profesora zahtijeva zasebnu provjeru i odobrenje administratora.</p>
+    <form id="professor-request-form" class="academy-auth-form" method="post" action="/academy/api/professor/request">
+      <button type="submit" class="academy-nav-button" data-i18n="professor_request_submit" disabled>Pošalji zahtjev</button>
+      <p id="professor-request-status" role="status" aria-live="polite"></p>
+    </form></section><script src="/js/academy-professor-request.js" defer></script><% END %>
 </section>

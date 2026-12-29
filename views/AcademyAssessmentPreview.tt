@@ -1,0 +1,22 @@
+<section class="academy-lesson" aria-labelledby="assessment-preview-title">
+  <h1 id="assessment-preview-title" data-i18n="admin_assessment_preview">Pregled upitnika</h1>
+  <% IF questions.size %>
+    <ol>
+    <% FOREACH q IN questions %>
+      <li>
+        <div lang="bs" data-lesson-language="bs">
+          <p><% q.prompt_bs | html %></p>
+          <ol><li><% q.choice1_bs | html %></li><li><% q.choice2_bs | html %></li><li><% q.choice3_bs | html %></li><li><% q.choice4_bs | html %></li></ol>
+        </div>
+        <div lang="en" data-lesson-language="en" hidden>
+          <p><% q.prompt_en | html %></p>
+          <ol><li><% q.choice1_en | html %></li><li><% q.choice2_en | html %></li><li><% q.choice3_en | html %></li><li><% q.choice4_en | html %></li></ol>
+        </div>
+        <p><span data-i18n="admin_correct_answer">Tačan odgovor</span>: <% q.correct_choice | html %></p>
+      </li>
+    <% END %>
+    </ol>
+  <% ELSE %>
+    <p data-i18n="admin_questions_pending">Pitanja još nisu pripremljena.</p>
+  <% END %>
+</section>

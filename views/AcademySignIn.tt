@@ -1,0 +1,15 @@
+<section class="academy-auth" aria-labelledby="academy-auth-title">
+  <% IF admin_signin %><h1 id="academy-auth-title" data-i18n="auth_admin_title">Administratorska prijava</h1><% ELSE %><h1 id="academy-auth-title" data-i18n="auth_title">Prijava u PerlAcademy</h1><% END %>
+  <p data-i18n="auth_intro">Prijavite se da nastavite s učenjem.</p>
+  <form id="academy-login-form" class="academy-auth-form" method="post" action="<% IF admin_signin %>/academy/api/admin/login<% ELSE %>/academy/api/login<% END %>" data-success-path="<% IF admin_signin %>/academy/admin<% ELSE %>/Step01<% END %>">
+    <label for="academy-username" data-i18n="auth_username">Korisničko ime</label>
+    <input id="academy-username" name="username" type="text" autocomplete="username" maxlength="100" required>
+    <label for="academy-password" data-i18n="auth_password">Lozinka</label>
+    <input id="academy-password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+    <button type="submit" class="academy-nav-button" data-i18n="auth_sign_in">Prijavi se</button>
+    <p id="academy-login-status" role="alert" aria-live="polite"></p>
+  </form>
+  <% IF oidc_available %><form method="post" action="/academy/api/oidc/start"><button type="submit" class="academy-nav-button" data-i18n="auth_oidc">Prijava putem pružaoca identiteta</button></form><% END %>
+  <% UNLESS admin_signin %><% IF registration_available %><p><a href="/academy/register" data-i18n="registration_link">Kreiraj račun</a> · <a href="/academy/recover" data-i18n="recovery_link">Zaboravljena lozinka</a></p><% ELSE %><p data-i18n="auth_registration_pending">Registracija još nije dostupna u ovom probnom prikazu.</p><% END %><p><a href="/academy/admin/sign-in" data-i18n="auth_admin_link">Administratorska prijava</a></p><% END %>
+</section>
+<script src="/js/academy-auth.js" defer></script>

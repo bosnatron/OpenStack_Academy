@@ -1,0 +1,16 @@
+<section class="academy-lesson" aria-labelledby="admission-title">
+  <h1 id="admission-title" data-i18n="admission_title">Čekanje odobrenja</h1>
+  <p data-i18n="admission_waiting">Samostalni polaznici čekaju odobrenje administratora. Ako imate pozivnicu verificiranog profesora, unesite je ispod.</p>
+  <section aria-labelledby="join-class-title"><h2 id="join-class-title" data-i18n="join_title">Pridruži se razredu</h2>
+    <form id="join-class-form" class="academy-auth-form" method="post" action="/academy/api/classes/join">
+      <label for="join-token" data-i18n="join_code">Kod pozivnice</label><input id="join-token" name="token" minlength="64" maxlength="64" pattern="[0-9a-f]{64}" autocomplete="off" required>
+      <button type="submit" class="academy-nav-button" data-i18n="join_submit">Pridruži se</button><p id="join-status" role="status" aria-live="polite"></p>
+    </form></section><script src="/js/academy-join.js" defer></script>
+  <p><a href="/Step01" data-i18n="admission_check">Provjeri pristup lekciji</a></p>
+  <% IF professor_access %><p><a href="/academy/professor" data-i18n="professor_title">Profesor</a></p><% END %>
+  <section aria-labelledby="professor-request-title"><h2 id="professor-request-title" data-i18n="professor_request_title">Zahtjev za status profesora</h2>
+    <p data-i18n="professor_request_note">Status profesora zahtijeva zasebnu provjeru i odobrenje administratora.</p>
+    <form id="professor-request-form" class="academy-auth-form" method="post" action="/academy/api/professor/request">
+      <button type="submit" class="academy-nav-button" data-i18n="professor_request_submit" disabled>Pošalji zahtjev</button><p id="professor-request-status" role="status" aria-live="polite"></p>
+    </form></section><script src="/js/academy-professor-request.js" defer></script>
+</section>

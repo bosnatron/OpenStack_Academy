@@ -1,0 +1,35 @@
+use strict;
+use warnings;
+use utf8;
+use Test::More;
+use File::Temp qw(tempdir);
+use DBI;
+use Academy::Migrations;
+use Academy::Administrator;
+use Academy::School;
+use JSON::PP ();
+my $dir=tempdir(CLEANUP=>1);my $path="$dir/class.sqlite";
+Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations');
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
+$db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1),(2,1)');
+$db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES(1,'administrator','active'),(2,'professor','active')});
+$db->do(q{INSERT INTO academy_professor_verifications(professor_id,status,reviewed_by,reviewed_at) VALUES(2,'verified',1,1)});
+my $admin=Academy::Administrator->new(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000});
+my $school=Academy::School->new(dbh=>$db);my $session={account_id=>1,generation=>0,issued_at=>900,last_seen=>950};
+my %before=(school=>'Fiktivna škola',city=>'Mostar',grade=>'III-1',academic_year=>'2026/2027',language=>'bs',course=>'Linux',capacity=>24);
+my $class=$school->create_class(professor_id=>2,%before);
+ok($admin->update_class(session=>$session,class_id=>$class,expected_revision=>1,%before,city=>'Sarajevo')->{data},'valid administrator edit succeeds');
+my $row=$db->selectrow_hashref('SELECT * FROM academy_admin_class_edit_audit WHERE class_id=?',undef,$class);
+ok(defined $row->{old_values},'audit preserves old class values');
+ok(defined $row->{new_values},'audit preserves new class values');
+if (defined($row->{old_values}) && defined($row->{new_values})) {
+  my $old=JSON::PP->new->decode($row->{old_values});my $new=JSON::PP->new->decode($row->{new_values});
+  is_deeply($old,\%before,'old snapshot matches prior class data');
+  is_deeply($new,{%before,city=>'Sarajevo'},'new snapshot matches saved class data');
+} else {fail('old snapshot matches prior class data');fail('new snapshot matches saved class data')}
+$db->do(q{CREATE TRIGGER reject_audit BEFORE INSERT ON academy_admin_class_edit_audit BEGIN SELECT RAISE(ABORT,'fixture audit failure'); END});
+my ($revision)=$db->selectrow_array('SELECT revision FROM academy_classes WHERE id=?',undef,$class);
+ok(!eval {$admin->update_class(session=>$session,class_id=>$class,expected_revision=>$revision,%before,city=>'Bihac');1},'audit failure rejects the class update');
+is($db->selectrow_array('SELECT city FROM academy_classes WHERE id=?',undef,$class),'Sarajevo','audit failure rolls back the class update');
+is($db->selectrow_array('SELECT COUNT(*) FROM academy_admin_class_edit_audit'),1,'audit failure adds no record');
+$db->disconnect;done_testing;

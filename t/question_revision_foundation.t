@@ -1,0 +1,44 @@
+use strict;
+use warnings;
+use Test::More;
+use File::Temp qw(tempdir);
+use DBI;
+use Academy::Migrations;
+use Academy::Administrator;
+use Academy::Learner;
+my $dir=tempdir(CLEANUP=>1);my $path="$dir/question.sqlite";
+Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations');
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
+$db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1),(2,1)');
+$db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES(1,'administrator','active'),(2,'learner','active')});
+$db->do('INSERT INTO academy_learners(id) VALUES(2)');
+# Prior positive controls use explicitly approved fictional learners.
+$db->do(q{INSERT INTO academy_independent_admission(learner_id,status,revision,reviewed_by) VALUES (2,'approved',1,1)});
+$db->do('INSERT INTO academy_lessons(id,position,student_available,assessment_enabled) VALUES(1,1,1,1)');
+for (1..10) {$db->do(q{INSERT INTO assessment_questions(lesson_id,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice,approved) VALUES(1,?,?,?,?,?,?,?,?,?,?,1,1)},undef,'Fiktivno','Fictional',qw(a a b b c c d d))}
+my %opts=(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000});my $admin=Academy::Administrator->new(%opts);my $learner=Academy::Learner->new(%opts);
+my $s=sub {{account_id=>$_[0],generation=>0,issued_at=>900,last_seen=>950}};
+sub denied (&$) {my($work,$msg)=@_;ok(!eval {$work->();1},$msg)}
+my %fields=(question_id=>1,expected_revision=>1,prompt_bs=>'Novo',prompt_en=>'Updated',choice1_bs=>'a',choice1_en=>'a',choice2_bs=>'b',choice2_en=>'b',choice3_bs=>'c',choice3_en=>'c',choice4_bs=>'d',choice4_en=>'d',correct_choice=>2);
+my $attempt=$learner->start_attempt(session=>$s->(2),lesson_id=>1)->{data};ok($attempt,'fictional attempt starts from approved bank');
+denied {$admin->update_question(session=>$s->(2),%fields)} 'learner cannot edit questions';
+denied {$admin->update_question(session=>$s->(1),%fields,expected_revision=>2)} 'stale revision cannot overwrite current question';
+ok($admin->update_question(session=>$s->(1),%fields)->{data},'administrator updates question');
+is_deeply($db->selectrow_arrayref('SELECT prompt_en,approved,revision FROM assessment_questions WHERE id=1'),['Updated',0,2],'editing returns question to draft and advances revision');
+is($db->selectrow_array('SELECT assessment_enabled FROM academy_lessons WHERE id=1'),0,'editing an approved question holds incomplete assessment');
+is($db->selectrow_array('SELECT invalidated FROM assessment_attempts WHERE id=?',undef,$attempt),1,'open attempt is retained but marked interrupted');
+denied {$learner->read_attempt(session=>$s->(2),attempt_id=>$attempt,language=>'en')} 'existing attempt cannot be presented while assessment is held';
+denied {$admin->set_question_approval(session=>$s->(1),question_id=>1,expected_revision=>1,approved=>1)} 'stale approval cannot approve revised content';
+ok($admin->set_question_approval(session=>$s->(1),question_id=>1,expected_revision=>2,approved=>1)->{data},'administrator approves exact revised question');
+my ($assessment_revision)=$db->selectrow_array('SELECT assessment_revision FROM academy_lessons WHERE id=1');
+ok($admin->set_first_assessment(session=>$s->(1),lesson_id=>1,expected_enabled=>0,expected_revision=>$assessment_revision,enabled=>1)->{data},'administrator can restore assessment after approval');
+denied {$learner->read_attempt(session=>$s->(2),attempt_id=>$attempt,language=>'en')} 'edited question never reappears through the old attempt';
+my $retry=$learner->start_attempt(session=>$s->(2),lesson_id=>1)->{data};
+isnt($retry,$attempt,'learner can start a new attempt while interrupted history remains');
+is($db->selectrow_array('SELECT COUNT(*) FROM assessment_attempts WHERE learner_id=2'),2,'both original and new attempts remain recorded');
+is($db->selectrow_array('SELECT revision FROM assessment_questions WHERE id=1'),3,'approval advances revision');
+denied {$admin->update_question(session=>$s->(1),%fields,expected_revision=>2)} 'an edit prepared before approval cannot overwrite the approved revision';
+is($db->selectrow_array('SELECT COUNT(*) FROM academy_question_revision_audit WHERE actor_id=1 AND question_id=1'),1,'question edit is audited once');
+is($db->selectrow_array(q{SELECT COUNT(*) FROM academy_assessment_state_audit WHERE reason='bank_changed'}),1,'automatic assessment hold is audited');
+$db->disconnect;
+done_testing;

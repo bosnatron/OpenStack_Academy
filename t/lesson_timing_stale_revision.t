@@ -1,0 +1,14 @@
+use strict;use warnings;use Test::More;use File::Temp qw(tempdir);use DBI;use Academy::Migrations;use Academy::Administrator;
+my $dir=tempdir(CLEANUP=>1);my $path="$dir/timing.sqlite";Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations');
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
+$db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1)');$db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES(1,'administrator','active')});
+$db->do('INSERT INTO academy_lessons(id,position,student_available) VALUES(1,1,1)');
+my $admin=Academy::Administrator->new(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000});my $session={account_id=>1,generation=>0,issued_at=>900,last_seen=>950};
+ok($admin->set_lesson_timing(session=>$session,lesson_id=>1,expected_revision=>1,expected_study_wait=>0,expected_answer_wait=>0,study_wait_seconds=>12,answer_wait_seconds=>0)->{data},'newer change succeeds');
+ok($admin->set_lesson_timing(session=>$session,lesson_id=>1,expected_revision=>2,expected_study_wait=>12,expected_answer_wait=>0,study_wait_seconds=>0,answer_wait_seconds=>0)->{data},'newer reversion succeeds');
+ok(!eval {$admin->set_lesson_timing(session=>$session,lesson_id=>1,expected_revision=>1,expected_study_wait=>0,expected_answer_wait=>0,study_wait_seconds=>99,answer_wait_seconds=>0);1},'old decision is rejected after reversion');
+is($db->selectrow_array('SELECT study_wait_seconds FROM academy_lessons WHERE id=1'),0,'reverted setting remains intact');
+is($db->selectrow_array('SELECT COUNT(*) FROM academy_lesson_timing_audit'),2,'stale request does not create an audit record');
+ok($admin->set_lesson_timing(session=>$session,lesson_id=>1,expected_revision=>3,expected_study_wait=>0,expected_answer_wait=>0,study_wait_seconds=>10,answer_wait_seconds=>1)->{data},'newly reviewed timing decision succeeds');
+is($db->selectrow_array('SELECT timing_revision FROM academy_lessons WHERE id=1'),4,'fresh change advances timing revision');
+$db->disconnect;done_testing;

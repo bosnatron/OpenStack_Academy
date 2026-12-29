@@ -1,0 +1,24 @@
+use strict;
+use warnings;
+use Test::More;
+use File::Temp qw(tempdir);
+use Digest::SHA qw(sha256_hex);
+use DBI;
+use Academy::Migrations;
+my $dir=tempdir(CLEANUP=>1);my $path="$dir/old.sqlite";
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1,sqlite_allow_multiple_statements=>1});
+$db->do('PRAGMA foreign_keys=ON');$db->do('CREATE TABLE academy_schema_migrations (name TEXT PRIMARY KEY,sha256 TEXT NOT NULL)');
+opendir my $d,'migrations' or die $!;my @old=sort grep {/\A0(?:0[1-9]|1[0-7])_.*\.sql\z/} readdir $d;closedir $d;
+is(scalar(@old),17,'fixture constructs the previous seventeen-migration schema');
+for my $name (@old) {open my $fh,'<:raw',"migrations/$name" or die $!;local $/;my $sql=<$fh>;close $fh;$db->do($sql);$db->do('INSERT INTO academy_schema_migrations(name,sha256) VALUES(?,?)',undef,$name,sha256_hex($sql))}
+$db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1)');$db->do('INSERT INTO academy_learners(id) VALUES(1)');
+$db->do('INSERT INTO academy_lessons(id,position) VALUES(1,1)');$db->do(q{INSERT INTO assessment_attempts(id,learner_id,lesson_id,state) VALUES(1,1,1,'open')});$db->disconnect;
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),8,'existing database applies the eight subsequent migrations');
+$db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
+is($db->selectrow_array('SELECT invalidated FROM assessment_attempts WHERE id=1'),0,'existing open attempt remains valid after migration');
+ok(!eval {$db->do(q{INSERT INTO assessment_attempts(learner_id,lesson_id,state) VALUES(1,1,'open')});1},'live open attempt still prevents duplicate attempt');
+$db->do('UPDATE assessment_attempts SET invalidated=1 WHERE id=1');
+ok($db->do(q{INSERT INTO assessment_attempts(learner_id,lesson_id,state) VALUES(1,1,'open')}),'interrupted attempt permits a new attempt');
+is($db->selectrow_array('SELECT COUNT(*) FROM assessment_attempts WHERE learner_id=1'),2,'migration and retry preserve the original record');
+$db->disconnect;
+done_testing;

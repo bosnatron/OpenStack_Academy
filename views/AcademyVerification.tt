@@ -1,0 +1,23 @@
+<section class="academy-lesson" aria-labelledby="verification-title">
+  <% IF registration_page %>
+  <h1 id="verification-title" data-i18n="registration_link">Kreiraj račun</h1>
+  <form id="verification-form" class="academy-auth-form" method="post" action="/academy/api/register" data-mode="request">
+    <label for="verify-username" data-i18n="auth_username">Korisničko ime</label><input id="verify-username" name="username" autocomplete="username" maxlength="100" required>
+    <label for="verify-email" data-i18n="verification_email">E-mail adresa</label><input id="verify-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+  <% ELSIF recovery_page %>
+  <h1 id="verification-title" data-i18n="recovery_link">Zaboravljena lozinka</h1>
+  <form id="verification-form" class="academy-auth-form" method="post" action="/academy/api/password-reset" data-mode="request">
+    <label for="verify-email" data-i18n="verification_email">E-mail adresa</label><input id="verify-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+  <% ELSE %>
+  <h1 id="verification-title" data-i18n="verification_confirm">Potvrdi kod i postavi lozinku</h1>
+  <form id="verification-form" class="academy-auth-form" method="post" action="/academy/api/password-confirm" data-mode="confirm">
+    <label for="verify-code" data-i18n="verification_code">Jednokratni kod iz poruke</label><input id="verify-code" name="code" autocomplete="one-time-code" minlength="64" maxlength="64" pattern="[0-9a-f]{64}" required>
+    <label for="verify-password" data-i18n="verification_new_password">Nova lozinka</label><input id="verify-password" name="password" type="password" autocomplete="new-password" minlength="15" maxlength="1024" required><p data-i18n="password_rule">Lozinka mora sadržavati najmanje 15 znakova. Izbjegavajte uobičajene i ponovljene lozinke.</p>
+  <% END %>
+    <button type="submit" class="academy-nav-button" data-i18n="verification_submit">Pošalji</button>
+    <p id="verification-status" role="status" aria-live="polite"></p>
+  </form>
+  <% UNLESS confirmation_page %><p><a href="/academy/verify" data-i18n="verification_have_code">Imam kod</a></p><% END %>
+  <p><a href="/academy/sign-in" data-i18n="auth_sign_in">Prijavi se</a></p>
+</section>
+<script src="/js/academy-verification.js" defer></script>

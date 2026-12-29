@@ -1,0 +1,28 @@
+use strict;
+use warnings;
+use Test::More;
+use File::Temp qw(tempdir);
+use Digest::SHA qw(sha256_hex);
+use DBI;
+use Academy::Migrations;
+my $dir=tempdir(CLEANUP=>1);my $path="$dir/old.sqlite";
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1,sqlite_allow_multiple_statements=>1});
+$db->do('PRAGMA foreign_keys=ON');$db->do('CREATE TABLE academy_schema_migrations (name TEXT PRIMARY KEY,sha256 TEXT NOT NULL)');
+opendir my $d,'migrations' or die $!;my @old=sort grep {/\A0(?:0[1-9]|1[0-9])_.*\.sql\z/} readdir $d;closedir $d;
+is(scalar(@old),19,'fixture constructs the prior nineteen-migration schema');
+for my $name (@old) {open my $fh,'<:raw',"migrations/$name" or die $!;local $/;my $sql=<$fh>;close $fh;$db->do($sql);$db->do('INSERT INTO academy_schema_migrations(name,sha256) VALUES(?,?)',undef,$name,sha256_hex($sql))}
+$db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1),(2,1)');$db->do('INSERT INTO academy_learners(id) VALUES(2)');
+$db->do(q{INSERT INTO academy_classes(id,professor_id,school,city,grade,academic_year,language,course,capacity) VALUES(1,1,'Fictional','Mostar','I-1','2026/2027','bs','Linux',24)});
+$db->do(q{INSERT INTO academy_invitations(id,class_id,token_digest,expires_at) VALUES(1,1,?,?)},undef,'a'x64,time+3600);$db->disconnect;
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),6,'existing database applies the six subsequent migrations');
+$db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
+is($db->selectrow_array('SELECT revision FROM academy_classes WHERE id=1'),1,'existing class starts with revision one');
+is($db->selectrow_array('SELECT state FROM academy_invitations WHERE id=1'),'open','existing invitation remains intact');
+$db->do(q{UPDATE academy_classes SET city='Sarajevo' WHERE id=1});
+$db->do(q{UPDATE academy_invitations SET state='revoked' WHERE id=1});
+$db->do('INSERT INTO academy_class_members(class_id,learner_id) VALUES(1,2)');
+$db->do('DELETE FROM academy_class_members WHERE class_id=1 AND learner_id=2');
+is($db->selectrow_array('SELECT revision FROM academy_classes WHERE id=1'),5,'details, invitation and membership changes advance revision');
+is($db->selectrow_array('SELECT COUNT(*) FROM academy_classes'),1,'existing class record is preserved');
+$db->disconnect;
+done_testing;

@@ -1,0 +1,23 @@
+use strict;
+use warnings;
+use Test::More;
+use File::Temp qw(tempdir);
+use Digest::SHA qw(sha256_hex);
+use DBI;
+use Academy::Migrations;
+my $dir=tempdir(CLEANUP=>1);my $path="$dir/old.sqlite";
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1,sqlite_allow_multiple_statements=>1});
+$db->do('PRAGMA foreign_keys=ON');$db->do('CREATE TABLE academy_schema_migrations (name TEXT PRIMARY KEY,sha256 TEXT NOT NULL)');
+opendir my $d,'migrations' or die $!;my @old=sort grep {/\A0(?:0[1-9]|1[0-9]|2[0-2])_.*\.sql\z/} readdir $d;closedir $d;
+is(scalar(@old),22,'fixture constructs the existing twenty-two-migration schema');
+for my $name (@old) {open my $fh,'<:raw',"migrations/$name" or die $!;local $/;my $sql=<$fh>;close $fh;$db->do($sql);$db->do('INSERT INTO academy_schema_migrations(name,sha256) VALUES(?,?)',undef,$name,sha256_hex($sql))}
+$db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1),(2,1)');
+$db->do(q{INSERT INTO academy_classes(id,professor_id,school,city,grade,academic_year,language,course,capacity) VALUES(1,2,'Fictional','Mostar','I-1','2026/2027','bs','Linux',24)});
+$db->do('INSERT INTO academy_admin_class_edit_audit(actor_id,class_id,old_revision,new_revision) VALUES(1,1,1,2)');$db->disconnect;
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),3,'existing database applies three subsequent migrations');
+$db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});
+my $row=$db->selectrow_hashref('SELECT * FROM academy_admin_class_edit_audit WHERE id=1');
+is($row->{actor_id},1,'existing audit actor is preserved');is($row->{class_id},1,'existing audit class is preserved');
+ok(exists($row->{old_values}) && !defined($row->{old_values}),'old values remain unknown for earlier records');
+ok(exists($row->{new_values}) && !defined($row->{new_values}),'new values remain unknown for earlier records');
+$db->disconnect;done_testing;

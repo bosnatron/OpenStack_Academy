@@ -1,0 +1,106 @@
+<section class="academy-lesson" aria-labelledby="academy-admin-title">
+  <h1 id="academy-admin-title" data-i18n="admin_title">Administracija</h1>
+  <p data-i18n="admin_preview_intro">Pregled lekcija ne mijenja napredak učenika.</p>
+  <ol class="academy-admin-lessons">
+    <li><a href="/academy/admin/preview/1" data-i18n="linux_installation">Instalacija Linuxa</a><a href="/academy/admin/preview/assessment/1" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/2" data-i18n="linux_commands">Linux komande</a><a href="/academy/admin/preview/assessment/2" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/3">Vim</a><a href="/academy/admin/preview/assessment/3" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/4">tmux</a><a href="/academy/admin/preview/assessment/4" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/5">Lynx</a><a href="/academy/admin/preview/assessment/5" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/6">Apache</a><a href="/academy/admin/preview/assessment/6" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/7" data-i18n="database_name">MariaDB i MySQL</a><a href="/academy/admin/preview/assessment/7" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/8">Perl</a><a href="/academy/admin/preview/assessment/8" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/9">CPAN</a><a href="/academy/admin/preview/assessment/9" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/10">Dancer2</a><a href="/academy/admin/preview/assessment/10" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/11" data-i18n="git_name">Git i GitHub</a><a href="/academy/admin/preview/assessment/11" data-i18n="admin_assessment_short">Upitnik</a></li>
+  </ol>
+  <p data-i18n="admin_more_pending">Upravljanje računima, razredima i upitnicima još se priprema.</p>
+  <section aria-labelledby="admin-course-title">
+    <h2 id="admin-course-title" data-i18n="admin_course_title">Priprema kursa</h2>
+    <p data-i18n="admin_course_note">Pripremite strukturu lekcija. Upitnici i kasnije lekcije ostaju zaključani.</p>
+    <button id="admin-course-initialize" type="button" class="academy-nav-button" data-i18n="admin_course_initialize">Pripremi strukturu</button>
+    <p id="admin-course-status" role="status" aria-live="polite"></p>
+  </section>
+  <section aria-labelledby="admin-inventory-title">
+    <h2 id="admin-inventory-title" data-i18n="admin_inventory">Pregled podataka</h2>
+    <p data-i18n="admin_assessment_requirement">Za prvi upitnik potrebno je tačno deset odobrenih pitanja. Ostali upitnici ostaju zaključani.</p>
+    <label for="admin-kind" data-i18n="admin_kind">Prikaži</label>
+    <select id="admin-kind">
+      <option value="accounts" data-i18n="admin_accounts">Računi</option>
+      <option value="professor_requests" data-i18n="admin_professors">Zahtjevi profesora</option>
+      <option value="classes" data-i18n="admin_classes">Razredi</option>
+      <option value="invitations" data-i18n="admin_invitations">Pozivnice</option>
+      <option value="lessons" data-i18n="admin_lessons">Lekcije</option>
+      <option value="questions" data-i18n="admin_questions">Pitanja</option>
+      <option value="materials" data-i18n="admin_materials">Nastavni materijali</option>
+      <option value="results" data-i18n="admin_results">Rezultati</option>
+    </select>
+    <p id="admin-inventory-status" role="status" aria-live="polite"></p>
+    <div class="academy-table-wrap"><table id="admin-inventory-table"><thead></thead><tbody></tbody></table></div>
+    <div><button id="admin-previous" type="button" class="academy-nav-button" data-i18n="admin_previous">Prethodna stranica</button>
+      <button id="admin-next" type="button" class="academy-nav-button" data-i18n="admin_next">Sljedeća stranica</button></div>
+  </section>
+  <section aria-labelledby="admin-class-title">
+    <h2 id="admin-class-title" data-i18n="professor_edit">Uredi razred</h2>
+    <p data-i18n="admin_class_note">Izaberite aktivan razred u pregledu. Za novu izmjenu ponovo izaberite razred.</p>
+    <form id="admin-class-form" class="academy-auth-form" method="post" action="/academy/api/admin/classes/update">
+      <label for="admin-class-id" data-i18n="admin_class_id">ID razreda</label><input id="admin-class-id" name="class_id" readonly required>
+      <input type="hidden" name="expected_revision">
+      <label for="admin-school" data-i18n="professor_school">Škola</label><input id="admin-school" name="school" maxlength="200" required>
+      <label for="admin-city" data-i18n="professor_city">Grad</label><input id="admin-city" name="city" maxlength="200" required>
+      <label for="admin-grade" data-i18n="professor_grade">Razred</label><input id="admin-grade" name="grade" maxlength="200" required>
+      <label for="admin-year" data-i18n="professor_year">Školska godina</label><input id="admin-year" name="academic_year" required>
+      <label for="admin-language" data-i18n="professor_language">Jezik razreda</label><select id="admin-language" name="language"><option value="bs">Bosanski</option><option value="en">English</option></select>
+      <label for="admin-course" data-i18n="professor_course">Kurs</label><input id="admin-course" name="course" maxlength="200" required>
+      <label for="admin-capacity" data-i18n="professor_capacity">Broj učenika</label><input id="admin-capacity" name="capacity" type="number" min="1" required>
+      <button type="submit" class="academy-nav-button" data-i18n="professor_save" disabled>Sačuvaj razred</button>
+      <p id="admin-class-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <section aria-labelledby="admin-timing-title">
+    <h2 id="admin-timing-title" data-i18n="admin_timing_title">Vrijeme za učenje i odgovore</h2>
+    <p data-i18n="admin_timing_note">Izaberite lekciju u pregledu lekcija. Ove postavke ne otključavaju lekciju ni upitnik.</p>
+    <form id="admin-timing-form" class="academy-auth-form" method="post" action="/academy/api/admin/lessons/timing">
+      <label for="timing-lesson" data-i18n="admin_lesson_id">Lekcija ID</label><input id="timing-lesson" name="lesson_id" readonly required>
+      <input type="hidden" name="expected_revision"><input type="hidden" name="expected_study_wait"><input type="hidden" name="expected_answer_wait">
+      <label for="timing-study" data-i18n="admin_study_wait">Čekanje učenja (s)</label><input id="timing-study" name="study_wait_seconds" type="number" min="0" step="1" max="999999999999999" required>
+      <label for="timing-answer" data-i18n="admin_answer_wait">Čekanje odgovora (s)</label><input id="timing-answer" name="answer_wait_seconds" type="number" min="0" step="1" max="999999999999999" required>
+      <button type="submit" class="academy-nav-button" data-i18n="admin_timing_save" disabled>Sačuvaj vrijeme</button>
+      <p id="admin-timing-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <section aria-labelledby="admin-material-title">
+    <h2 id="admin-material-title" data-i18n="admin_materials">Nastavni materijali</h2>
+    <p data-i18n="admin_material_note">Novi i izmijenjeni materijali čuvaju se kao nacrti. Profesori vide samo objavljene materijale.</p>
+    <form id="admin-material-form" class="academy-auth-form" method="post" action="/academy/api/admin/materials/create">
+      <label for="material-lesson" data-i18n="admin_lesson_id">Lekcija ID</label><input id="material-lesson" name="lesson_id" type="number" min="1" required>
+      <label for="material-kind" data-i18n="admin_material_kind">Vrsta materijala</label><select id="material-kind" name="kind"><option value="teaching" data-i18n="professor_materials_teaching">Nastavni materijal</option><option value="solution" data-i18n="professor_materials_solution">Rješenje</option></select>
+      <label for="material-title-bs" data-i18n="admin_material_title_bs">Naslov — bosanski</label><input id="material-title-bs" name="title_bs" maxlength="200" required>
+      <label for="material-title-en" data-i18n="admin_material_title_en">Naslov — engleski</label><input id="material-title-en" name="title_en" maxlength="200" required>
+      <label for="material-body-bs" data-i18n="admin_material_body_bs">Sadržaj — bosanski</label><textarea id="material-body-bs" name="body_bs" maxlength="100000" required></textarea>
+      <label for="material-body-en" data-i18n="admin_material_body_en">Sadržaj — engleski</label><textarea id="material-body-en" name="body_en" maxlength="100000" required></textarea>
+      <button type="submit" class="academy-nav-button" data-i18n="admin_save_draft">Sačuvaj nacrt</button>
+      <button type="button" id="material-new" class="academy-nav-button" data-i18n="admin_material_new">Novi materijal</button>
+      <p id="admin-material-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <section aria-labelledby="admin-new-question-title">
+    <h2 id="admin-new-question-title" data-i18n="admin_new_question">Novo pitanje</h2>
+    <p data-i18n="admin_question_draft">Novo pitanje se čuva kao nacrt i nije dostupno učenicima dok ne bude odobreno.</p>
+    <form id="admin-question-form" class="academy-auth-form" method="post" action="/academy/api/admin/questions/create">
+      <label for="q-lesson" data-i18n="admin_lesson_id">Lekcija ID</label><input id="q-lesson" name="lesson_id" type="number" min="1" required>
+      <label for="q-bs" data-i18n="admin_prompt_bs">Pitanje — bosanski</label><textarea id="q-bs" name="prompt_bs" maxlength="4000" required></textarea>
+      <label for="q-en" data-i18n="admin_prompt_en">Pitanje — engleski</label><textarea id="q-en" name="prompt_en" maxlength="4000" required></textarea>
+      <% FOREACH number IN choice_numbers %>
+      <label for="q-choice<% number %>-bs"><span data-i18n="admin_choice">Odgovor</span> <% number %> — Bosanski</label><input id="q-choice<% number %>-bs" name="choice<% number %>_bs" maxlength="4000" required>
+      <label for="q-choice<% number %>-en"><span data-i18n="admin_choice">Odgovor</span> <% number %> — English</label><input id="q-choice<% number %>-en" name="choice<% number %>_en" maxlength="4000" required>
+      <% END %>
+      <label for="q-correct" data-i18n="admin_correct_answer">Tačan odgovor</label>
+      <select id="q-correct" name="correct_choice" required><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+      <button type="submit" class="academy-nav-button" data-i18n="admin_save_draft">Sačuvaj nacrt</button>
+      <button id="admin-question-new" type="button" class="academy-nav-button" data-i18n="admin_question_new">Novo pitanje</button>
+      <p id="admin-question-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</section>
+<script src="/js/academy-admin.js" defer></script>

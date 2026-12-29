@@ -1,0 +1,25 @@
+use strict;
+use warnings;
+use Test::More;
+use File::Temp qw(tempdir);
+use DBI;
+use Academy::Migrations;
+use Academy::Administrator;
+my $dir=tempdir(CLEANUP=>1);my $path="$dir/bank.sqlite";Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations');
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
+$db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1)');$db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES(1,'administrator','active')});
+$db->do('INSERT INTO academy_lessons(id,position,student_available) VALUES(1,1,1)');
+for my $n (1..11) {$db->do(q{INSERT INTO assessment_questions(lesson_id,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice,approved) VALUES(1,?,?,?,?,?,?,?,?,?,?,1,?)},undef,'Fiktivno','Fictional',qw(a a b b c c d d),$n<=10?1:0)}
+my $admin=Academy::Administrator->new(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000});my $s={account_id=>1,generation=>0,issued_at=>900,last_seen=>950};
+my $revision=sub {return $db->selectrow_array('SELECT assessment_revision FROM academy_lessons WHERE id=1')};my $observed=$revision->();
+ok($admin->set_question_approval(session=>$s,question_id=>1,expected_revision=>1,approved=>0)->{data},'one previously approved question is withdrawn');
+ok($admin->set_question_approval(session=>$s,question_id=>11,expected_revision=>1,approved=>1)->{data},'a different question is approved');
+is($db->selectrow_array('SELECT COUNT(*) FROM assessment_questions WHERE approved=1'),10,'bank returns to ten approved questions');
+ok(!eval {$admin->set_first_assessment(session=>$s,lesson_id=>1,expected_enabled=>0,expected_revision=>$observed,enabled=>1);1},'old enable decision cannot activate a changed bank');
+ok($admin->set_first_assessment(session=>$s,lesson_id=>1,expected_enabled=>0,expected_revision=>$revision->(),enabled=>1)->{data},'fresh decision enables the current bank');
+my $active_revision=$revision->();
+ok($admin->set_first_assessment(session=>$s,lesson_id=>1,expected_enabled=>1,expected_revision=>$active_revision,enabled=>0)->{data},'current decision can disable assessment');
+ok($admin->set_first_assessment(session=>$s,lesson_id=>1,expected_enabled=>0,expected_revision=>$revision->(),enabled=>1)->{data},'fresh decision can re-enable assessment');
+ok(!eval {$admin->set_first_assessment(session=>$s,lesson_id=>1,expected_enabled=>1,expected_revision=>$active_revision,enabled=>0);1},'old disable cannot affect a later re-enabled assessment');
+$db->disconnect;
+done_testing;
