@@ -16,7 +16,7 @@ $db->do('INSERT INTO academy_learners(id) VALUES(2)');
 $db->do(q{INSERT INTO academy_independent_admission(learner_id,status,revision,reviewed_by) VALUES (2,'approved',1,1)});
 $db->do('INSERT INTO academy_lessons(id,position,student_available,assessment_enabled) VALUES(1,1,1,1)');
 for (1..10) {$db->do(q{INSERT INTO assessment_questions(lesson_id,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice,approved) VALUES(1,?,?,?,?,?,?,?,?,?,?,1,1)},undef,'Fiktivno','Fictional',qw(a a b b c c d d))}
-my %opts=(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000});my $admin=Academy::Administrator->new(%opts);my $learner=Academy::Learner->new(%opts);
+my %opts=(dbh=>$db,ceo_account_id=>1,max_age=>600,idle_timeout=>120,clock=>sub{1000});my $admin=Academy::Administrator->new(%opts);my $learner=Academy::Learner->new(%opts);
 my $s=sub {{account_id=>$_[0],generation=>0,issued_at=>900,last_seen=>950}};
 sub denied (&$) {my($work,$msg)=@_;ok(!eval {$work->();1},$msg)}
 my %fields=(question_id=>1,expected_revision=>1,prompt_bs=>'Novo',prompt_en=>'Updated',choice1_bs=>'a',choice1_en=>'a',choice2_bs=>'b',choice2_en=>'b',choice3_bs=>'c',choice3_en=>'c',choice4_bs=>'d',choice4_en=>'d',correct_choice=>2);

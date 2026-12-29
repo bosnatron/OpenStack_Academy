@@ -1,0 +1,34 @@
+use strict;
+use warnings;
+use Test::More;
+use File::Temp qw(tempdir);
+use DBI;
+use Academy::Migrations;
+use Academy::SessionRegistry;
+use Academy::Portal;
+my $dir=tempdir(CLEANUP=>1); my $path="$dir/site.sqlite";
+Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations');
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0});
+$db->do('PRAGMA foreign_keys=ON');
+$db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1),(2,1),(3,1)');
+$db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES (1,'administrator','active'),(2,'administrator','active'),(3,'learner','active')});
+$db->do('INSERT INTO academy_learners(id) VALUES(3)');
+$db->do('INSERT INTO academy_lessons(id,position,student_available) VALUES(1,1,1)');
+my %args=(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000});
+my $registry=Academy::SessionRegistry->new(%args);
+my $p=Academy::Portal->new(%args,ceo_account_id=>1);
+my @sid=map {"fictional-ceo-session-000000$_"} 1..3;
+for my $i (1..3) {$registry->register(session_id=>$sid[$i-1],context=>{account_id=>$i,generation=>0,issued_at=>900,last_seen=>950})}
+sub denied (&$) {my($f,$s)=@_;ok(!eval{$f->();1},$s)}
+ok(eval{$p->execute($sid[0],'administrator.preview_questions_bilingual',{lesson_id=>1});1},'CEO can preview questions');
+denied {$p->execute($sid[1],'administrator.preview_questions_bilingual',{lesson_id=>1})} 'different administrator cannot preview questions';
+denied {$p->execute($sid[2],'administrator.preview_questions_bilingual',{lesson_id=>1})} 'learner cannot preview questions';
+is_deeply($p->execute($sid[1],'administrator.inventory',{kind=>'questions',after_id=>0})->{data},[],'different administrator gets an empty own-draft inventory');
+ok(eval{$p->execute($sid[1],'administrator.inventory',{kind=>'accounts',after_id=>0});1},'different administrator retains account inventory access');
+my $unset=Academy::Portal->new(%args);
+denied {$unset->execute($sid[0],'administrator.preview_questions_bilingual',{lesson_id=>1})} 'missing CEO binding denies preview';
+is($db->selectrow_array('SELECT COUNT(*) FROM academy_progress'),0,'preview does not change learner progress');
+is($db->selectrow_array('SELECT COUNT(*) FROM assessment_attempts'),0,'preview does not create attempts');
+$db->do(q{UPDATE academy_account_roles SET status='revoked' WHERE account_id=1 AND role='administrator'});
+denied {$p->execute($sid[0],'administrator.preview_questions_bilingual',{lesson_id=>1})} 'CEO role revocation blocks preview';
+done_testing;

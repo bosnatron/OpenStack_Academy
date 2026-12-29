@@ -10,7 +10,7 @@ my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0
 $db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1)');$db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES(1,'administrator','active')});
 $db->do('INSERT INTO academy_lessons(id,position,student_available) VALUES(1,1,1)');
 for my $n (1..11) {$db->do(q{INSERT INTO assessment_questions(lesson_id,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice,approved) VALUES(1,?,?,?,?,?,?,?,?,?,?,1,?)},undef,'Fiktivno','Fictional',qw(a a b b c c d d),$n<=10?1:0)}
-my $admin=Academy::Administrator->new(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000});my $s={account_id=>1,generation=>0,issued_at=>900,last_seen=>950};
+my $admin=Academy::Administrator->new(dbh=>$db,ceo_account_id=>1,max_age=>600,idle_timeout=>120,clock=>sub{1000});my $s={account_id=>1,generation=>0,issued_at=>900,last_seen=>950};
 my $revision=sub {return $db->selectrow_array('SELECT assessment_revision FROM academy_lessons WHERE id=1')};my $observed=$revision->();
 ok($admin->set_question_approval(session=>$s,question_id=>1,expected_revision=>1,approved=>0)->{data},'one previously approved question is withdrawn');
 ok($admin->set_question_approval(session=>$s,question_id=>11,expected_revision=>1,approved=>1)->{data},'a different question is approved');

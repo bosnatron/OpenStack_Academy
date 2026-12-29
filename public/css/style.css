@@ -42,6 +42,8 @@ nav.links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; padding
 nav.links a, .academy-nav-button { display: inline-block; padding: 10px 18px; color: #B5E8B8; background: #29412E; border: 1px solid #618C6B; border-radius: 9px; font-family: inherit; font-size: 1rem; line-height: 1.4; font-weight: 700; text-decoration: none; }
 nav.links a[aria-current=page] { font-weight: 700; border-color: #ACF2AE; }
 .lesson-navigation { display: flex; align-items: center; justify-content: space-between; gap: 16px; clear: both; margin-top: 32px; }
+.academy-account-choices { justify-content: flex-start; flex-wrap: wrap; }
+.academy-account-choices #registration-unavailable { flex-basis: 100%; }
 .lesson-next { margin-left: auto; }
 .lesson-next-lock { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: .4rem; }
 .lesson-next-lock span { max-width: 28rem; color: #B5CBB8; font-size: .85rem; text-align: right; }

@@ -2,8 +2,21 @@ package Academy::VisitorActivity;
 use strict;
 use warnings;
 use Digest::SHA qw(sha256_hex);
+use DBI;
+use DBD::SQLite::Constants qw(SQLITE_OPEN_READONLY);
 
 our $VERSION = '0.1.0';
+
+# Read only: the optional collector is a separate database from Academy accounts.
+sub read_page_view_count {
+    my ($class,$path)=@_;
+    die "Visitor source unavailable\n" unless defined($path) && !ref($path) && $path !~ /[;\x00\r\n]/ && -f $path;
+    my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1,sqlite_open_flags=>SQLITE_OPEN_READONLY});
+    $db->do('PRAGMA query_only=ON');
+    my ($count)=$db->selectrow_array('SELECT COUNT(*) FROM academy_visitor_activity WHERE is_page=1');
+    $db->disconnect;
+    return 0+$count;
+}
 
 sub new {
     my ($class, %args) = @_;

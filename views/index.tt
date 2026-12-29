@@ -20,10 +20,18 @@
   <p data-i18n="hero_description">Perl Academy nudi praktične lekcije o Linuxu, razvoju softvera, bazama podataka i alatima otvorenog koda.</p>
   <p class="motto" data-i18n="hero_motto">TIMTOWTDI — Uz Perl su teški poslovi mogući.</p>
 </section>
+<% IF admin_access %>
+<nav class="lesson-navigation academy-account-choices" aria-label="Pristup računu" data-i18n-aria="account_access">
+  <a id="academy-choice-sign-in" class="academy-nav-button" href="/academy/sign-in" data-i18n="auth_sign_in">Prijavi se</a>
+  <% IF registration_available %><a id="academy-choice-register" class="academy-nav-button" href="/academy/register" data-i18n="registration_link">Kreiraj račun</a><% ELSE %><button id="academy-choice-register" class="academy-nav-button" disabled aria-describedby="registration-unavailable" data-i18n="registration_link">Kreiraj račun</button><% END %>
+  <a id="academy-choice-admin" class="academy-nav-button" href="/academy/admin/sign-in" data-i18n="auth_admin_link">Administratorska prijava</a>
+  <% UNLESS registration_available %><span id="registration-unavailable" data-i18n="auth_registration_pending">Registracija još nije dostupna u ovom probnom prikazu.</span><% END %>
+</nav>
+<% END %>
 <section aria-labelledby="lessons-title">
   <h2 id="lessons-title" data-i18n="lessons_title">Počnite učiti</h2>
   <ol class="lesson-list">
-    <li><a href="/Step01"><strong data-i18n="linux_installation">Instalacija Linuxa</strong><span data-i18n="linux_choose">Izaberite Slackware ili Debian</span></a></li>
+    <li><% IF lesson_available %><a href="/Step01"><strong data-i18n="linux_installation">Instalacija Linuxa</strong><span data-i18n="linux_choose">Izaberite Slackware ili Debian</span></a><% ELSE %><div class="lesson-locked"><strong data-i18n="linux_installation">Instalacija Linuxa</strong><span data-i18n="linux_choose">Izaberite Slackware ili Debian</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div><% END %></li>
     <li><div class="lesson-locked"><strong data-i18n="linux_commands">Linux komande</strong><span data-i18n="linux_commands_desc">Istražite komandnu liniju</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
     <li><div class="lesson-locked"><strong>Vim</strong><span data-i18n="vim_desc">Efikasno uređujte tekst</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
     <li><div class="lesson-locked"><strong>tmux</strong><span data-i18n="tmux_desc">Radite s terminalskim sesijama</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>

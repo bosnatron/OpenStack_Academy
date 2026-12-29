@@ -26,16 +26,21 @@ get '/' => sub {
     my $next=$unlocked ? '/Step01' : undef;
     my $authenticated=0;
     my $professor_access=0;
+    my $lesson_available=foundation_auth_enabled() ? 0 : 1;
+    my $registration_available=$INC{'Academy/RegistrationRoutes.pm'} && Academy::RegistrationRoutes->enabled;
     if ($unlocked && foundation_auth_enabled()) {
         $authenticated=Academy::ApiRoutes->learner_signed_in(session->id);
         $professor_access=Academy::ApiRoutes->professor_authorized(session->id) if $authenticated;
+        $lesson_available=$authenticated && Academy::ApiRoutes->learner_authorized(session->id);
         $next='/academy/sign-in' unless $authenticated;
-        $next='/academy/waiting' if $authenticated && !Academy::ApiRoutes->learner_authorized(session->id);
+        $next='/academy/waiting' if $authenticated && !$lesson_available;
     }
     template 'index', { unlocked => $unlocked,
         canonical_url => config->{canonical_site_url} . '/',
         admin_access => foundation_auth_enabled(),
         authenticated => $authenticated,
+        lesson_available => $lesson_available,
+        registration_available => $registration_available,
         professor_access => $professor_access,
         next_page => $next };
 };

@@ -3,7 +3,15 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use parent 'Academy::Storage';
-use Academy::Storage qw(valid_id require_active_role);
+use Academy::Storage qw(valid_id require_active_role learner_admitted);
+use Academy::QuestionAccess qw(ordinary_draft_clause);
+
+sub new {
+    my ($class,%args)=@_;
+    my $self=$class->SUPER::new(%args);
+    $self->{ceo_account_id}=$args{ceo_account_id};
+    return $self;
+}
 
 # These are deliberately explicit projections: secrets, authentication
 # tokens, verification codes and password hashes are never returned.
@@ -32,6 +40,32 @@ my %queries=(
       choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice FROM assessment_questions WHERE id>? ORDER BY id LIMIT ?},
     materials => q{SELECT id,lesson_id,kind,status,revision,title_bs,title_en FROM academy_teaching_materials WHERE id>? ORDER BY id LIMIT ?},
 );
+sub summary {
+    my ($self,%args)=@_;
+    croak 'invalid request' if grep {$_ ne 'administrator_id'} keys %args;
+    my $admin=valid_id($args{administrator_id});
+    return $self->_transaction(sub {
+        my $db=$self->{dbh};
+        require_active_role($db,$admin,'administrator');
+        my ($total)=$db->selectrow_array('SELECT COUNT(*) FROM academy_accounts');
+        my $learners=$db->selectall_arrayref(q{SELECT a.id,d.status FROM academy_accounts a
+          JOIN academy_account_roles r ON r.account_id=a.id AND r.role='learner' AND r.status='active'
+          JOIN academy_learners l ON l.id=a.id LEFT JOIN academy_independent_admission d ON d.learner_id=a.id
+          WHERE a.active=1 AND a.identity_verified=1},{Slice=>{}});
+        my $active=0;
+        for my $l (@$learners) {
+            if (learner_admitted($db,$l->{id})) {$active++}
+        }
+        my ($pending)=$db->selectrow_array(q{SELECT COUNT(*) FROM academy_accounts a
+          JOIN academy_account_roles r ON r.account_id=a.id AND r.role='professor' AND r.status='pending'
+          JOIN academy_professor_verifications v ON v.professor_id=a.id AND v.status='pending'});
+        my ($professors)=$db->selectrow_array(q{SELECT COUNT(*) FROM academy_accounts a
+          JOIN academy_account_roles r ON r.account_id=a.id AND r.role='professor' AND r.status='active'
+          JOIN academy_professor_verifications v ON v.professor_id=a.id AND v.status='verified'
+          WHERE a.active=1 AND a.identity_verified=1});
+        return {total_accounts=>0+$total,pending_approvals=>0+$pending,active_learners=>$active,verified_professors=>0+$professors};
+    });
+}
 sub list {
     my ($self,%args)=@_;
     croak 'invalid request' if grep {$_ ne 'administrator_id' && $_ ne 'kind' && $_ ne 'after_id'} keys %args;
@@ -42,6 +76,11 @@ sub list {
     croak 'invalid cursor' unless !ref($after) && $after =~ /\A(?:0|[1-9][0-9]{0,17})\z/;
     return $self->_transaction(sub {
         require_active_role($self->{dbh},$admin,'administrator');
+        if ($kind eq 'questions' && (!defined($self->{ceo_account_id}) || $admin ne $self->{ceo_account_id})) {
+            return $self->{dbh}->selectall_arrayref(q{SELECT q.id,q.lesson_id,q.approved,q.revision,q.prompt_bs,q.prompt_en,
+              q.choice1_bs,q.choice1_en,q.choice2_bs,q.choice2_en,q.choice3_bs,q.choice3_en,q.choice4_bs,q.choice4_en,q.correct_choice
+              FROM assessment_questions q WHERE q.id>? AND }.ordinary_draft_clause().q{ ORDER BY q.id LIMIT ?},{Slice=>{}},$after,$admin,50);
+        }
         return $self->{dbh}->selectall_arrayref($queries{$kind},{Slice=>{}},$after,50);
     });
 }

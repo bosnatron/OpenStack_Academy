@@ -14,9 +14,20 @@ sub install {
         response_header 'Cache-Control'=>'no-store';
         return Academy::ApiRoutes->administrator_authorized(session->id);
     };
+    my $preview_allowed=sub {
+        response_header 'Cache-Control'=>'no-store';
+        return Academy::ApiRoutes->administrator_ceo_authorized(session->id);
+    };
     get '/academy/admin' => sub {
         unless ($allowed->()) {status 403;return 'Access unavailable'}
-        return template 'AcademyAdmin',{admin_access=>1,admin_authenticated=>1,choice_numbers=>[1,2,3,4]};
+        my $summary=eval {Academy::ApiRoutes->administrator_summary(session->id)};
+        unless ($summary) {status 503;return 'Dashboard unavailable'}
+        my $visitor_enabled=defined($ENV{ACADEMY_VISITOR_DB}) && length($ENV{ACADEMY_VISITOR_DB});
+        my $page_views;
+        if ($visitor_enabled) {
+            $page_views=eval {require Academy::VisitorActivity;Academy::VisitorActivity->read_page_view_count($ENV{ACADEMY_VISITOR_DB})};
+        }
+        return template 'AcademyAdmin',{admin_access=>1,admin_authenticated=>1,ceo_access=>$preview_allowed->(),summary=>$summary->{data},visitor_enabled=>$visitor_enabled,visitor_available=>defined($page_views),page_views=>$page_views,choice_numbers=>[1,2,3,4]};
     };
     get '/academy/api/admin/inventory/:kind' => sub {
         response_header 'X-Content-Type-Options'=>'nosniff';content_type 'application/json';
@@ -65,7 +76,7 @@ sub install {
     }
     get '/academy/api/admin/preview/assessment/:position' => sub {
         response_header 'X-Content-Type-Options'=>'nosniff';content_type 'application/json';
-        unless ($allowed->()) {status 403;return JSON::PP::encode_json({error=>'access unavailable'})}
+        unless ($preview_allowed->()) {status 403;return JSON::PP::encode_json({error=>'access unavailable'})}
         my $position=route_parameters->get('position');my $language=query_parameters->get('language') // 'bs';
         unless (defined($position) && $position =~ /\A(?:[1-9]|10|11)\z/ && ($language eq 'bs' || $language eq 'en')) {status 404;return JSON::PP::encode_json({error=>'preview unavailable'})}
         my ($lesson)=$dbh->selectrow_array('SELECT id FROM academy_lessons WHERE position=?',undef,$position);
@@ -75,7 +86,7 @@ sub install {
         return JSON::PP::encode_json($result->{data});
     };
     get '/academy/admin/preview/assessment/:position' => sub {
-        unless ($allowed->()) {status 403;return 'Access unavailable'}
+        unless ($preview_allowed->()) {status 403;return 'Access unavailable'}
         my $position=route_parameters->get('position');
         unless (defined($position) && $position =~ /\A(?:[1-9]|10|11)\z/) {status 404;return 'Preview unavailable'}
         my ($lesson)=$dbh->selectrow_array('SELECT id FROM academy_lessons WHERE position=?',undef,$position);
@@ -88,14 +99,14 @@ sub install {
         return template 'AcademyAssessmentPreview',{admin_access=>1,admin_authenticated=>1,questions=>$questions,previous_page=>'/academy/admin'};
     };
     get '/academy/admin/preview/1/:distribution' => sub {
-        unless ($allowed->()) {status 403;return 'Access unavailable'}
+        unless ($preview_allowed->()) {status 403;return 'Access unavailable'}
         my $distribution=route_parameters->get('distribution');
         my %pages=(slackware=>'SlackwareGuide',debian=>'DebianGuide');
         unless (exists $pages{$distribution}) {status 404;return 'Preview unavailable'}
         return template $pages{$distribution},{admin_access=>1,admin_authenticated=>1,linux_choice=>1,previous_page=>'/academy/admin/preview/1'};
     };
     get '/academy/admin/preview/:position' => sub {
-        unless ($allowed->()) {status 403;return 'Access unavailable'}
+        unless ($preview_allowed->()) {status 403;return 'Access unavailable'}
         my $position=route_parameters->get('position');
         my %pages=(1=>'LinuxChoice',2=>'Step02',3=>'Step03',6=>'Step04',7=>'Step05',8=>'Step06',9=>'Step07',10=>'Step08',11=>'Step09');
         return template 'AcademyPreviewPlaceholder',{admin_access=>1,admin_authenticated=>1,preview_name=>$position==4 ? 'tmux' : 'Lynx',previous_page=>'/academy/admin'}

@@ -21,7 +21,7 @@ sub install_from_config {
     my $connection=config->{engines}{session}{DBIC}{db_connection_name} // '';
     die 'default DBIC session connection required' unless $connection eq 'default';
     my $dbh=schema('default')->storage->dbh;
-    my $portal=Academy::Portal->new(dbh=>$dbh,max_age=>$settings->{session_max_age},idle_timeout=>$settings->{session_idle_timeout},font_path=>$settings->{report_font_path});
+    my $portal=Academy::Portal->new(dbh=>$dbh,max_age=>$settings->{session_max_age},idle_timeout=>$settings->{session_idle_timeout},font_path=>$settings->{report_font_path},ceo_account_id=>$settings->{ceo_account_id});
     return $class->install(portal=>$portal);
 }
 sub install {
@@ -151,6 +151,11 @@ sub administrator_authorized {
     return 0 unless $active_portal;
     return eval {$active_portal->administrator_authorized($session_id)} ? 1 : 0;
 }
+sub administrator_ceo_authorized {
+    my ($class,$session_id)=@_;
+    return 0 unless $active_portal;
+    return eval {$active_portal->administrator_ceo_authorized($session_id)} ? 1 : 0;
+}
 sub administrator_preview_questions {
     my ($class,$session_id,$lesson_id,$language)=@_;
     die 'portal unavailable' unless $active_portal;
@@ -165,6 +170,11 @@ sub administrator_inventory {
     my ($class,$session_id,$kind,$after_id)=@_;
     die 'portal unavailable' unless $active_portal;
     return $active_portal->execute($session_id,'administrator.inventory',{kind=>$kind,after_id=>$after_id});
+}
+sub administrator_summary {
+    my ($class,$session_id)=@_;
+    die 'portal unavailable' unless $active_portal;
+    return $active_portal->execute($session_id,'administrator.summary',{});
 }
 sub administrator_material_detail {
     my ($class,$session_id,$material_id)=@_;

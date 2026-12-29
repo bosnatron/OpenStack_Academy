@@ -1,6 +1,17 @@
 <section class="academy-lesson" aria-labelledby="academy-admin-title">
   <h1 id="academy-admin-title" data-i18n="admin_title">Administracija</h1>
-  <p data-i18n="admin_preview_intro">Pregled lekcija ne mijenja napredak učenika.</p>
+  <section aria-labelledby="academy-account-summary-title">
+    <h2 id="academy-account-summary-title" data-i18n="account_summary">Academy računi</h2>
+    <dl id="academy-account-summary">
+      <dt data-i18n="account_total">Ukupno računa</dt><dd><% summary.total_accounts | html %></dd>
+      <dt data-i18n="account_pending">Zahtjevi profesora na čekanju</dt><dd><% summary.pending_approvals | html %></dd>
+      <dt data-i18n="account_active_learners">Aktivni učenici s odobrenim pristupom</dt><dd><% summary.active_learners | html %></dd>
+      <dt data-i18n="account_professors">Provjereni profesori</dt><dd><% summary.verified_professors | html %></dd>
+    </dl>
+    <p data-i18n="account_pending_definition">Broje se zabilježeni zahtjevi za status profesora. Zahtjevi za samostalno učenje se još ne evidentiraju. Posjete se broje zasebno.</p>
+  </section>
+  <% IF visitor_enabled %><p><span data-i18n="visitor_page_views">Pregledi stranica (nisu računi)</span>: <% IF visitor_available %><% page_views | html %><% ELSE %><span data-i18n="visitor_unavailable">Podaci nisu dostupni</span><% END %></p><% END %>
+  <% IF ceo_access %><p data-i18n="admin_preview_intro">Pregled lekcija ne mijenja napredak učenika.</p>
   <ol class="academy-admin-lessons">
     <li><a href="/academy/admin/preview/1" data-i18n="linux_installation">Instalacija Linuxa</a><a href="/academy/admin/preview/assessment/1" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/2" data-i18n="linux_commands">Linux komande</a><a href="/academy/admin/preview/assessment/2" data-i18n="admin_assessment_short">Upitnik</a></li>
@@ -14,6 +25,7 @@
     <li><a href="/academy/admin/preview/10">Dancer2</a><a href="/academy/admin/preview/assessment/10" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/11" data-i18n="git_name">Git i GitHub</a><a href="/academy/admin/preview/assessment/11" data-i18n="admin_assessment_short">Upitnik</a></li>
   </ol>
+  <% END %>
   <p data-i18n="admin_more_pending">Upravljanje računima, razredima i upitnicima još se priprema.</p>
   <section aria-labelledby="admin-course-title">
     <h2 id="admin-course-title" data-i18n="admin_course_title">Priprema kursa</h2>

@@ -1,7 +1,7 @@
 """Exercise registration using an isolated in-process fictional delivery."""
 import argparse,json,os,sqlite3
 from urllib.parse import urlsplit
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 p=argparse.ArgumentParser();p.add_argument('--base-url',required=True);p.add_argument('--chromium');a=p.parse_args()
 base=a.base_url.rstrip('/');origin=urlsplit(base).netloc;results=[]
 with sync_playwright() as pw:
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
             if target!='f8':page.wait_for_timeout(750)
         page.wait_for_selector('#lessons-title',timeout=15000);page.locator('.lesson-next').click();page.wait_for_url(base+'/academy/sign-in')
         page.locator('.academy-language-select').select_option('en');page.get_by_role('link',name='Create account').click()
-        assert page.get_by_role('heading',name='Create account').is_visible()
+        expect(page.get_by_role('heading',name='Create account')).to_be_visible()
         page.locator('#verify-username').fill(f'fictional{width}');page.locator('#verify-email').fill(f'fictional{width}@example.test')
         page.locator('#verification-form button').click();page.wait_for_function("document.querySelector('#verification-status').textContent.includes('Check your email')")
         code=context.request.get(base+'/__fixture/last-code').text();assert len(code)==64 and code not in page.content()

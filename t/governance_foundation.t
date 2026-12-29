@@ -15,7 +15,7 @@ $db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1),(2,1),(3
 $db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES(1,'administrator','active'),(2,'professor','active'),(3,'learner','active')});
 $db->do('INSERT INTO academy_learners(id) VALUES(3)');
 $db->do('INSERT INTO academy_lessons(id,position) VALUES(1,1)');
-my $gov=Academy::Governance->new(dbh=>$db);my $school=Academy::School->new(dbh=>$db);
+my $gov=Academy::Governance->new(dbh=>$db,ceo_account_id=>1);my $school=Academy::School->new(dbh=>$db);
 my %cls=(school=>'Fictional School',city=>'Sarajevo',grade=>'III-1',academic_year=>'2026/2027',language=>'bs',course=>'Linux',capacity=>24);
 my $ok=eval {$gov->set_professor_verification(administrator_id=>2,professor_id=>2,expected_status=>'active',expected_generation=>0,status=>'verified');1};ok(!$ok,'professor cannot approve themselves');
 ok($gov->set_professor_verification(administrator_id=>1,professor_id=>2,expected_status=>'active',expected_generation=>0,status=>'verified'),'administrator can approve professor');

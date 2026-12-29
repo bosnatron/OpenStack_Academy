@@ -105,6 +105,7 @@ sub send_req {my ($req)=@_;$jar->add_cookie_header($req);my $response=$test->req
 my $home=send_req(GET 'http://localhost/');my ($csrf)=$home->content =~ /<meta name="csrf-token" content="([^"]+)"/;ok($csrf,'fixture receives CSRF token');
 my $chess=JSON::PP::encode_json({puzzleId=>'queen-sacrifice-001',line=>[qw(a2c4 c3d2 c4c1 d2c1 c5b3)]});
 is(send_req(POST 'http://localhost/api/chess/unlock','X-CSRF-Token'=>$csrf,'Content-Type'=>'application/json',Content=>$chess)->code,200,'fictional learner completes chess');
+like(send_req(GET 'http://localhost/')->content,qr!id="academy-choice-register"[^>]*href="/academy/register"!,'post-chess registration links to the configured local registration service');
 like(send_req(GET 'http://localhost/academy/sign-in')->content,qr!href="/academy/register"!,'configured registration appears on sign-in page');
 my $res=send_req(POST 'http://localhost/academy/api/register','X-CSRF-Token'=>$csrf,Content=>[username=>'fictional-new',email=>'receiver@example.test',language=>'en']);
 is($res->code,202,'registration request receives generic accepted response');

@@ -15,7 +15,7 @@ $db->do('INSERT INTO academy_learners(id) VALUES(2)');
 # Prior positive controls use explicitly approved fictional learners.
 $db->do(q{INSERT INTO academy_independent_admission(learner_id,status,revision,reviewed_by) VALUES (2,'approved',1,1)});
 $db->do('INSERT INTO academy_lessons(id,position,student_available,assessment_enabled) VALUES(1,1,1,0),(2,2,0,0)');
-my %opts=(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000});my $admin=Academy::Administrator->new(%opts);my $learner=Academy::Learner->new(%opts);
+my %opts=(dbh=>$db,ceo_account_id=>1,max_age=>600,idle_timeout=>120,clock=>sub{1000});my $admin=Academy::Administrator->new(%opts);my $learner=Academy::Learner->new(%opts);
 my $s=sub {{account_id=>$_[0],generation=>0,issued_at=>900,last_seen=>950}};
 sub denied (&$) {my($work,$msg)=@_;ok(!eval {$work->();1},$msg)}
 my $revision=sub {my ($id)=@_;return $db->selectrow_array('SELECT assessment_revision FROM academy_lessons WHERE id=?',undef,$id)};

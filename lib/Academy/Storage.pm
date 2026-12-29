@@ -4,7 +4,7 @@ use warnings;
 use Carp qw(croak);
 use Exporter 'import';
 use DBD::SQLite::Constants qw(DBD_SQLITE_STRING_MODE_UNICODE_STRICT);
-our @EXPORT_OK = qw(valid_id require_active_role learner_admitted require_learner_admitted);
+our @EXPORT_OK = qw(valid_id require_active_role require_ceo_admin learner_admitted require_learner_admitted);
 
 sub new {
     my ($class, %args) = @_;
@@ -48,6 +48,12 @@ sub require_active_role {
     croak 'invalid role' unless defined($role) && $role =~ /\A(?:learner|professor|administrator)\z/;
     my ($allowed) = $dbh->selectrow_array(q{SELECT 1 FROM academy_accounts a JOIN academy_account_roles r ON r.account_id=a.id WHERE a.id=? AND a.active=1 AND a.identity_verified=1 AND r.role=? AND r.status='active'}, undef, $account, $role);
     croak 'account unavailable' unless $allowed;
+}
+sub require_ceo_admin {
+    my ($dbh,$account,$ceo)=@_;
+    require_active_role($dbh,$account,'administrator');
+    croak 'preview unavailable' unless defined($ceo) && !ref($ceo) && $ceo =~ /\A[1-9][0-9]{0,17}\z/ && $account eq $ceo;
+    return 1;
 }
 sub learner_admitted {
     my ($dbh,$account)=@_;

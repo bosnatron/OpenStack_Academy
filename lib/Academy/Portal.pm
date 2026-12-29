@@ -6,7 +6,7 @@ use Academy::SessionRegistry;
 use Academy::Learner;
 use Academy::Professor;
 use Academy::Administrator;
-use Academy::Storage qw(learner_admitted);
+use Academy::Storage qw(learner_admitted require_ceo_admin);
 
 # Internal integration boundary. The first argument to execute must be read
 # from the server-side Dancer session engine, never from HTTP input. Request
@@ -50,6 +50,7 @@ my %operations=(
     'administrator.set_first_assessment' => ['administrator','set_first_assessment'],
     'administrator.initialize_course' => ['administrator','initialize_course'],
     'administrator.inventory' => ['administrator','inventory'],
+    'administrator.summary' => ['administrator','summary'],
     'administrator.create_material' => ['administrator','create_material'],
     'administrator.update_material' => ['administrator','update_material'],
     'administrator.preview_materials' => ['administrator','preview_materials'],
@@ -59,7 +60,10 @@ my %operations=(
 );
 sub new {
     my ($class,%args)=@_;
+    my $ceo=$args{ceo_account_id};
+    croak 'invalid CEO account binding' if defined($ceo) && (ref($ceo) || $ceo !~ /\A[1-9][0-9]{0,17}\z/);
     return bless {
+        ceo_account_id=>$ceo,
         registry=>Academy::SessionRegistry->new(%args),
         learner=>Academy::Learner->new(%args),
         professor=>Academy::Professor->new(%args),
@@ -74,6 +78,9 @@ sub execute {
     my ($role,$method)=@{$operations{$operation}};
     return $self->{registry}->perform(session_id=>$session_id,role=>$role,action=>sub {
         my ($session)=@_;
+        if ($operation =~ /\Aadministrator\.preview_questions(?:_bilingual)?\z/) {
+            require_ceo_admin($self->{registry}{dbh},$session->{account_id},$self->{ceo_account_id});
+        }
         return $self->{$role}->$method(%$input,session=>$session);
     });
 }
@@ -88,5 +95,10 @@ sub learner_signed_in {
 sub administrator_authorized {
     my ($self,$session_id)=@_;
     return $self->{registry}->perform(session_id=>$session_id,role=>'administrator',action=>sub {1});
+}
+sub administrator_ceo_authorized {
+    my ($self,$session_id)=@_;
+    return 0 unless defined $self->{ceo_account_id};
+    return $self->{registry}->perform(session_id=>$session_id,role=>'administrator',action=>sub {require_ceo_admin($self->{registry}{dbh},$_[0]{account_id},$self->{ceo_account_id})});
 }
 1;

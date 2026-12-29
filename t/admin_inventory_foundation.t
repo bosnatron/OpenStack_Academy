@@ -24,7 +24,7 @@ $db->do('INSERT INTO academy_class_members(class_id,learner_id) VALUES(1,3)');
 $db->do(q{INSERT INTO academy_invitations(id,class_id,token_digest,expires_at) VALUES(1,1,'secret-token-canary',9999)});
 $db->do('INSERT INTO academy_lessons(id,position,student_available) VALUES(1,1,1)');
 $db->do(q{INSERT INTO assessment_attempts(id,learner_id,lesson_id,state) VALUES(1,3,1,'open')});
-my %opts=(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000});
+my %opts=(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000},ceo_account_id=>1);
 my $registry=Academy::SessionRegistry->new(%opts);my $portal=Academy::Portal->new(%opts);
 my @sid=map {"fictional-inventory-session-00$_"} 1..4;
 for my $i (1..4) {$registry->register(session_id=>$sid[$i-1],context=>{account_id=>$i,generation=>0,issued_at=>900,last_seen=>950})}

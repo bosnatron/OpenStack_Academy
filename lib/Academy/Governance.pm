@@ -5,7 +5,15 @@ use Carp qw(croak);
 use parent 'Academy::Storage';
 use Academy::Storage qw(valid_id require_active_role);
 use Academy::School ();
+use Academy::QuestionAccess qw(require_question_write);
 use JSON::PP ();
+
+sub new {
+    my ($class,%args)=@_;
+    my $self=$class->SUPER::new(%args);
+    $self->{ceo_account_id}=$args{ceo_account_id};
+    return $self;
+}
 
 # Internal service; caller obtains administrator_id from a verified session.
 # No administrator account or self-registration path is created here.
@@ -263,6 +271,7 @@ sub update_question {
     croak 'invalid correct choice' unless defined($correct) && !ref($correct) && $correct =~ /\A[1-4]\z/;
     return $self->_transaction(sub {
         my $dbh=$self->{dbh};require_active_role($dbh,$admin,'administrator');
+        require_question_write($dbh,$admin,$self->{ceo_account_id},$question);
         my $changed=$dbh->do(q{UPDATE assessment_questions SET prompt_bs=?,prompt_en=?,choice1_bs=?,choice1_en=?,choice2_bs=?,choice2_en=?,
           choice3_bs=?,choice3_en=?,choice4_bs=?,choice4_en=?,correct_choice=?,approved=0,revision=revision+1 WHERE id=? AND revision=?},undef,@values,$correct,$question,$revision);
         croak 'question unavailable or changed' unless $changed==1;
@@ -296,6 +305,7 @@ sub set_question_approval {
     croak 'invalid approval' unless defined($approved) && !ref($approved) && $approved =~ /\A[01]\z/;
     return $self->_transaction(sub {
         my $dbh=$self->{dbh}; require_active_role($dbh,$admin,'administrator');
+        require_question_write($dbh,$admin,$self->{ceo_account_id},$question);
         my ($current,$current_revision)=$dbh->selectrow_array('SELECT approved,revision FROM assessment_questions WHERE id=?',undef,$question);
         croak 'question unavailable or changed' unless defined($current) && $current_revision==$revision;
         return 1 if $current == $approved;

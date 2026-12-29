@@ -7,11 +7,12 @@ use Academy::Governance;
 use Academy::TeachingMaterials;
 use Academy::CourseSetup;
 use Academy::AdminInventory;
+use Academy::Storage qw(require_ceo_admin);
 
 # Internal boundary only. No provisioning or administrator registration exists.
 sub new {
     my ($class,%args)=@_;
-    return bless {guard=>Academy::SessionGuard->new(%args),governance=>Academy::Governance->new(dbh=>$args{dbh}),materials=>Academy::TeachingMaterials->new(dbh=>$args{dbh}),course=>Academy::CourseSetup->new(dbh=>$args{dbh}),inventory=>Academy::AdminInventory->new(dbh=>$args{dbh})},$class;
+    return bless {dbh=>$args{dbh},ceo_account_id=>$args{ceo_account_id},guard=>Academy::SessionGuard->new(%args),governance=>Academy::Governance->new(dbh=>$args{dbh},ceo_account_id=>$args{ceo_account_id}),materials=>Academy::TeachingMaterials->new(dbh=>$args{dbh}),course=>Academy::CourseSetup->new(dbh=>$args{dbh}),inventory=>Academy::AdminInventory->new(dbh=>$args{dbh},ceo_account_id=>$args{ceo_account_id})},$class;
 }
 sub _run {
     my ($self,$method,$args,@allowed)=@_;
@@ -20,6 +21,7 @@ sub _run {
     my %fields=%$args;delete $fields{session};
     return $self->{guard}->perform(session=>$args->{session},role=>'administrator',action=>sub {
         my ($ctx)=@_;
+        require_ceo_admin($self->{dbh},$ctx->{account_id},$self->{ceo_account_id}) if $method =~ /\Apreview_questions(?:_bilingual)?\z/;
         return {data=>$self->{governance}->$method(%fields,administrator_id=>$ctx->{account_id}),last_seen=>$ctx->{last_seen}};
     });
 }
@@ -42,6 +44,13 @@ sub initialize_course {
     croak 'invalid request' if grep {$_ ne 'session'} keys %args;
     return $self->{guard}->perform(session=>$args{session},role=>'administrator',action=>sub {
         my ($ctx)=@_;return {data=>$self->{course}->initialize(administrator_id=>$ctx->{account_id}),last_seen=>$ctx->{last_seen}};
+    });
+}
+sub summary {
+    my ($self,%args)=@_;
+    croak 'invalid request' if grep {$_ ne 'session'} keys %args;
+    return $self->{guard}->perform(session=>$args{session},role=>'administrator',action=>sub {
+        my ($ctx)=@_; return {data=>$self->{inventory}->summary(administrator_id=>$ctx->{account_id}),last_seen=>$ctx->{last_seen}};
     });
 }
 sub inventory {

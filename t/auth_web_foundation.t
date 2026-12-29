@@ -27,6 +27,7 @@ charset: UTF-8
 template: template_toolkit
 session: DBIC
 academy_foundation:
+  ceo_account_id: 4
   session_max_age: 600
   session_idle_timeout: 120
   login_account_max: 5
