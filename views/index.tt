@@ -24,7 +24,6 @@
 <nav class="lesson-navigation academy-account-choices" aria-label="Pristup računu" data-i18n-aria="account_access">
   <a id="academy-choice-sign-in" class="academy-nav-button" href="/academy/sign-in" data-i18n="auth_sign_in">Prijavi se</a>
   <% IF registration_available %><a id="academy-choice-register" class="academy-nav-button" href="/academy/register" data-i18n="registration_link">Kreiraj račun</a><% ELSE %><button id="academy-choice-register" class="academy-nav-button" disabled aria-describedby="registration-unavailable" data-i18n="registration_link">Kreiraj račun</button><% END %>
-  <a id="academy-choice-admin" class="academy-nav-button" href="/academy/admin/sign-in" data-i18n="auth_admin_link">Administratorska prijava</a>
   <% UNLESS registration_available %><span id="registration-unavailable" data-i18n="auth_registration_pending">Registracija još nije dostupna u ovom probnom prikazu.</span><% END %>
 </nav>
 <% END %>

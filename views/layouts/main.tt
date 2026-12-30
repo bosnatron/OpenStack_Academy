@@ -16,7 +16,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">Perl Academy</a>
-      <% IF admin_authenticated %><a href="/academy/admin" data-i18n="admin_title">Administracija</a><% ELSIF admin_access %><a href="/academy/admin/sign-in" data-i18n="auth_admin_link">Administratorska prijava</a><% END %>
+      <% IF admin_authenticated %><a href="/academy/admin" data-i18n="admin_title">Administracija</a><% ELSIF admin_access && !public_homepage %><a href="/academy/admin/sign-in" data-i18n="auth_admin_link">Administratorska prijava</a><% END %>
       <% IF professor_access %><a href="/academy/professor" data-i18n="professor_title">Moji razredi</a><% END %>
       <% IF authenticated || admin_authenticated %><form id="academy-logout-form" method="post" action="/academy/api/logout" data-target="<% IF admin_authenticated %>/academy/admin/sign-in<% ELSE %>/<% END %>"><button type="submit" data-i18n="auth_sign_out">Odjavi se</button><span id="academy-logout-status" role="alert" aria-live="polite"></span></form><script src="/js/academy-logout.js" defer></script><% END %>
       <label class="language-selector"><span data-i18n="language">Jezik</span><select class="academy-language-select" disabled><option value="bs">Bosanski</option><option value="en">English</option></select></label>

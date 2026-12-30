@@ -83,6 +83,9 @@ $db->do(q{INSERT INTO academy_local_identities(account_id,username,contact_email
 my $app=Plack::Util::load_psgi('bin/app.psgi');my $test=Plack::Test->create($app);my $jar=HTTP::Cookies->new;
 sub send_req {my ($req)=@_;$jar->add_cookie_header($req);my $r=$test->request($req);$jar->extract_cookies($r);return $r}
 my $page=send_req(GET 'http://localhost/');
+unlike($page->content,qr!href="/academy/admin/sign-in"!,'public homepage has no administrator sign-in link before chess');
+is(send_req(GET 'http://localhost/academy/admin')->code,403,'anonymous visitor cannot open the administrator dashboard');
+is(send_req(GET 'http://localhost/academy/admin/sign-in')->code,200,'direct administrator sign-in remains available');
 is(send_req(GET 'http://localhost/login/00000000000000000000000000000000')->code,404,'plugin default code-login page is disabled');
 is(send_req(GET 'http://localhost/denied')->code,404,'plugin default denied page is disabled');
 is(send_req(GET 'http://localhost/academy/sign-in')->code,302,'sign-in page remains behind the chess gate');
@@ -101,6 +104,7 @@ for my $path ('/Step01','/Step01/slackware','/Step01/debian') {
 my $after_chess=send_req(GET 'http://localhost/');
 like($after_chess->content,qr/id="academy-choice-sign-in"/,'post-chess sign-in is visible');
 like($after_chess->content,qr/id="academy-choice-register"/,'post-chess registration choice is visible');
-like($after_chess->content,qr/id="academy-choice-admin"/,'post-chess administrator choice is visible');
+unlike($after_chess->content,qr/id="academy-choice-admin"/,'post-chess administrator button is absent');
+unlike($after_chess->content,qr!href="/academy/admin/sign-in"!,'post-chess public homepage has no administrator sign-in link');
 unlike($after_chess->content,qr!<a href="/Step01">!,'unadmitted learner sees a locked first lesson');
 done_testing;
