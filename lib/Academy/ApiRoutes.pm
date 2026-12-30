@@ -108,6 +108,8 @@ sub install {
     post '/academy/api/classes/members/remove' => sub {$mutate->('professor.remove_member',[qw(class_id learner_id)])};
     post '/academy/api/classes/join' => sub {$mutate->('learner.redeem_invitation',[qw(token)])};
     post '/academy/api/study/begin' => sub {$mutate->('learner.begin_study',[qw(lesson_id)])};
+    post '/academy/api/study/time/start' => sub {$mutate->('learner.start_study_time',[qw(lesson_id)])};
+    post '/academy/api/study/time/change' => sub {$mutate->('learner.change_study_time',[qw(lesson_id revision action)])};
     post '/academy/api/assessment/start' => sub {$mutate->('learner.start_attempt',[qw(lesson_id class_id)])};
     # Presentation records the initial display time, so it is a protected
     # mutation even though it also returns the learner-facing questions.

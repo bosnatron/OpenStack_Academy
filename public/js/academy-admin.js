@@ -17,12 +17,21 @@
     lessons:[['id','admin_id'],['position','admin_position'],['assessment_enabled','admin_assessment_enabled'],['student_available','admin_available'],['study_wait_seconds','admin_study_wait'],['answer_wait_seconds','admin_answer_wait']],
     questions:[['id','admin_id'],['lesson_id','admin_lesson_id'],['question','admin_question_content'],['correct_choice','admin_correct_answer'],['approved','admin_approved'],['revision','admin_revision']],
     materials:[['id','admin_id'],['lesson_id','admin_lesson_id'],['kind','admin_material_kind'],['status','admin_state'],['revision','admin_revision'],['title_bs','admin_material_title_bs'],['title_en','admin_material_title_en']],
+    study_times:[['id','admin_id'],['username','auth_username'],['lesson_id','admin_lesson_id'],['started_at','study_started'],['total_seconds','study_total'],['running','admin_state']],
     results:[['id','admin_id'],['learner_id','admin_learner_id'],['lesson_id','admin_lesson_id'],['class_id','admin_class_id'],['state','admin_state'],['score','admin_score'],['result','admin_result'],['invalidated','admin_attempt_invalidated']]
   };
   let items=[], cursors=[0], busy=false, selectedMaterial=null, materialUncertain=false, selectedQuestion=null, questionUncertain=false;
   const t=key=>window.AcademyI18n.t(key);
   const show=key=>window.AcademyI18n.setStatus(status,()=>t(key));
   function cellValue(row,key) {
+    const lang=document.documentElement.lang==='en'?'en-GB':'bs-BA';
+    if (key==='username' && ['accounts','study_times'].includes(select.value)) {
+      const date=row.registered_at == null ? t('registration_unknown') : new Date(Number(row.registered_at)*1000).toLocaleDateString(lang);
+      return `${row.username || '—'} · ${date}`;
+    }
+    if (select.value==='study_times' && key==='started_at') return new Date(Number(row[key])*1000).toLocaleString(lang);
+    if (select.value==='study_times' && key==='running') return t(Number(row[key])?'study_running':'study_paused');
+    if (select.value==='study_times' && key==='total_seconds') {const n=Math.max(0,Number(row[key])||0);return `${Math.floor(n/3600)} h ${Math.floor(n%3600/60)} min ${Math.floor(n%60)} s`;}
     if (key==='question') return ['bs','en'].map(lang=>`${lang.toUpperCase()}: ${row['prompt_'+lang]}\n${[1,2,3,4].map(n=>`${n}. ${row['choice'+n+'_'+lang]}`).join('\n')}`).join('\n\n');
     if (key==='kind' && ['teaching','solution'].includes(row[key])) return t('professor_materials_'+row[key]);
     if (key==='expires_at' && row[key]) return new Date(Number(row[key])*1000).toLocaleString(document.documentElement.lang==='en'?'en-GB':'bs-BA');
@@ -37,7 +46,7 @@
   function draw() {
     const thead=table.tHead, tbody=table.tBodies[0];thead.replaceChildren();tbody.replaceChildren();
     const spec=columns[select.value], header=document.createElement('tr');
-    for (const [,label] of spec) {const th=document.createElement('th');th.scope='col';th.textContent=t(label);header.append(th);}
+    for (const [,label] of spec) {const th=document.createElement('th');th.scope='col';th.textContent=t(label);if (label==='auth_username' && ['accounts','study_times'].includes(select.value)) th.textContent+=` · ${t('registration_date')}`;header.append(th);}
     if (['accounts','professor_requests','classes','invitations','questions','lessons','materials'].includes(select.value)) {const th=document.createElement('th');th.scope='col';th.textContent=t('admin_actions');header.append(th);}
     thead.append(header);
     for (const row of items) {

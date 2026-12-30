@@ -32,6 +32,7 @@
     csv.hidden=!current;if (pdf) pdf.hidden=!current;editControls.hidden=!current;
     if (!current) {syncControls();return;}
     const id=current.id,lang=document.documentElement.lang==='en'?'en':'bs';
+    const registration=row=>row.registered_at == null ? t('registration_unknown') : new Date(Number(row.registered_at)*1000).toLocaleDateString(lang==='en'?'en-GB':'bs-BA');
     if (editId!==id) {
       for (const field of ['school','city','grade','academic_year','language','course','capacity']) editForm.elements[field].value=current.report.class[field];
       editId=id;editRevision=current.report.class.revision;
@@ -39,13 +40,13 @@
     csv.href=`/academy/api/classes/${encodeURIComponent(id)}/export/csv?language=${lang}`;
     if (pdf) pdf.href=`/academy/api/classes/${encodeURIComponent(id)}/export/pdf?language=${lang}`;
     for (const member of current.report.members) {
-      const row=document.createElement('li');row.append(document.createTextNode(`${t('professor_member_id')}: ${member.learner_id}${member.username ? ' · '+member.username : ''} `));
+      const row=document.createElement('li');row.append(document.createTextNode(`${t('professor_member_id')}: ${member.learner_id}${member.username ? ' · '+member.username : ''} · ${t('registration_date')}: ${registration(member)} `));
       const remove=document.createElement('button');remove.type='button';remove.className='academy-nav-button';remove.textContent=t('professor_remove');
       remove.addEventListener('click',()=>change('/academy/api/classes/members/remove',{class_id:id,learner_id:member.learner_id}));row.append(remove);members.append(row);
     }
     for (const result of current.report.results) {
       const row=document.createElement('li');const key='assessment_result_'+String(result.result).replace(/ /g,'_');
-      row.textContent=`${t('professor_member_id')}: ${result.learner_id}${result.username ? ' · '+result.username : ''} · ${t('admin_lesson_id')}: ${result.lesson_id} · ${result.score}/10 · ${t(key)}`;results.append(row);
+      row.textContent=`${t('professor_member_id')}: ${result.learner_id}${result.username ? ' · '+result.username : ''} · ${t('registration_date')}: ${registration(result)} · ${t('admin_lesson_id')}: ${result.lesson_id} · ${result.score}/10 · ${t(key)}`;results.append(row);
     }
     for (const item of current.invitations) {
       const row=document.createElement('li');const date=new Date(Number(item.expires_at)*1000).toLocaleString(lang==='en'?'en-GB':'bs-BA');

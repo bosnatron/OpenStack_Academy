@@ -104,6 +104,8 @@ my %secret=map { my $v=read_private("$base/$_.secret");$v =~ s/\s+\z//;die "Inva
 for my $file (qw(academy.sqlite localhost.key localhost.crt)) {check_private("$base/$file")}
 sysopen(my $run_lock,"$base/run.lock",O_RDWR|O_CREAT,0600) or die "Cannot open local lock\n";
 flock($run_lock,LOCK_EX|LOCK_NB) or die "Local Academy is already running\n";
+my $upgraded=Academy::Migrations->apply(database_path=>"$base/academy.sqlite",migration_dir=>"$repo/migrations");
+print "Applied $upgraded local database migration(s).\n" if $upgraded;
 my $listener=IO::Socket::INET->new(LocalAddr=>'127.0.0.1',LocalPort=>0,Listen=>5,ReuseAddr=>1) or die "Cannot start local test mailbox: $!\n";
 my $mail_port=$listener->sockport;
 my $config={appname=>'Web',appdir=>$repo,canonical_site_url=>'http://127.0.0.1:5001',log=>'error',layout=>'main',charset=>'UTF-8',template=>'template_toolkit',session=>'DBIC',

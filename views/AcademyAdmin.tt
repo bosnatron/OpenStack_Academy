@@ -43,6 +43,7 @@
       <option value="classes" data-i18n="admin_classes">Razredi</option>
       <option value="invitations" data-i18n="admin_invitations">Pozivnice</option>
       <option value="lessons" data-i18n="admin_lessons">Lekcije</option>
+      <option value="study_times" data-i18n="study_time_title">Vrijeme učenja</option>
       <option value="questions" data-i18n="admin_questions">Pitanja</option>
       <option value="materials" data-i18n="admin_materials">Nastavni materijali</option>
       <option value="results" data-i18n="admin_results">Rezultati</option>
@@ -75,7 +76,7 @@
     <form id="admin-timing-form" class="academy-auth-form" method="post" action="/academy/api/admin/lessons/timing">
       <label for="timing-lesson" data-i18n="admin_lesson_id">Lekcija ID</label><input id="timing-lesson" name="lesson_id" readonly required>
       <input type="hidden" name="expected_revision"><input type="hidden" name="expected_study_wait"><input type="hidden" name="expected_answer_wait">
-      <label for="timing-study" data-i18n="admin_study_wait">Vrijeme učenja (s)</label><input id="timing-study" name="study_wait_seconds" type="number" min="0" step="1" max="999999999999999" required>
+      <label for="timing-study" data-i18n="admin_study_wait">Minimalno vrijeme prije upitnika (s)</label><input id="timing-study" name="study_wait_seconds" type="number" min="0" step="1" max="999999999999999" required>
       <label for="timing-answer" data-i18n="admin_answer_wait">Čekanje odgovora (s)</label><input id="timing-answer" name="answer_wait_seconds" type="number" min="0" step="1" max="999999999999999" required>
       <button type="submit" class="academy-nav-button" data-i18n="admin_timing_save" disabled>Sačuvaj vrijeme</button>
       <p id="admin-timing-status" role="status" aria-live="polite"></p>

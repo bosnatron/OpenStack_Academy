@@ -42,10 +42,13 @@ sub lessons {
 sub _report {
     my ($self,$professor,$class)=@_;
     my $report=$self->{school}->class_report(class_id=>$class,professor_id=>$professor);
-    my $rows=$self->{dbh}->selectall_arrayref(q{SELECT m.learner_id,i.username FROM academy_class_members m
-      LEFT JOIN academy_local_identities i ON i.account_id=m.learner_id WHERE m.class_id=?},{Slice=>{}},$class);
-    my %names=map {$_->{learner_id}=>$_->{username}} @$rows;
-    $_->{username}=$names{$_->{learner_id}} for @{$report->{members}},@{$report->{results}};
+    my $rows=$self->{dbh}->selectall_arrayref(q{SELECT m.learner_id,i.username,a.registered_at FROM academy_class_members m
+      JOIN academy_accounts a ON a.id=m.learner_id LEFT JOIN academy_local_identities i ON i.account_id=m.learner_id WHERE m.class_id=?},{Slice=>{}},$class);
+    my %names=map {$_->{learner_id}=>$_} @$rows;
+    for my $row (@{$report->{members}},@{$report->{results}}) {
+        my $account=$names{$row->{learner_id}} || {};
+        $row->{username}=$account->{username};$row->{registered_at}=$account->{registered_at};
+    }
     return $report;
 }
 sub class_report {

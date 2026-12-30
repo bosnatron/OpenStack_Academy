@@ -23,6 +23,17 @@
     </div>
   </header>
   <main class="container" id="main-content">
+    <% IF study_lesson_id && !admin_preview %>
+    <section id="academy-study-time" data-lesson-id="<% study_lesson_id | html %>" aria-labelledby="study-time-title">
+      <h2 id="study-time-title" data-i18n="study_time_title">Vrijeme učenja</h2>
+      <p><span data-i18n="study_started">Početak učenja</span>: <time id="study-time-started">—</time></p>
+      <p><span data-i18n="study_total">Utrošeno vrijeme za učenje</span>: <output id="study-time-total">—</output></p>
+      <p id="study-time-status" role="status" aria-live="polite"></p>
+      <button id="study-time-toggle" type="button" class="academy-nav-button" disabled></button>
+      <p data-i18n="study_time_running_note">Dok ne pauzirate, vrijeme se računa i kada zatvorite stranicu.</p>
+    </section>
+    <script src="/js/academy-study-time.js" defer></script>
+    <% END %>
     <% content %>
     <% IF previous_page || next_page || next_locked %>
     <nav class="lesson-navigation" aria-label="Navigacija kroz lekcije" data-i18n-aria="navigation">

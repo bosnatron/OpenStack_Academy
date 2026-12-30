@@ -9,7 +9,7 @@ use Academy::Governance;
 use Academy::School;
 use Academy::Assessment;
 my $dir=tempdir(CLEANUP=>1); my $path="$dir/test.sqlite";
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),25,'all migrations applied');
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),26,'all migrations applied');
 my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
 $db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1),(2,1),(3,1),(4,1)');
 $db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES(1,'administrator','active'),(2,'professor','active'),(3,'learner','active'),(4,'learner','active')});

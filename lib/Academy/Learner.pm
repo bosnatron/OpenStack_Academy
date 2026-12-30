@@ -4,6 +4,7 @@ use warnings;
 use Carp qw(croak);
 use Academy::SessionGuard;
 use Academy::Assessment;
+use Academy::StudyTime;
 use Academy::School;
 use Academy::VirtualTerminal;
 use Academy::Storage qw(learner_admitted require_learner_admitted);
@@ -15,7 +16,7 @@ sub new {
     my ($class,%args)=@_;
     my $guard=Academy::SessionGuard->new(%args);
     my $assessment=Academy::Assessment->new(dbh=>$args{dbh});
-    return bless {guard=>$guard,assessment=>$assessment,school=>Academy::School->new(dbh=>$args{dbh}),dbh=>$args{dbh}},$class;
+    return bless {guard=>$guard,assessment=>$assessment,study_time=>Academy::StudyTime->new(dbh=>$args{dbh}),school=>Academy::School->new(dbh=>$args{dbh}),dbh=>$args{dbh}},$class;
 }
 sub _only {
     my ($args,@allowed)=@_;
@@ -32,6 +33,14 @@ sub _run {
 sub begin_study {
     my ($self,%args)=@_;_only(\%args,'lesson_id');
     return $self->_run(\%args,sub {return $self->{assessment}->begin_study(learner_id=>$_[0],lesson_id=>$args{lesson_id})});
+}
+sub start_study_time {
+    my ($self,%args)=@_;_only(\%args,'lesson_id');
+    return $self->_run(\%args,sub {return $self->{study_time}->start(learner_id=>$_[0],lesson_id=>$args{lesson_id})});
+}
+sub change_study_time {
+    my ($self,%args)=@_;_only(\%args,'lesson_id','revision','action');
+    return $self->_run(\%args,sub {return $self->{study_time}->change(learner_id=>$_[0],lesson_id=>$args{lesson_id},revision=>$args{revision},action=>$args{action})});
 }
 sub overview {
     my ($self,%args)=@_;_only(\%args);

@@ -15,6 +15,8 @@ use Academy::Storage qw(learner_admitted require_ceo_admin);
 my %operations=(
     'learner.overview' => ['learner','overview'],
     'learner.begin_study' => ['learner','begin_study'],
+    'learner.start_study_time' => ['learner','start_study_time'],
+    'learner.change_study_time' => ['learner','change_study_time'],
     'learner.start_attempt' => ['learner','start_attempt'],
     'learner.read_attempt' => ['learner','read_attempt'],
     'learner.answer' => ['learner','answer'],

@@ -17,7 +17,7 @@ sub new {
 # These are deliberately explicit projections: secrets, authentication
 # tokens, verification codes and password hashes are never returned.
 my %queries=(
-    accounts => q{SELECT a.id,a.active,a.identity_verified,a.auth_generation,i.username,i.contact_email,
+    accounts => q{SELECT a.id,a.active,a.identity_verified,a.auth_generation,a.registered_at,i.username,i.contact_email,
       COALESCE((SELECT status FROM academy_independent_admission d WHERE d.learner_id=a.id),'pending') AS admission_status,
       COALESCE((SELECT revision FROM academy_independent_admission d WHERE d.learner_id=a.id),0) AS admission_revision,
       EXISTS(SELECT 1 FROM academy_learners l WHERE l.id=a.id) AS learner_account,
@@ -35,6 +35,13 @@ my %queries=(
       FROM academy_invitations i WHERE i.id>? ORDER BY i.id LIMIT ?},
     lessons => q{SELECT id,position,next_lesson_id,assessment_enabled,assessment_revision,timing_revision,student_available,study_wait_seconds,answer_wait_seconds
       FROM academy_lessons WHERE id>? ORDER BY id LIMIT ?},
+    study_times => q{SELECT s.id,s.learner_id,s.lesson_id,s.started_at,s.running_since,s.accumulated_seconds,
+      CASE WHEN s.running_since IS NOT NULL THEN 1 ELSE 0 END AS running,
+      s.accumulated_seconds + CASE WHEN s.running_since IS NOT NULL
+        THEN MAX(0,CAST(strftime('%s','now') AS INTEGER)-s.running_since) ELSE 0 END AS total_seconds,
+      a.registered_at,i.username FROM academy_study_time s
+      JOIN academy_accounts a ON a.id=s.learner_id LEFT JOIN academy_local_identities i ON i.account_id=s.learner_id
+      WHERE s.id>? ORDER BY s.id LIMIT ?},
     results => q{SELECT id,learner_id,lesson_id,class_id,state,invalidated,score,result,started_at,graded_at
       FROM assessment_attempts WHERE id>? ORDER BY id LIMIT ?},
     questions => q{SELECT id,lesson_id,approved,revision,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,

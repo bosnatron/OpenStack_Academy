@@ -60,12 +60,13 @@ post '/api/chess/unlock' => sub {
 
 sub first_lesson_page {
     my ($page, $url, $previous) = @_;
-    my $assessment_id; my $assessment_classes=[]; my $assessment_default=0;
-    if ($page eq 'LinuxChoice' && foundation_auth_enabled()) {
+    my $assessment_id; my $assessment_classes=[]; my $assessment_default=0; my $study_lesson_id;
+    if (foundation_auth_enabled()) {
         my $overview=eval {Academy::ApiRoutes->learner_overview(session->id)};
         if ($overview) {
-            my ($first)=grep {$_->{position}==1 && $_->{unlocked} && $_->{student_available} && $_->{assessment_enabled}} @{$overview->{data}{lessons}};
-            $assessment_id=$first->{id} if $first;
+            my ($first)=grep {$_->{position}==1 && $_->{unlocked} && $_->{student_available}} @{$overview->{data}{lessons}};
+            $study_lesson_id=$first->{id} if $first;
+            $assessment_id=$first->{id} if $first && $first->{assessment_enabled};
             $assessment_classes=$overview->{data}{classes};
             $assessment_default=$overview->{data}{independent_approved} || @$assessment_classes == 1;
         }
@@ -77,6 +78,7 @@ sub first_lesson_page {
         authenticated => foundation_auth_enabled(),
         linux_choice => ($page eq 'LinuxChoice' || $page eq 'DebianGuide') ? 1 : 0,
         assessment_id => $assessment_id,
+        study_lesson_id => $study_lesson_id,
         assessment_classes => $assessment_classes,
         assessment_default => $assessment_default,
     };
