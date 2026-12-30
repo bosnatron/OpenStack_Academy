@@ -20,7 +20,7 @@
   <p data-i18n="hero_description">Perl Academy nudi praktične lekcije o Linuxu, razvoju softvera, bazama podataka i alatima otvorenog koda.</p>
   <p class="motto" data-i18n="hero_motto">TIMTOWTDI — Uz Perl su teški poslovi mogući.</p>
 </section>
-<% IF admin_access %>
+<% IF admin_access && !signed_in %>
 <nav class="lesson-navigation academy-account-choices" aria-label="Pristup računu" data-i18n-aria="account_access">
   <a id="academy-choice-sign-in" class="academy-nav-button" href="/academy/sign-in" data-i18n="auth_sign_in">Prijavi se</a>
   <% IF registration_available %><a id="academy-choice-register" class="academy-nav-button" href="/academy/register" data-i18n="registration_link">Kreiraj račun</a><% ELSE %><button id="academy-choice-register" class="academy-nav-button" disabled aria-describedby="registration-unavailable" data-i18n="registration_link">Kreiraj račun</button><% END %>
@@ -30,6 +30,19 @@
 <section aria-labelledby="lessons-title">
   <h2 id="lessons-title" data-i18n="lessons_title">Počnite učiti</h2>
   <ol class="lesson-list">
+    <% IF ceo_access %>
+    <li><a href="/academy/admin/preview/1"><strong data-i18n="linux_installation">Instalacija Linuxa</strong><span data-i18n="linux_choose">Izaberite Slackware ili Debian</span></a></li>
+    <li><a href="/academy/admin/preview/2"><strong data-i18n="linux_commands">Linux komande</strong><span data-i18n="linux_commands_desc">Istražite komandnu liniju</span></a></li>
+    <li><a href="/academy/admin/preview/3"><strong>Vim</strong><span data-i18n="vim_desc">Efikasno uređujte tekst</span></a></li>
+    <li><a href="/academy/admin/preview/4"><strong>tmux</strong><span data-i18n="tmux_desc">Radite s terminalskim sesijama</span></a></li>
+    <li><a href="/academy/admin/preview/5"><strong>Lynx</strong><span data-i18n="lynx_desc">Pregledajte web u terminalu</span></a></li>
+    <li><a href="/academy/admin/preview/6"><strong>Apache</strong><span data-i18n="apache_desc">Upoznajte web servere</span></a></li>
+    <li><a href="/academy/admin/preview/7"><strong data-i18n="database_name">MariaDB i MySQL</strong><span data-i18n="database_desc">Istražite relacijske baze podataka</span></a></li>
+    <li><a href="/academy/admin/preview/8"><strong>Perl</strong><span data-i18n="perl_desc">Naučite moćan programski jezik</span></a></li>
+    <li><a href="/academy/admin/preview/9"><strong>CPAN</strong><span data-i18n="cpan_desc">Otkrijte ekosistem Perl modula</span></a></li>
+    <li><a href="/academy/admin/preview/10"><strong>Dancer2</strong><span data-i18n="dancer_desc">Pravite web aplikacije u Perlu</span></a></li>
+    <li><a href="/academy/admin/preview/11"><strong data-i18n="git_name">Git i GitHub</strong><span data-i18n="git_desc">Pratite i dijelite kod</span></a></li>
+    <% ELSE %>
     <li><% IF lesson_available %><a href="/Step01"><strong data-i18n="linux_installation">Instalacija Linuxa</strong><span data-i18n="linux_choose">Izaberite Slackware ili Debian</span></a><% ELSE %><div class="lesson-locked"><strong data-i18n="linux_installation">Instalacija Linuxa</strong><span data-i18n="linux_choose">Izaberite Slackware ili Debian</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div><% END %></li>
     <li><div class="lesson-locked"><strong data-i18n="linux_commands">Linux komande</strong><span data-i18n="linux_commands_desc">Istražite komandnu liniju</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
     <li><div class="lesson-locked"><strong>Vim</strong><span data-i18n="vim_desc">Efikasno uređujte tekst</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
@@ -41,6 +54,7 @@
     <li><div class="lesson-locked"><strong>CPAN</strong><span data-i18n="cpan_desc">Otkrijte ekosistem Perl modula</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
     <li><div class="lesson-locked"><strong>Dancer2</strong><span data-i18n="dancer_desc">Pravite web aplikacije u Perlu</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
     <li><div class="lesson-locked"><strong data-i18n="git_name">Git i GitHub</strong><span data-i18n="git_desc">Pratite i dijelite kod</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
+    <% END %>
   </ol>
 </section>
 <% END %>

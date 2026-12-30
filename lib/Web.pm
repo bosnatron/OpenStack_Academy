@@ -21,16 +21,32 @@ my $challenge = Academy::ChessChallenge->new(
     catalog_path => path(config->{appdir}, 'public', 'data', 'mate-in-three.json'),
 );
 
+hook before_template_render => sub {
+    my ($tokens)=@_;
+    if (ceo_preview_authorized()) {
+        response_header 'Cache-Control' => 'no-store';
+        $tokens->{ceo_dashboard_access}=1;
+        $tokens->{admin_authenticated}=1;
+    }
+};
+
+get '/academy/api/ceo-dashboard' => sub {
+    response_header 'Cache-Control' => 'no-store';
+    unless (ceo_preview_authorized()) { status 403; return ''; }
+    return 'ok';
+};
+
 get '/' => sub {
-    my $unlocked = session('academy_unlocked') ? 1 : 0;
-    my $next=$unlocked ? '/Step01' : undef;
-    my $authenticated=0;
-    my $professor_access=0;
+    my $enabled=foundation_auth_enabled();
+    my $admin_authenticated=$enabled ? Academy::ApiRoutes->administrator_authorized(session->id) : 0;
+    my $ceo_access=$admin_authenticated ? Academy::ApiRoutes->administrator_ceo_authorized(session->id) : 0;
+    my $authenticated=$enabled ? Academy::ApiRoutes->learner_signed_in(session->id) : 0;
+    my $professor_access=$enabled ? Academy::ApiRoutes->professor_authorized(session->id) : 0;
+    my $unlocked = session('academy_unlocked') || $ceo_access ? 1 : 0;
+    my $next=$ceo_access ? '/academy/admin/preview/1' : ($unlocked ? '/Step01' : undef);
     my $lesson_available=foundation_auth_enabled() ? 0 : 1;
     my $registration_available=$INC{'Academy/RegistrationRoutes.pm'} && Academy::RegistrationRoutes->enabled;
-    if ($unlocked && foundation_auth_enabled()) {
-        $authenticated=Academy::ApiRoutes->learner_signed_in(session->id);
-        $professor_access=Academy::ApiRoutes->professor_authorized(session->id) if $authenticated;
+    if ($unlocked && $enabled && !$ceo_access) {
         $lesson_available=$authenticated && Academy::ApiRoutes->learner_authorized(session->id);
         $next='/academy/sign-in' unless $authenticated;
         $next='/academy/waiting' if $authenticated && !$lesson_available;
@@ -39,6 +55,9 @@ get '/' => sub {
         canonical_url => config->{canonical_site_url} . '/',
         admin_access => foundation_auth_enabled(),
         authenticated => $authenticated,
+        admin_authenticated => $admin_authenticated,
+        signed_in => ($authenticated || $admin_authenticated || $professor_access),
+        ceo_access => $ceo_access,
         lesson_available => $lesson_available,
         registration_available => $registration_available,
         professor_access => $professor_access,
@@ -87,6 +106,9 @@ sub first_lesson_page {
 sub foundation_auth_enabled {
     return (($ENV{PERLACADEMY_FOUNDATION_MODE} // '') eq '1' && ($ENV{PERLACADEMY_LOCAL_AUTH_MODE} // '') eq '1') ? 1 : 0;
 }
+sub ceo_preview_authorized {
+    return foundation_auth_enabled() && Academy::ApiRoutes->administrator_ceo_authorized(session->id);
+}
 sub first_lesson_gate {
     return redirect '/' unless session('academy_unlocked');
     if (foundation_auth_enabled()) {
@@ -107,6 +129,8 @@ get '/academy/waiting' => sub {
 for my $number (1 .. 9) {
     my $name = sprintf 'Step%02d', $number;
     get "/$name" => sub {
+        my %preview=(1=>1,2=>2,3=>3,4=>6,5=>7,6=>8,7=>9,8=>10,9=>11);
+        return redirect '/academy/admin/preview/'.$preview{$number} if ceo_preview_authorized();
         return redirect '/' if $number > 1;
         my $denied=first_lesson_gate();return $denied if $denied;
         return first_lesson_page('LinuxChoice', '/Step01', '/');
@@ -114,11 +138,13 @@ for my $number (1 .. 9) {
 }
 
 get '/Step01/slackware' => sub {
+    return redirect '/academy/admin/preview/1/slackware' if ceo_preview_authorized();
     my $denied=first_lesson_gate();return $denied if $denied;
     return first_lesson_page('SlackwareGuide', '/Step01/slackware', '/Step01');
 };
 
 get '/Step01/debian' => sub {
+    return redirect '/academy/admin/preview/1/debian' if ceo_preview_authorized();
     my $denied=first_lesson_gate();return $denied if $denied;
     return first_lesson_page('DebianGuide', '/Step01/debian', '/Step01');
 };

@@ -84,6 +84,7 @@ $db->do(q{INSERT INTO academy_local_identities(account_id,username,contact_email
 my $app=Plack::Util::load_psgi('bin/app.psgi');my $test=Plack::Test->create($app);my $jar=HTTP::Cookies->new;
 sub send_req {my ($req)=@_;$jar->add_cookie_header($req);my $r=$test->request($req);$jar->extract_cookies($r);return $r}
 my $page=send_req(GET 'http://localhost/');
+is(send_req(GET 'http://localhost/academy/api/ceo-dashboard')->code,403,'anonymous visitor cannot reveal CEO navigation');
 is(send_req(GET 'http://localhost/login/00000000000000000000000000000000')->code,404,'plugin default code-login page is disabled');
 is(send_req(GET 'http://localhost/denied')->code,404,'plugin default denied page is disabled');
 is(send_req(GET 'http://localhost/academy/sign-in')->code,302,'sign-in page remains behind the chess gate');
@@ -115,6 +116,10 @@ is($unknown_response->content,$bad_response->content,'unknown and incorrect cred
 my $login=POST 'http://localhost/academy/api/login','X-CSRF-Token'=>$token,Content=>[username=>'fictional',password=>'fixture-password'];
 my $signed=send_req($login);is($signed->code,200,'real DBIC provider authenticates the local learner');
 is(send_req(GET 'http://localhost/Step01')->code,200,'signed-in learner can open the first lesson');
+unlike(send_req(GET 'http://localhost/')->content,qr/id="academy-choice-(?:sign-in|register)"/,'signed-in learner sees no anonymous account controls');
+unlike(send_req(GET 'http://localhost/')->content,qr!href="/academy/admin/preview/!,'learner does not receive CEO lesson links');
+unlike(send_req(GET 'http://localhost/')->content,qr/id="ceo-dashboard-link"/,'learner never sees CEO dashboard navigation');
+is(send_req(GET 'http://localhost/academy/api/ceo-dashboard')->code,403,'learner cannot reveal CEO navigation on static pages');
 like(send_req(GET 'http://localhost/Step01')->content,qr/id="learner-attempts"/,'signed-in learner has a progress view');
 my ($session_after)=$db->selectrow_array('SELECT sessions_id FROM academy_dancer_sessions LIMIT 1');
 ok($session_before && $session_after && $session_before ne $session_after,'local login rotates the server-side session ID');
@@ -145,6 +150,7 @@ like($professor_page->content,qr/id="professor-archive"/,'professor page include
 like($professor_page->content,qr/id="professor-results"/,'professor page includes class results');
 like(send_req(GET 'http://localhost/Step01')->content,qr/id="join-class-form"/,'learner lesson includes invitation redemption form');
 like(send_req(GET 'http://localhost/')->content,qr!/academy/professor!,'verified professor sees class navigation');
+unlike(send_req(GET 'http://localhost/')->content,qr/id="academy-choice-(?:sign-in|register)"/,'signed-in professor sees no anonymous account controls');
 like($professor_page->header('Cache-Control') // '',qr/no-store/i,'professor page is not cached');
 my @class_fields=(school=>'Fixture School',city=>'Mostar',grade=>'I-1',academic_year=>'2026/2027',language=>'bs',course=>'Linux',capacity=>24);
 is(send_req(POST 'http://localhost/academy/api/classes/create',Content=>\@class_fields)->code,403,'real CSRF middleware rejects professor mutation without token');
@@ -206,6 +212,50 @@ my $admin_login=POST 'http://localhost/academy/api/admin/login','X-CSRF-Token'=>
 is(admin_req($admin_login)->code,200,'verified administrator signs in without chess');
 my $progress_before=$db->selectrow_array('SELECT COUNT(*) FROM academy_progress');
 my $attempts_before=$db->selectrow_array('SELECT COUNT(*) FROM assessment_attempts');
+my $ceo_nav=admin_req(GET 'http://localhost/academy/api/ceo-dashboard');
+is($ceo_nav->code,200,'active CEO session can reveal static-page navigation');
+like($ceo_nav->header('Cache-Control') // '',qr/no-store/i,'CEO status response is not cached');
+my $ceo_home=admin_req(GET 'http://localhost/');
+is($ceo_home->code,200,'CEO opens homepage without chess');
+like($ceo_home->header('Cache-Control') // '',qr/no-store/i,'CEO homepage is not stored in shared caches');
+unlike($ceo_home->content,qr/id="academy-chess-gate"/,'CEO homepage bypasses chess without changing session gate');
+unlike($ceo_home->content,qr/id="academy-choice-(?:sign-in|register)"/,'CEO sees no anonymous account controls');
+like($ceo_home->content,qr/id="ceo-dashboard-link" href="\/academy\/admin"/,'CEO homepage shows dashboard navigation');
+for my $position (1..11) {
+    like($ceo_home->content,qr!href="/academy/admin/preview/$position"!,"CEO homepage links lesson $position");
+    my $lesson_page=admin_req(GET "http://localhost/academy/admin/preview/$position");
+    is($lesson_page->code,200,"CEO can open lesson $position without chess");
+    like($lesson_page->content,qr/id="ceo-dashboard-link"/,"CEO lesson $position shows dashboard navigation");
+}
+my %direct_preview=(1=>1,2=>2,3=>3,4=>6,5=>7,6=>8,7=>9,8=>10,9=>11);
+for my $step (1..9) {
+    my $r=admin_req(GET sprintf('http://localhost/Step%02d',$step));
+    is($r->code,302,"CEO direct lesson $step goes to protected preview");
+    like($r->header('Location') // '',qr!/academy/admin/preview/$direct_preview{$step}\z!,"CEO direct lesson $step targets correct preview");
+}
+for my $distribution (qw(slackware debian)) {
+    my $r=admin_req(GET "http://localhost/Step01/$distribution");
+    like($r->header('Location') // '',qr!/academy/admin/preview/1/$distribution\z!,"CEO direct $distribution guide goes to protected preview");
+    is(admin_req(GET "http://localhost/academy/admin/preview/1/$distribution")->code,200,"CEO reads $distribution guide");
+}
+is($db->selectrow_array('SELECT COUNT(*) FROM academy_progress'),$progress_before,'CEO homepage and lesson visits preserve learner progress');
+is($db->selectrow_array('SELECT COUNT(*) FROM assessment_attempts'),$attempts_before,'CEO homepage and lesson visits preserve attempts');
+$db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(5,1)');
+$db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES(5,'administrator','active')});
+$db->do(q{INSERT INTO academy_local_identities(account_id,username,contact_email,password_hash) VALUES(5,'fictional-ordinary','ordinary@example.test',?)},undef,hash_password('fixture-ordinary-password'));
+my $ordinary_jar=HTTP::Cookies->new;
+sub ordinary_req {my ($req)=@_;$ordinary_jar->add_cookie_header($req);my $r=$test->request($req);$ordinary_jar->extract_cookies($r);return $r}
+my $ordinary_start=ordinary_req(GET 'http://localhost/');my ($ordinary_token)=$ordinary_start->content =~ /<meta name="csrf-token" content="([^"]+)"/;
+is(ordinary_req(POST 'http://localhost/academy/api/admin/login','X-CSRF-Token'=>$ordinary_token,Content=>[username=>'fictional-ordinary',password=>'fixture-ordinary-password'])->code,200,'ordinary administrator signs in');
+is(ordinary_req(GET 'http://localhost/academy/admin/preview/2')->code,403,'ordinary administrator cannot use CEO lesson preview');
+is(ordinary_req(GET 'http://localhost/academy/api/ceo-dashboard')->code,403,'ordinary administrator cannot reveal CEO navigation on static pages');
+my $ordinary_home=ordinary_req(GET 'http://localhost/');like($ordinary_home->content,qr/id="academy-chess-gate"/,'ordinary administrator does not bypass chess');
+is(ordinary_req(POST 'http://localhost/api/chess/unlock','Content-Type'=>'application/json','X-CSRF-Token'=>$ordinary_token,Content=>$payload)->code,200,'ordinary administrator may solve chess');
+$ordinary_home=ordinary_req(GET 'http://localhost/');unlike($ordinary_home->content,qr/id="academy-choice-(?:sign-in|register)"/,'signed-in ordinary administrator sees no anonymous controls');
+unlike($ordinary_home->content,qr!href="/academy/admin/preview/!,'ordinary administrator receives no CEO lesson links');
+unlike($ordinary_home->content,qr/id="ceo-dashboard-link"/,'ordinary administrator sees no CEO dashboard link');
+$db->do(q{UPDATE academy_account_roles SET status='revoked' WHERE account_id=5 AND role='administrator'});
+
 is(admin_req(GET 'http://localhost/academy/admin')->code,200,'administrator can open the preview dashboard without chess');
 like(admin_req(GET 'http://localhost/academy/admin')->content,qr/id="admin-inventory-table"/,'administrator dashboard contains an inventory table');
 my $admin_content=admin_req(GET 'http://localhost/academy/admin')->content;
@@ -311,6 +361,11 @@ is($db->selectrow_array('SELECT COUNT(*) FROM academy_progress'),$progress_befor
 is($db->selectrow_array('SELECT COUNT(*) FROM assessment_attempts'),$attempts_before,'administrator preview creates no learner attempts');
 $db->do(q{UPDATE academy_account_roles SET status='revoked' WHERE account_id=4 AND role='administrator'});
 is(admin_req(GET 'http://localhost/academy/admin')->code,403,'revoked administrator cannot continue previewing');
+like(admin_req(GET 'http://localhost/')->content,qr/id="academy-chess-gate"/,'revoked CEO session loses homepage bypass immediately');
+unlike(admin_req(GET 'http://localhost/')->content,qr/id="ceo-dashboard-link"/,'revoked CEO session loses dashboard navigation');
+is(admin_req(GET 'http://localhost/academy/admin/preview/2')->code,403,'revoked CEO session cannot open lesson preview');
+is(admin_req(GET 'http://localhost/academy/api/ceo-dashboard')->code,403,'revoked CEO session loses static-page navigation');
+is(admin_req(GET 'http://localhost/Step01')->code,302,'revoked CEO session cannot open lesson directly');
 is(admin_req(GET 'http://localhost/academy/api/admin/inventory/accounts')->code,403,'revoked administrator cannot inspect inventory');
 {
     local $ENV{PERLACADEMY_RATE_SECRET};delete $ENV{PERLACADEMY_RATE_SECRET};
