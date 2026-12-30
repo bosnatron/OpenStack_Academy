@@ -107,4 +107,9 @@ like($after_chess->content,qr/id="academy-choice-register"/,'post-chess registra
 unlike($after_chess->content,qr/id="academy-choice-admin"/,'post-chess administrator button is absent');
 unlike($after_chess->content,qr!href="/academy/admin/sign-in"!,'post-chess public homepage has no administrator sign-in link');
 unlike($after_chess->content,qr!<a href="/Step01">!,'unadmitted learner sees a locked first lesson');
+my $learner_signin=send_req(GET 'http://localhost/academy/sign-in');
+is($learner_signin->code,200,'learner sign-in is available after chess');
+unlike($learner_signin->content,qr!href="/academy/admin/sign-in"!,'learner sign-in page has no administrator sign-in link');
+like($learner_signin->content,qr/id="academy-login-form"/,'learner sign-in form remains available');
+
 done_testing;

@@ -35,7 +35,7 @@ get '/' => sub {
         $next='/academy/sign-in' unless $authenticated;
         $next='/academy/waiting' if $authenticated && !$lesson_available;
     }
-    template 'index', { unlocked => $unlocked, public_homepage => 1,
+    template 'index', { unlocked => $unlocked,
         canonical_url => config->{canonical_site_url} . '/',
         admin_access => foundation_auth_enabled(),
         authenticated => $authenticated,
