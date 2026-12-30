@@ -75,7 +75,7 @@
     <form id="admin-timing-form" class="academy-auth-form" method="post" action="/academy/api/admin/lessons/timing">
       <label for="timing-lesson" data-i18n="admin_lesson_id">Lekcija ID</label><input id="timing-lesson" name="lesson_id" readonly required>
       <input type="hidden" name="expected_revision"><input type="hidden" name="expected_study_wait"><input type="hidden" name="expected_answer_wait">
-      <label for="timing-study" data-i18n="admin_study_wait">Čekanje učenja (s)</label><input id="timing-study" name="study_wait_seconds" type="number" min="0" step="1" max="999999999999999" required>
+      <label for="timing-study" data-i18n="admin_study_wait">Vrijeme učenja (s)</label><input id="timing-study" name="study_wait_seconds" type="number" min="0" step="1" max="999999999999999" required>
       <label for="timing-answer" data-i18n="admin_answer_wait">Čekanje odgovora (s)</label><input id="timing-answer" name="answer_wait_seconds" type="number" min="0" step="1" max="999999999999999" required>
       <button type="submit" class="academy-nav-button" data-i18n="admin_timing_save" disabled>Sačuvaj vrijeme</button>
       <p id="admin-timing-status" role="status" aria-live="polite"></p>
