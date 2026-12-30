@@ -139,7 +139,7 @@
     finally {busy=false;draw();}
   }
   if (courseButton && courseStatus) courseButton.addEventListener('click',async ()=>{
-    if (busy || !window.confirm(t('admin_confirm'))) return;
+    if (busy || !window.confirm(t('admin_course_confirm'))) return;
     const display=key=>window.AcademyI18n.setStatus(courseStatus,()=>t(key));
     const token=document.querySelector('meta[name="csrf-token"]')?.content;
     if (!token) {display('admin_error');return;}
