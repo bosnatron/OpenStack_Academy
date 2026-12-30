@@ -67,8 +67,8 @@ if ($command eq 'init') {
  die "Existing plackup unavailable: $home/perl5/bin/plackup\n" unless -f "$home/perl5/bin/plackup";
  die "OpenSSL unavailable\n" unless -x '/usr/bin/openssl';
  print "Local test profile only: no email is sent or independently verified.\n";
- my $user=prompt('CEO local username: ');my $email=prompt('CEO test email (use an address ending in @example.test): ');
- die "Use a fictional example.test address for local testing\n" unless valid_email($email) && $email =~ /\@example\.test\z/i;
+ my $user=prompt('CEO local username: ');my $email=prompt('CEO local contact email (not verified or emailed): ');
+ die "Valid contact email required\n" unless valid_email($email);
  Academy::Verification->validate_registration(username=>$user,contact_email=>$email);
  my $password=secret_prompt('CEO password (15+ characters): ');my $again=secret_prompt('Repeat CEO password: ');
  die "Passwords do not match\n" unless $password eq $again;validate_new_password($password);
