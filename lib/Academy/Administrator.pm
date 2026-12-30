@@ -72,7 +72,16 @@ sub _material_run {
 }
 sub create_material {my ($s,%a)=@_;$s->_material_run('create',\%a,qw(lesson_id kind title_bs title_en body_bs body_en))}
 sub update_material {my ($s,%a)=@_;$s->_material_run('update',\%a,qw(material_id expected_revision title_bs title_en body_bs body_en))}
-sub preview_materials {my ($s,%a)=@_;$s->_material_run('preview',\%a,qw(lesson_id language))}
+sub preview_materials {
+    my ($self,%args)=@_;
+    my %allowed=map {$_=>1} qw(session lesson_id language);
+    croak 'invalid request' if grep {!$allowed{$_}} keys %args;
+    return $self->{guard}->perform(session=>$args{session},role=>'administrator',action=>sub {
+        my ($ctx)=@_;my $unavailable=0;
+        my $rows=$self->{materials}->preview(administrator_id=>$ctx->{account_id},lesson_id=>$args{lesson_id},language=>$args{language},unavailable=>\$unavailable);
+        return {data=>$rows,unavailable=>$unavailable?1:0,last_seen=>$ctx->{last_seen}};
+    });
+}
 sub material_detail {my ($s,%a)=@_;$s->_material_run('detail',\%a,qw(material_id))}
 sub publish_material {my ($s,%a)=@_;$s->_material_run('set_status',{%a,status=>'published'},qw(material_id expected_revision status))}
 sub withdraw_material {my ($s,%a)=@_;$s->_material_run('set_status',{%a,status=>'withdrawn'},qw(material_id expected_revision status))}

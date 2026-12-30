@@ -60,7 +60,9 @@ sub materials {
     my %allowed=map {$_=>1} qw(session lesson_id language);
     croak 'invalid request' if grep {!$allowed{$_}} keys %args;
     return $self->{guard}->perform(session=>$args{session},role=>'professor',action=>sub {
-        my ($ctx)=@_;return {data=>$self->{materials}->for_professor(professor_id=>$ctx->{account_id},lesson_id=>$args{lesson_id},language=>$args{language}),last_seen=>$ctx->{last_seen}};
+        my ($ctx)=@_;my $unavailable=0;
+        my $rows=$self->{materials}->for_professor(professor_id=>$ctx->{account_id},lesson_id=>$args{lesson_id},language=>$args{language},unavailable=>\$unavailable);
+        return {data=>$rows,unavailable=>$unavailable?1:0,last_seen=>$ctx->{last_seen}};
     });
 }
 sub export_report {

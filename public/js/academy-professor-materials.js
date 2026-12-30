@@ -30,14 +30,16 @@
     list.replaceChildren();
     if (!id) {window.AcademyI18n.setStatus(status,()=> '');return;}
     try {
-      const rows=await get(`/academy/api/materials/${encodeURIComponent(id)}?language=${lang}`);
+      const response=await fetch(`/academy/api/materials/${encodeURIComponent(id)}?language=${lang}`,{credentials:'same-origin',cache:'no-store'});
+      if (!response.ok) throw new Error('unavailable');
+      const rows=await response.json(), unavailable=response.headers.get('X-Academy-Materials-Unavailable')==='1';
       if (request!==generation || select.value!==id) return;
       for (const item of rows) {
         const section=document.createElement('section'),heading=document.createElement('h3'),type=document.createElement('p'),body=document.createElement('p');
         heading.textContent=item.title;type.textContent=t(item.kind==='solution'?'professor_materials_solution':'professor_materials_teaching');
         body.textContent=item.body;body.style.whiteSpace='pre-wrap';section.append(heading,type,body);list.append(section);
       }
-      show(rows.length?'professor_materials_loaded':'professor_materials_empty');
+      show(unavailable?'professor_materials_partial':(rows.length?'professor_materials_loaded':'professor_materials_empty'));
     } catch (_) {if (request===generation) show('professor_materials_error');}
   }
   select.addEventListener('change',loadMaterials);

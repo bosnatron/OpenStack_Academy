@@ -42,7 +42,7 @@
     thead.append(header);
     for (const row of items) {
       const tr=document.createElement('tr');
-      for (const [key] of spec) {const td=document.createElement('td');td.textContent=cellValue(row,key);tr.append(td);}
+      for (const [key] of spec) {const td=document.createElement('td');td.textContent=(select.value==='materials' && key==='status' && row.unavailable)?`${cellValue(row,key)} · ${t('admin_material_unavailable')}`:cellValue(row,key);tr.append(td);}
       if (['accounts','professor_requests','classes','invitations','questions','lessons','materials'].includes(select.value)) {
         const td=document.createElement('td');let action=null;
         if (select.value==='questions') action={path:'/academy/api/admin/questions/approval',fields:{question_id:row.id,expected_revision:row.revision,approved:Number(row.approved)?0:1},label:Number(row.approved)?'admin_withdraw':'admin_approve'};
@@ -96,11 +96,12 @@
           }
         }
         if (select.value==='materials' && materialForm && materialStatus) {
-          const edit=document.createElement('button');edit.type='button';edit.className='academy-nav-button';edit.textContent=t('admin_material_edit');edit.disabled=busy;
+          const edit=document.createElement('button');edit.type='button';edit.className='academy-nav-button';edit.textContent=t('admin_material_edit');edit.disabled=busy || Boolean(row.unavailable);
           edit.addEventListener('click',()=>loadMaterial(row.id));td.append(edit);
-          const change=document.createElement('button');change.type='button';change.className='academy-nav-button';change.disabled=busy;
-          change.textContent=t(row.status==='published'?'admin_withdraw':'admin_material_publish');
-          change.addEventListener('click',()=>mutate({path:row.status==='published'?'/academy/api/admin/materials/withdraw':'/academy/api/admin/materials/publish',fields:{material_id:row.id,expected_revision:row.revision}}));td.append(change);
+          const withdraw=row.status==='published' || (Boolean(row.unavailable) && row.status==='draft');
+          const change=document.createElement('button');change.type='button';change.className='academy-nav-button';change.disabled=busy || (Boolean(row.unavailable) && !withdraw);
+          change.textContent=t(withdraw?'admin_withdraw':'admin_material_publish');
+          change.addEventListener('click',()=>mutate({path:withdraw?'/academy/api/admin/materials/withdraw':'/academy/api/admin/materials/publish',fields:{material_id:row.id,expected_revision:row.revision}}));td.append(change);
         }
         tr.append(td);
       }

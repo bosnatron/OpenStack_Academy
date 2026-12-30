@@ -5,6 +5,7 @@ use Carp qw(croak);
 use parent 'Academy::Storage';
 use Academy::Storage qw(valid_id require_active_role learner_admitted);
 use Academy::QuestionAccess qw(ordinary_draft_clause);
+use Academy::SQLiteCompat ();
 
 sub new {
     my ($class,%args)=@_;
@@ -38,7 +39,10 @@ my %queries=(
       FROM assessment_attempts WHERE id>? ORDER BY id LIMIT ?},
     questions => q{SELECT id,lesson_id,approved,revision,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,
       choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice FROM assessment_questions WHERE id>? ORDER BY id LIMIT ?},
-    materials => q{SELECT id,lesson_id,kind,status,revision,title_bs,title_en FROM academy_teaching_materials WHERE id>? ORDER BY id LIMIT ?},
+    materials => q{SELECT id,lesson_id,kind,status,revision,
+      CAST(title_bs AS BLOB) AS raw_title_bs,CAST(title_en AS BLOB) AS raw_title_en,
+      CAST(body_bs AS BLOB) AS raw_body_bs,CAST(body_en AS BLOB) AS raw_body_en
+      FROM academy_teaching_materials WHERE id>? ORDER BY id LIMIT ?},
 );
 sub summary {
     my ($self,%args)=@_;
@@ -80,6 +84,21 @@ sub list {
             return $self->{dbh}->selectall_arrayref(q{SELECT q.id,q.lesson_id,q.approved,q.revision,q.prompt_bs,q.prompt_en,
               q.choice1_bs,q.choice1_en,q.choice2_bs,q.choice2_en,q.choice3_bs,q.choice3_en,q.choice4_bs,q.choice4_en,q.correct_choice
               FROM assessment_questions q WHERE q.id>? AND }.ordinary_draft_clause().q{ ORDER BY q.id LIMIT ?},{Slice=>{}},$after,$admin,50);
+        }
+        if ($kind eq 'materials') {
+            my ($encoding)=$self->{dbh}->selectrow_array('PRAGMA encoding');
+            croak 'unsupported SQLite text encoding' unless defined($encoding) && $encoding =~ /\A(?:UTF-8|UTF-16le|UTF-16be)\z/;
+            my $rows=$self->{dbh}->selectall_arrayref($queries{$kind},{Slice=>{}},$after,50);
+            for my $row (@$rows) {
+                my $unavailable=0;
+                for my $field (qw(title_bs title_en body_bs body_en)) {
+                    my ($ok,$value)=Academy::SQLiteCompat::decode_database_blob(delete($row->{"raw_$field"}),$encoding);
+                    $unavailable=1 unless $ok;
+                    $row->{$field}=$ok ? $value : undef if $field =~ /\Atitle_/;
+                }
+                $row->{unavailable}=1 if $unavailable;
+            }
+            return $rows;
         }
         return $self->{dbh}->selectall_arrayref($queries{$kind},{Slice=>{}},$after,50);
     });

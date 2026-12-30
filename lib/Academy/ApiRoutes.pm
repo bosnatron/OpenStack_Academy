@@ -5,6 +5,7 @@ use Dancer2 appname=>'Web';
 use Dancer2::Plugin::DBIC;
 use Scalar::Util qw(blessed);
 use JSON::PP ();
+use Academy::SQLiteCompat ();
 use Academy::Portal;
 use Academy::DatabaseBinding;
 my $active_portal;
@@ -45,6 +46,7 @@ sub install {
         unless (session('academy_unlocked')) {status 403;return JSON::PP::encode_json({error=>'access unavailable'})}
         my $result=eval {$portal->execute(session->id,$operation,$input)};
         unless ($result) {status 403;return JSON::PP::encode_json({error=>'access unavailable'})}
+        response_header 'X-Academy-Materials-Unavailable'=>'1' if $operation eq 'professor.materials' && $result->{unavailable};
         return JSON::PP::encode_json($result->{data});
     };
     get '/academy/api/progress' => sub {$respond->('learner.overview',{})};
@@ -86,8 +88,12 @@ sub install {
             response_header 'Cache-Control'=>'no-store';content_type 'application/json';
             status 403;return JSON::PP::encode_json({error=>'access unavailable'});
         }
-        my %input=map {$_=>body_parameters->get($_)} @$fields;
-        return $respond->($operation,\%input);
+        my $input=eval {+{map {$_=>Academy::SQLiteCompat::decode_form_value(body_parameters->get($_))} @$fields}};
+        unless ($input) {
+            response_header 'Cache-Control'=>'no-store';content_type 'application/json';
+            status 403;return JSON::PP::encode_json({error=>'access unavailable'});
+        }
+        return $respond->($operation,$input);
     };
     post '/academy/api/professor/request' => sub {$mutate->('learner.request_professor',[])};
     post '/academy/api/classes/create' => sub {

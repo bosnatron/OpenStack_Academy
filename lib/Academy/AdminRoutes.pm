@@ -4,6 +4,7 @@ use warnings;
 use Dancer2 appname=>'Web';
 use Dancer2::Plugin::DBIC;
 use JSON::PP ();
+use Academy::SQLiteCompat ();
 
 # Explicit administrator preview routes. Every request rechecks the active
 # server-side administrator role; no student progress or attempts are made.
@@ -68,8 +69,9 @@ sub install {
         post $path => sub {
             response_header 'Cache-Control'=>'no-store';response_header 'X-Content-Type-Options'=>'nosniff';content_type 'application/json';
             unless (request->env->{'academy.csrf_checked'} && $allowed->()) {status 403;return JSON::PP::encode_json({error=>'access unavailable'})}
-            my %input=map {$_=>body_parameters->get($_)} @$fields;
-            my $result=eval {Academy::ApiRoutes->administrator_operation(session->id,$operation,\%input)};
+            my $input=eval {+{map {$_=>Academy::SQLiteCompat::decode_form_value(body_parameters->get($_))} @$fields}};
+            unless ($input) {status 403;return JSON::PP::encode_json({error=>'operation unavailable'})}
+            my $result=eval {Academy::ApiRoutes->administrator_operation(session->id,$operation,$input)};
             unless ($result) {status 403;return JSON::PP::encode_json({error=>'operation unavailable'})}
             return JSON::PP::encode_json($result->{data});
         };
