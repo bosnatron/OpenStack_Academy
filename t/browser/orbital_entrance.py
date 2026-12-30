@@ -41,8 +41,8 @@ with sync_playwright() as pw:
         line_boxes = [line.bounding_box() for line in lines]
         assert all(box and box['x'] >= 0 and box['x'] + box['width'] <= width + 1 for box in line_boxes)
         assert line_boxes[0]['y'] < line_boxes[1]['y'] < line_boxes[2]['y']
-        assert page.get_by_text('Prvo misli.', exact=True).is_visible()
-        assert page.get_by_text('Pa razmisli još jednom.', exact=True).is_visible()
+        assert page.get_by_text('Misli.', exact=True).is_visible()
+        assert page.get_by_text('Razmisli.', exact=True).is_visible()
         assert page.get_by_text('Pa radi na problemu.', exact=True).is_visible()
         page.wait_for_function("document.querySelector('#pa-cube img').complete && document.querySelector('#pa-cube img').naturalWidth > 0")
         assert hashlib.sha256(ctx.request.get(base + '/images/orbital-camel.png').body()).hexdigest() == expected_camel
