@@ -1,91 +1,38 @@
-<section class="academy-lesson" lang="bs">
-<!-- Main jumbotron for a primary marketing message or call to action -->
-<div class="jumbotron">
-<h1>Linux Komande</h1>
-<h2 class="featured-subtitle">Slackware </h2>
-<h4>Sada postoji mogucnost da vam nije bootalo sistem</h4>
-<h4>Sve zavisi na koju ste masinu installirali i koju verziju</h4>
-<h4>Znam da je frustrirajuce, meni se to desilo 100 puta</h4>
-<h4>Ovo je neizbjezno da se nekom desi</h4>
-<h1>Terminal</h1>
-<p>Poslije urednog bootanja utipkajte (root) izgledat ce user:root(Stisnite Enter)</p>
-<p>Utipkajte:password koji ste sami izabrali prilikom zavrsetka instalacije.</p>
-<h2>adduser</h2>
-<p>Prvo cemo da kreiramo novog korisnika</p>
-<p>Utipkajte: adduser</p>
-<p>Sledece sto cete da vidite je:</p>
-<p>Login name for new user []: </p>
-<p>Ukucajte vas ime ili sta zelite(Enter)</p>
-<p>Sledece korake samo Enter-Enter do password-a</p>
-<p>ili ipak mozete na neka pitanja da odgovorite po zelji vam</p>
-<p>Kada dodje New password utipkajte password</p>
-<p>Zatim ce ponovo da trazi da utipkate isto</p>
-<p>Sledece tipkajte: exit</p>
-<p>Sada smo uradili log-out kao root user</p>
-<p>Sledeci korak je da se ulogujemo kao novi user</p>
-<p>Pa unesite novo korisnicko ime i novi password</p>
-<p>Sada kada ste ulogovani pod novim korisnikom</p>
-<p>Vas sistem je siguran da ga necete pokvariti :)</p>
-<p>A i poslije kad steknete vise iskustva nikada necete raditi pod user root account</p>
-<p>Idemo dalje-Ne zelim ni da pomisljate na<a href="https://en.wikipedia.org/wiki/Graphical_user_interface"> GUI</a></p>
-<h1>Neke od komandi</h1>
-<p>Sve ove komande od danas cete koristiti stalno</p>
-<p>Kucajte pwd</p>
-<p>Printa trenutni put do vaseg foldera u kojem se nalazite</p>
-<p>Nadam se da vam je jasno gdje se nalazite poslije isprintanog</p>
-<p>Utipkajte sada cd /</p>
-<p>Zatim utipkajte ls</p>
-<p>Da li vidite sada:</p>
-<h3>bin  boot  dev  etc  home  lib  lost+found  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var</h3>
-<p> cd / gdje god da se nalazimo ta komanda nas vraca u root direktorij</p>
-<p>ls - izlistava sve sto se nalazi unutar foldera u kojem se nalazimo</p>
-<p>Probajte sada ls -l, ls -t, ls -a, ls -b, ls -F, ls -al</p>
-<p>Kada tipkate ls -al tada cete da vidite pored svakog foldera ili fajla nesto kao-rw-r--r--</p>
-<p>To vam govori u kojem modu je neki folder ili fajl, to vam prepustam da sami istrazite sta je chmod komanda</p>
-<p>chmod cete koristit kada se susretnete kao root user u neki fajl i prikaze Permisson Denied</p>
-<p>Sledeca komanda je cd /home</p>
-<p>Prelazite u home folder, znacenje cd je change direktorij</p>
-<p>Sada kucajte ls i pogledajte sta sve ima u /home</p>
-<p>Sada samo predjite u jedan od foldera koji se nalaze unutra</p>
-<p>Ovako: cd /ime_tog_direktorija
-			   		<p>Kada ste presli u taj folder opet tipkajte ls</p>
-<p>Sada ukucajte ../</p>
-<p>Ponovo ls</p>
-<p>Skontali ste da komanda ../</p>
-<p>Sta??? Vraca nas jedan folder unazad</p>
-<p>Naucili ste kretanje iz foldera u folder</p>
-<p>Dovoljno da krenemo na Step-3</p>
-<div class="container">
-<!-- Example row of columns -->
-<div class="row">
-<div class="col-md-4">
-<h2>Obavezno</h2>
-<p>Razlika izmedju Analognog i
-           Digitalnog kliknite dole ispod
-           i detaljno procitajte
-           
-           .</p>
-<p><a class="btn btn-default" href="http://www.webnstudy.com/tema.php?id=analogno-i-digitalno" role="button">Mora da se zna »</a></p>
-</div>
-<div class="col-md-4">
-<h2>Obavezno</h2>
-<p>Binarni
-             Octal
-             Decimal
-             Hexadecimal.
-             Sta je to?
-           </p>
-<p><a class="btn btn-default" href="http://www.informatika.buzdo.com/s050-heksadekadni-sustav.htm" role="button">Mora da se zna »</a></p>
-<li>Vim<a>
-</a></li>
-
-</div>
-</div>
-</div>
-<!-- /container -->
-</p></div>
-<!-- Bootstrap core JavaScript
-    ================================================== -->
-<!-- Placed at the end of the document so the pages load faster -->
-
+<div lang="bs" data-lesson-language="bs">
+<section class="academy-lesson">
+<h1>Linux komande</h1>
+<p>Terminal prihvata komandu kada pritisnete Enter. Radite kao običan korisnik; ne prijavljujte se kao root za ove vježbe. Velika i mala slova su različita.</p>
+<h2>Gdje se nalazim?</h2><pre><code>pwd
+ls
+ls -la
+cd ~
+pwd</code></pre><p><code>pwd</code> prikazuje trenutni direktorij, <code>ls</code> njegov sadržaj, a <code>ls -la</code> i skrivene stavke. <code>cd ~</code> vodi u vaš korisnički direktorij. Sadržaj se razlikuje od računara do računara.</p>
+<h2>Sigurna vježba</h2><pre><code>mkdir -p ~/academy-vjezba
+cd ~/academy-vjezba
+pwd
+printf &#x27;%s\n&#x27; &#x27;Prva biljeska&#x27; &gt; biljeska.txt
+cat biljeska.txt
+cp biljeska.txt kopija.txt
+mv kopija.txt druga.txt
+ls -l
+cd ..</code></pre><p><code>mkdir -p</code> pravi direktorij ako ne postoji. Znak <code>&gt;</code> prepisuje odredišnu datoteku ako već postoji: koristite ga samo s datotekom za vježbu. <code>cat</code> prikazuje sadržaj, <code>cp</code> kopira, <code>mv</code> preimenuje ili premješta, a <code>cd ..</code> prelazi u nadređeni direktorij. Provjerite odredište prije kopiranja ili premještanja jer postojeća datoteka može biti prepisana.</p>
+<h2>Dozvole i pomoć</h2><p><code>ls -l</code> prikazuje dozvole. „Permission denied” ne znači da uvijek treba mijenjati dozvole: prvo provjerite vlasnika i razlog. Za pomoć koristite <code>man ls</code> i pritisnite <kbd>q</kbd> za izlaz. Vježbajte unutar <code>~/academy-vjezba</code>.</p>
 </section>
+</div>
+<div lang="en" data-lesson-language="en" hidden>
+<section class="academy-lesson">
+<h1>Linux commands</h1><p>The terminal accepts a command when you press Enter. Work as a regular user for these exercises; do not log in as root. Uppercase and lowercase letters are different.</p><h2>Where am I?</h2><pre><code>pwd
+ls
+ls -la
+cd ~
+pwd</code></pre><p><code>pwd</code> shows the current directory, <code>ls</code> lists its contents, and <code>ls -la</code> includes hidden entries. <code>cd ~</code> goes to your home directory. Results differ between computers.</p><h2>A safe exercise</h2><pre><code>mkdir -p ~/academy-practice
+cd ~/academy-practice
+pwd
+printf &#x27;%s\n&#x27; &#x27;First note&#x27; &gt; note.txt
+cat note.txt
+cp note.txt copy.txt
+mv copy.txt second.txt
+ls -l
+cd ..</code></pre><p><code>mkdir -p</code> creates the directory if needed. The <code>&gt;</code> symbol overwrites an existing destination file: use it only with a practice file. <code>cat</code> displays contents, <code>cp</code> copies, <code>mv</code> renames or moves, and <code>cd ..</code> goes to the parent directory. Check the destination before copying or moving because an existing file can be overwritten.</p><h2>Permissions and help</h2><p><code>ls -l</code> displays permissions. “Permission denied” does not mean permissions should always be changed: first check the owner and the reason. For help, run <code>man ls</code> and press <kbd>q</kbd> to exit. Practise inside <code>~/academy-practice</code>.</p>
+</section>
+</div>

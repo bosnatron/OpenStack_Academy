@@ -1,0 +1,14 @@
+<div lang="bs" data-lesson-language="bs">
+<section class="academy-lesson">
+<h1>NGINX</h1><p>Vježba je za Debian i računar za vježbu kojim smijete upravljati. Pokretanje servera može ga izložiti drugim računarima, zavisno od mreže i zaštitnog zida. Ne radite ovo na produkcijskom sistemu. Ako Apache koristi port 80, prvo provjerite i dogovorite zaustavljanje; nemojte prekidati tuđe servise.</p><h2>Instalacija i provjera</h2><p><code>sudo</code> traži lozinku korisnika s administratorskom dozvolom. Na Debianu unesite:</p><pre><code>sudo apt update
+sudo apt install nginx
+sudo systemctl status nginx</code></pre><p>Instalacija može automatski pokrenuti servis. Pritisnite <kbd>q</kbd> za izlaz iz statusa. Ako je servis zaustavljen, koristite <code>sudo systemctl start nginx</code>. U drugom terminalu:</p><pre><code>curl -I http://127.0.0.1/</code></pre><p>Ako nemate <code>curl</code>, otvorite <code>http://127.0.0.1/</code> u Lynxu. Status 200 znači da je server odgovorio; početna stranica može se razlikovati. Konfiguraciju provjerite sa <code>sudo nginx -t</code>. Ne mijenjajte postavke koje ne razumijete.</p><h2>Kraj vježbe</h2><p>Ako ste NGINX pokrenuli samo za ovu vježbu i niko drugi ga ne koristi, zaustavite ga sa <code>sudo systemctl stop nginx</code>. Slackware koristi drugačije pakete i servisne skripte; slijedite dokumentaciju te distribucije.</p>
+</section>
+</div>
+<div lang="en" data-lesson-language="en" hidden>
+<section class="academy-lesson">
+<h1>NGINX</h1><p>This exercise is for Debian on a practice computer you are allowed to administer. Starting a server may make it reachable by other computers, depending on the network and firewall. Do not practise on a production system. If Apache uses port 80, first check and arrange to stop it; do not interrupt another person’s service.</p><h2>Install and check</h2><p><code>sudo</code> asks for the password of a user with administrative permission. On Debian:</p><pre><code>sudo apt update
+sudo apt install nginx
+sudo systemctl status nginx</code></pre><p>Installation may start the service automatically. Press <kbd>q</kbd> to leave the status display. If the service is stopped, use <code>sudo systemctl start nginx</code>. From another terminal:</p><pre><code>curl -I http://127.0.0.1/</code></pre><p>If <code>curl</code> is unavailable, open <code>http://127.0.0.1/</code> in Lynx. Status 200 means the server responded; the default page can differ. Check configuration with <code>sudo nginx -t</code>. Do not change settings you do not understand.</p><h2>Finish</h2><p>If you started NGINX only for this exercise and nobody else uses it, stop it with <code>sudo systemctl stop nginx</code>. Slackware uses different packages and service scripts; follow that distribution’s documentation.</p>
+</section>
+</div>

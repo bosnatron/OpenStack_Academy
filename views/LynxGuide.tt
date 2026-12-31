@@ -1,0 +1,16 @@
+<div lang="bs" data-lesson-language="bs">
+<section class="academy-lesson">
+<h1>Lynx — web u terminalu</h1><p>Lynx prikazuje web-stranice kao tekst. Ako komanda <code>lynx -version</code> nije dostupna, instalirajte Lynx upraviteljem paketa svoje distribucije. Neke stranice koje zahtijevaju JavaScript ne rade u Lynxu.</p><h2>Vježba bez interneta</h2><pre><code>mkdir -p ~/academy-vjezba
+cd ~/academy-vjezba
+printf &#x27;%s\n&#x27; &#x27;&lt;h1&gt;Moja stranica&lt;/h1&gt;&#x27; &#x27;&lt;a href=&quot;https://www.debian.org/&quot;&gt;Debian&lt;/a&gt;&#x27; &gt; lynx-vjezba.html
+lynx ./lynx-vjezba.html</code></pre><p>Vježba pravi jednostavnu lokalnu HTML datoteku; znak <code>&gt;</code> prepisuje datoteku istog imena. Koristite novo ime ako je već imate. Za stvarni web možete upisati <code>lynx https://www.debian.org/</code> kada imate internet.</p><h2>Kretanje i izlaz</h2><ul><li>Strelice gore/dolje mijenjaju odabrani link; Enter ili desna strelica otvara ga, a lijeva se vraća nazad.</li><li>Razmak prikazuje sljedeću stranicu teksta. <kbd>g</kbd> otvara unos nove adrese; unesite adresu i Enter.</li><li><kbd>?</kbd> otvara pomoć. <kbd>q</kbd> nudi izlaz; potvrdite s <kbd>y</kbd>. Tipke se mogu razlikovati ako je korisnik promijenio postavke.</li></ul><p>Koristite HTTPS i oprezno postupajte s lozinkama i preuzetim datotekama, kao i u drugim preglednicima.</p>
+</section>
+</div>
+<div lang="en" data-lesson-language="en" hidden>
+<section class="academy-lesson">
+<h1>Lynx — the web in a terminal</h1><p>Lynx displays web pages as text. If <code>lynx -version</code> is unavailable, install Lynx using your distribution’s package manager. Some sites that require JavaScript do not work in Lynx.</p><h2>Practise offline</h2><pre><code>mkdir -p ~/academy-practice
+cd ~/academy-practice
+printf &#x27;%s\n&#x27; &#x27;&lt;h1&gt;My page&lt;/h1&gt;&#x27; &#x27;&lt;a href=&quot;https://www.debian.org/&quot;&gt;Debian&lt;/a&gt;&#x27; &gt; lynx-practice.html
+lynx ./lynx-practice.html</code></pre><p>The exercise creates a small local HTML file; <code>&gt;</code> overwrites a file with the same name. Choose a new name if it already exists. To visit the web when online, run <code>lynx https://www.debian.org/</code>.</p><h2>Move and exit</h2><ul><li>The up/down arrows select links; Enter or the right arrow opens a link, and the left arrow goes back.</li><li>Space shows the next screen of text. <kbd>g</kbd> opens the address prompt; enter an address and press Enter.</li><li><kbd>?</kbd> opens help. <kbd>q</kbd> asks to exit; confirm with <kbd>y</kbd>. Keys can differ when user settings have changed.</li></ul><p>Use HTTPS and handle passwords and downloads carefully, as with other browsers.</p>
+</section>
+</div>

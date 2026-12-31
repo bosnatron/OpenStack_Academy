@@ -1,16 +1,30 @@
-<section class="academy-lesson" lang="bs">
-<div class="academy"><article class="lesson"><p>Perl Academy · Lekcija 9</p><h1>Git i GitHub – kontrola verzija</h1><p><strong>Git</strong> prati historiju izmjena u projektu na tvom računaru. <strong>GitHub</strong> je online platforma na kojoj možeš čuvati Git repozitorije i sarađivati s drugim programerima.</p><h2>Prvi repozitorij</h2><pre><code>mkdir moj-projekat
-cd moj-projekat
+<div lang="bs" data-lesson-language="bs">
+<section class="academy-lesson">
+<h1>Git i GitHub</h1><p>Git prati historiju izmjena na računaru. GitHub je usluga za čuvanje i saradnju na Git repozitorijima. Vježbajte u novom direktoriju; ne izvršavajte ove komande u postojećem projektu.</p><h2>Lokalna vježba</h2><pre><code>mkdir ~/academy-git-vjezba
+cd ~/academy-git-vjezba
 git init
+printf &#x27;%s\n&#x27; &#x27;# Moja vjezba&#x27; &gt; README.md
 git status
-git add .
-git commit -m "Prva verzija"
-git log --oneline</code></pre><p><code>git status</code> pokazuje stanje datoteka, <code>git add</code> priprema izmjene, a <code>git commit</code> čuva snimak projekta. Prije prvog commita možda ćeš morati podesiti <code>user.name</code> i <code>user.email</code>.</p><h2>Grane i saradnja</h2><pre><code>git switch -c nova-lekcija
+git add README.md
+git -c user.name=&#x27;Academy Practice&#x27; -c user.email=&#x27;practice@example.test&#x27; commit -m &#x27;Prva verzija&#x27;
+git log --oneline</code></pre><p>Ako direktorij već postoji, izaberite drugo ime. Znak <code>&gt;</code> prepisuje postojeći README, zato koristite novi direktorij. <code>git add</code> priprema samo imenovanu datoteku; <code>commit</code> bilježi snimak. Prije dodavanja provjerite da datoteke ne sadrže lozinke ili privatne podatke. Primjer koristi privremeni, fiktivni identitet samo za taj commit.</p><h2>Grana i udaljeni repozitorij</h2><pre><code>git switch -c vjezba
 git status
-git add .
-git commit -m "Dodana lekcija"
-git switch main</code></pre><p>Grana omogućava da radiš na novoj funkciji bez direktnog uređivanja glavne grane. Glavna grana se može zvati <code>main</code> ili <code>master</code>, zavisno od repozitorija.</p><h2>Povezivanje s GitHubom</h2><pre><code>git remote -v
-git fetch origin
-git pull
-git push -u origin nova-lekcija</code></pre><p><code>fetch</code> preuzima informacije o udaljenim izmjenama, <code>pull</code> ih uključuje u trenutnu granu, a <code>push</code> šalje tvoje commitove na udaljeni repozitorij. Za slanje je potrebno podesiti GitHub pristup. <strong>Vježba:</strong> napravi novu granu, dodaj datoteku README.md, napravi commit i pogledaj historiju.</p><nav aria-label="Ostale lekcije" class="links"><a href="/Step06">Perl</a><a href="/Step07">CPAN</a><a href="/Step08">Dancer2</a><a aria-current="page" href="/Step09">Git i GitHub</a></nav></article></div>
+git switch -
+git remote -v</code></pre><p><code>git switch -</code> vraća na prethodnu granu; ime početne grane može biti <code>main</code> ili <code>master</code>. Novi repozitorij obično nema udaljeni repozitorij, pa <code>git remote -v</code> može biti prazan. Tek kada kreirate i povežete svoj GitHub repozitorij i podesite pristup, koristite <code>git fetch</code>, <code>git pull</code> i <code>git push</code> prema njegovim uputama.</p>
 </section>
+</div>
+<div lang="en" data-lesson-language="en" hidden>
+<section class="academy-lesson">
+<h1>Git and GitHub</h1><p>Git tracks the history of changes on your computer. GitHub is a service for storing and collaborating on Git repositories. Practise in a new directory; do not run these commands in an existing project.</p><h2>Local practice</h2><pre><code>mkdir ~/academy-git-practice
+cd ~/academy-git-practice
+git init
+printf &#x27;%s\n&#x27; &#x27;# My practice&#x27; &gt; README.md
+git status
+git add README.md
+git -c user.name=&#x27;Academy Practice&#x27; -c user.email=&#x27;practice@example.test&#x27; commit -m &#x27;First version&#x27;
+git log --oneline</code></pre><p>If the directory already exists, choose another name. <code>&gt;</code> overwrites an existing README, so use a new directory. <code>git add</code> stages only the named file; <code>commit</code> records a snapshot. Before adding files, check they contain no passwords or private data. The example uses a temporary fictional identity for this commit only.</p><h2>A branch and a remote</h2><pre><code>git switch -c practice
+git status
+git switch -
+git remote -v</code></pre><p><code>git switch -</code> returns to the previous branch; the initial branch may be <code>main</code> or <code>master</code>. A new repository usually has no remote, so <code>git remote -v</code> can be empty. Only after creating and connecting your own GitHub repository and configuring access should you use <code>git fetch</code>, <code>git pull</code> and <code>git push</code> according to its instructions.</p>
+</section>
+</div>

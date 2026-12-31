@@ -18,7 +18,7 @@
     <li><a href="/academy/admin/preview/3">Vim</a><a href="/academy/admin/preview/assessment/3" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/4">tmux</a><a href="/academy/admin/preview/assessment/4" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/5">Lynx</a><a href="/academy/admin/preview/assessment/5" data-i18n="admin_assessment_short">Upitnik</a></li>
-    <li><a href="/academy/admin/preview/6">Apache</a><a href="/academy/admin/preview/assessment/6" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/6">Server</a><a href="/academy/admin/preview/assessment/6" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/7" data-i18n="database_name">MariaDB i MySQL</a><a href="/academy/admin/preview/assessment/7" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/8">Perl</a><a href="/academy/admin/preview/assessment/8" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/9">CPAN</a><a href="/academy/admin/preview/assessment/9" data-i18n="admin_assessment_short">Upitnik</a></li>

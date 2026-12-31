@@ -1,41 +1,10 @@
-<section class="academy-lesson" lang="bs">
-<!-- Main jumbotron for a primary marketing message or call to action -->
-<div class="jumbotron">
-<h1>Web Server</h1>
-<h2 class="featured-subtitle">HTTP</h2>
-<p>Trenutno na nasem Operativnom Sistemu Slackware Linux distribuciji koju koristimo nalazi se Apache</p>
-<p>Web-Server</p>
-<p>Kojeg mozemo pokrenuti uz malo muke</p>
-<p>Sta je ustvari Apache???</p>
-<p>Ako koristite 10.2 verziju, tada kucate</p>
-<p>cd /</p>
-<p>Zatim: vim /etc/apache/httpd.conf</p>
-<p>Ako koristite 14.1</p>
-<p>cd /</p>
-<p>Utipkajte: vim /etc/httpd/httpd.conf</p>
-<p>Sad sa J i K gore dole malo pogledajte sta se nalazi tu</p>
-<p>Posto je objasnjenje za 14</p>
-<p>Umjesto /etc/rc.d/rc.httpd</p>
-<p>10.2 korisnici MOZDA  ce morati pogledati u drugom folderu, MOZDA</p>
-<p>Uglavnom za 14.1 Server se starta iz /usr/sbin/apachectl -k start</p>
-<p>A restart pod (sudo) user root /etc/rc.d/rc.httpd restart</p>
-<p>Malo se zezajte i ovako ovo nije nasa glavna tema</p>
-</div>
-
-<!-- /container -->
-<div class="col-md-4">
-<h2>Apache</h2>
-<p>
-             Naj bitnije je da vidite
-             It Work's? A ispod kada
-             kliknete je kolko-tolko objasnjeno.
-             
-             </p>
-<p><a class="btn btn-default" href="https://www.unixmen.com/easy-steps-to-setup-lamp-in-slackware-14-0/" role="button">Web Server »</a></p>
-<li>MySQL<a>
-</a></li>
-
-</div>
-
-
+<div lang="bs" data-lesson-language="bs">
+<section class="academy-lesson">
+<h1>Server</h1><p>Web server prima HTTP zahtjeve i vraća stranice ili druge odgovore. Apache HTTP Server i NGINX su dva različita web servera. Izaberite vodič. Za vježbu pokrenite samo jedan na portu 80; oba ne mogu istovremeno koristiti istu IP adresu i port.</p><ul><li><a href="/academy/admin/preview/6/apache">Apache</a></li><li><a href="/academy/admin/preview/6/nginx">NGINX</a></li></ul>
 </section>
+</div>
+<div lang="en" data-lesson-language="en" hidden>
+<section class="academy-lesson">
+<h1>Server</h1><p>A web server receives HTTP requests and returns pages or other responses. Apache HTTP Server and NGINX are different web servers. Choose a guide. For this exercise run only one on port 80; both cannot listen on the same IP address and port at once.</p><ul><li><a href="/academy/admin/preview/6/apache">Apache</a></li><li><a href="/academy/admin/preview/6/nginx">NGINX</a></li></ul>
+</section>
+</div>

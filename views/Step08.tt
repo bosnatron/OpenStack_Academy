@@ -1,19 +1,26 @@
-<section class="academy-lesson" lang="bs">
-<div class="academy"><article class="lesson"><p>Perl Academy · Lekcija 8</p><h1>Dancer2 – web aplikacije u Perlu</h1><p><strong>Dancer2</strong> je Perl okvir za izradu web aplikacija. Omogućava da jednostavno povežeš URL adresu s Perl kodom koji priprema odgovor.</p><h2>Osnovna aplikacija</h2><p>Instalacija (ako koristiš <code>cpanm</code>):</p><pre><code>cpanm Dancer2</code></pre><p>Sačuvaj ovaj kod u datoteku <code>app.pl</code>:</p><pre><code>use strict;
+<div lang="bs" data-lesson-language="bs">
+<section class="academy-lesson">
+<h1>Dancer2 — web aplikacije u Perlu</h1><p>Dancer2 povezuje web adrese s Perl kodom. Ako modul nije dostupan, koristite svoj već podešeni CPAN klijent da instalirate <code>Dancer2</code> i njegove zavisnosti. Za ovu vježbu koristimo samo lokalni računar.</p><h2>Prva aplikacija</h2><p>Sačuvajte kao <code>app.pl</code> u posebnom direktoriju za vježbu:</p><pre><code>use strict;
 use warnings;
 use Dancer2;
 
-get '/' =&gt; sub {
-    return 'Dobro došli u Akademiju!';
-};
-
-get '/pozdrav/:ime' =&gt; sub {
-    my $ime = route_parameters-&gt;get('ime');
-    return "Zdravo, $ime!";
-};
-
-start;</code></pre><p>Pokreni aplikaciju:</p><pre><code>perl app.pl</code></pre><p>Otvori adresu koju server prikaže u Terminalu. Ruta <code>/</code> prikazuje početnu poruku, a <code>/pozdrav/Amina</code> koristi vrijednost iz URL-a.</p><h2>GET i POST</h2><p><code>GET</code> se obično koristi za prikaz podataka, a <code>POST</code> za slanje podataka iz obrasca.</p><pre><code>post '/poruka' =&gt; sub {
-    my $tekst = body_parameters-&gt;get('tekst') // '';
-    return "Primljena poruka: $tekst";
-};</code></pre><p>Za stvarne aplikacije potrebno je provjeravati ulazne podatke, voditi računa o sigurnosti i pravilno prikazivati korisnički tekst u HTML-u. <strong>Vježba:</strong> dodaj rutu <code>/o-nama</code> koja prikazuje kratku poruku o tvojoj aplikaciji.</p><nav aria-label="Ostale lekcije" class="links"><a href="/Step06">Perl</a><a href="/Step07">CPAN</a><a aria-current="page" href="/Step08">Dancer2</a><a href="/Step09">Git i GitHub</a></nav></article></div>
+set host =&gt; &#x27;127.0.0.1&#x27;;
+set port =&gt; 5010;
+get &#x27;/&#x27; =&gt; sub { return &#x27;Dobrodosli u Perl Academy!&#x27;; };
+get &#x27;/pozdrav&#x27; =&gt; sub { return &#x27;Zdravo!&#x27;; };
+dance;</code></pre><p>Pokrenite <code>perl app.pl</code>. Otvorite <code>http://127.0.0.1:5010/</code> ili <code>http://127.0.0.1:5010/pozdrav</code> na istom računaru. Ako je port zauzet, odaberite drugi slobodan port u skripti i ponovo je pokrenite. <kbd>Ctrl+C</kbd> zaustavlja server.</p><h2>Zahtjevi</h2><p><code>GET</code> se obično koristi za dohvat, a <code>POST</code> za slanje podataka. Ovo je samo lokalna demonstracija. Prije objavljivanja aplikacije potrebno je provjeravati ulaz, sigurno prikazivati tekst i podesiti zaštitu zahtjeva i sesija. Vježba: dodajte statičku rutu <code>/o-nama</code>.</p>
 </section>
+</div>
+<div lang="en" data-lesson-language="en" hidden>
+<section class="academy-lesson">
+<h1>Dancer2 — Perl web applications</h1><p>Dancer2 connects web addresses to Perl code. If the module is missing, use your existing configured CPAN client to install <code>Dancer2</code> and its dependencies. This exercise runs only on the local computer.</p><h2>First application</h2><p>Save as <code>app.pl</code> in a separate practice directory:</p><pre><code>use strict;
+use warnings;
+use Dancer2;
+
+set host =&gt; &#x27;127.0.0.1&#x27;;
+set port =&gt; 5010;
+get &#x27;/&#x27; =&gt; sub { return &#x27;Welcome to Perl Academy!&#x27;; };
+get &#x27;/hello&#x27; =&gt; sub { return &#x27;Hello!&#x27;; };
+dance;</code></pre><p>Run <code>perl app.pl</code>. Open <code>http://127.0.0.1:5010/</code> or <code>http://127.0.0.1:5010/hello</code> on the same computer. If the port is occupied, choose another free port in the script and restart it. <kbd>Ctrl+C</kbd> stops the server.</p><h2>Requests</h2><p><code>GET</code> is generally used to retrieve data, and <code>POST</code> to submit it. This is a local demonstration only. Before publishing an application, validate input, render user text safely and configure request and session protections. Exercise: add a static <code>/about</code> route.</p>
+</section>
+</div>

@@ -1,28 +1,54 @@
-<section class="academy-lesson" lang="bs">
-<div class="academy"><article class="lesson"><p>Perl Academy · Lekcija 6</p><h1>Perl – osnove</h1><p>Perl je programski jezik pogodan za automatizaciju, obradu teksta, rad s datotekama i web aplikacije. Programi se obično čuvaju u datotekama s nastavkom <code>.pl</code>.</p><h2>Prvi koraci</h2><pre><code>perl -v
-perl -e 'print "Vozdra raja!\n";'
-perl -c program.pl
-perl program.pl</code></pre><p>Opcija <code>-v</code> prikazuje verziju, <code>-e</code> izvršava kratki kod, a <code>-c</code> provjerava sintaksu bez pokretanja programa.</p><h2>Varijable i strukture podataka</h2><pre><code>use strict;
+<div lang="bs" data-lesson-language="bs">
+<section class="academy-lesson">
+<h1>Perl — osnove</h1><p>Perl je programski jezik za obradu teksta, automatizaciju i web aplikacije. U terminalu provjerite verziju i pokrenite kratki primjer:</p><pre><code>perl -v
+perl -e &#x27;print &quot;Zdravo!\n&quot;;&#x27;</code></pre><h2>Prvi program</h2><p>U direktoriju za vježbu napravite datoteku <code>pozdrav.pl</code> pomoću Vima i upišite:</p><pre><code>use strict;
 use warnings;
-use feature 'say';
+use feature &#x27;say&#x27;;
 
-my $ime = 'Amina';              # Skalar
-my @jezici = ('Perl', 'SQL');   # Array
-my %ocjene = (Perl =&gt; 5);       # Hash
-
-say "Zdravo, $ime";
+my $ime = &#x27;Amina&#x27;;
+my @jezici = (&#x27;Perl&#x27;, &#x27;SQL&#x27;);
+my %ocjene = (Perl =&gt; 5);
+say &quot;Zdravo, $ime!&quot;;
 for my $jezik (@jezici) {
     say $jezik;
 }
-say $ocjene{Perl};</code></pre><h2>Potprogrami i datoteke</h2><pre><code>sub pozdrav {
+say $ocjene{Perl};</code></pre><p>Sačuvajte datoteku i vratite se u terminal. Pokrenite:</p><pre><code>perl -c pozdrav.pl
+perl pozdrav.pl</code></pre><p><code>-c</code> provjerava sintaksu; tokom prevođenja ipak se mogu izvršiti blokovi poput <code>BEGIN</code>, pa provjeravajte samo kod kojem vjerujete. Zatim druga komanda pokreće program. <code>$ime</code> je skalar, <code>@jezici</code> lista vrijednosti, a <code>%ocjene</code> hash parova ključ–vrijednost.</p><h2>Potprogram i čitanje datoteke</h2><p>Prvo napravite običnu tekstualnu datoteku <code>podaci.txt</code> u istom direktoriju. U zasebnu Perl skriptu unesite:</p><pre><code>use strict;
+use warnings;
+sub pozdrav {
     my ($ime) = @_;
-    return "Zdravo, $ime!";
+    return &quot;Zdravo, $ime!&quot;;
 }
-say pozdrav('Tarik');
-
-open my $fh, '&lt;', 'podaci.txt' or die $!;
-while (my $red = &lt;$fh&gt;) {
-    print $red;
-}
-close $fh;</code></pre><p>Za početak koristi <code>strict</code> i <code>warnings</code> u svakoj skripti. <strong>Vježba:</strong> napiši program koji ispisuje tvoje ime, tri omiljena jezika i sadržaj jedne tekstualne datoteke.</p><nav aria-label="Ostale lekcije" class="links"><a aria-current="page" href="/Step06">Perl</a><a href="/Step07">CPAN</a><a href="/Step08">Dancer2</a><a href="/Step09">Git i GitHub</a></nav></article></div>
+print pozdrav(&#x27;Tarik&#x27;), &quot;\n&quot;;
+open my $fh, &#x27;&lt;&#x27;, &#x27;podaci.txt&#x27; or die $!;
+while (my $red = &lt;$fh&gt;) { print $red; }
+close $fh or die $!;</code></pre><p>Otvaranje s <code>&lt;</code> čita datoteku; <code>die</code> prijavljuje grešku ako otvaranje ili zatvaranje ne uspije. Vježba: promijenite ime i dodajte još jedan jezik u listu.</p>
 </section>
+</div>
+<div lang="en" data-lesson-language="en" hidden>
+<section class="academy-lesson">
+<h1>Perl — basics</h1><p>Perl is a programming language for text processing, automation and web applications. Check the version and run a short example in the terminal:</p><pre><code>perl -v
+perl -e &#x27;print &quot;Hello!\n&quot;;&#x27;</code></pre><h2>Your first program</h2><p>In your practice directory, create <code>hello.pl</code> using Vim and enter:</p><pre><code>use strict;
+use warnings;
+use feature &#x27;say&#x27;;
+
+my $name = &#x27;Amina&#x27;;
+my @languages = (&#x27;Perl&#x27;, &#x27;SQL&#x27;);
+my %scores = (Perl =&gt; 5);
+say &quot;Hello, $name!&quot;;
+for my $language (@languages) {
+    say $language;
+}
+say $scores{Perl};</code></pre><p>Save the file and return to the terminal. Run:</p><pre><code>perl -c hello.pl
+perl hello.pl</code></pre><p><code>-c</code> checks syntax; compile-time blocks such as <code>BEGIN</code> can still execute, so check only code you trust. The second command runs the program. <code>$name</code> is a scalar, <code>@languages</code> is an array, and <code>%scores</code> is a hash of key–value pairs.</p><h2>Subroutine and file input</h2><p>First create a plain text file <code>data.txt</code> in the same directory. In a separate Perl script enter:</p><pre><code>use strict;
+use warnings;
+sub greet {
+    my ($name) = @_;
+    return &quot;Hello, $name!&quot;;
+}
+print greet(&#x27;Tarik&#x27;), &quot;\n&quot;;
+open my $fh, &#x27;&lt;&#x27;, &#x27;data.txt&#x27; or die $!;
+while (my $line = &lt;$fh&gt;) { print $line; }
+close $fh or die $!;</code></pre><p>Opening with <code>&lt;</code> reads the file; <code>die</code> reports an error if opening or closing fails. Exercise: change the name and add another language to the array.</p>
+</section>
+</div>

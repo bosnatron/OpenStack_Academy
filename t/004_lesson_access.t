@@ -23,7 +23,7 @@ test_psgi app => $app, client => sub {
     like($index->content, qr{class="academy-nav-button lesson-next" href="/Step01"}, 'homepage Next opens Linux installation');
     my @locks = $index->content =~ /class="lesson-locked"/g;
     is(scalar @locks, 10, 'ten lessons are visibly locked');
-    like($index->content, qr{<strong>Vim</strong>.*?<strong>tmux</strong>.*?<strong>Lynx</strong>.*?<strong>Apache</strong>}s, 'tmux and Lynx follow Vim as separate locked cards');
+    like($index->content, qr{<strong>Vim</strong>.*?<strong>tmux</strong>.*?<strong>Lynx</strong>.*?<strong>Server</strong>}s, 'tmux and Lynx follow Vim as separate locked cards');
     unlike($index->content, qr{href="[^"]*(?:tmux|lynx)[^"]*"}i, 'new locked cards have no links');
     unlike($index->content, qr{href="/Step0[2-9]"}, 'locked lessons are not links');
     my $first = $cb->(GET '/Step01', Cookie => $cookie);

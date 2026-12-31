@@ -46,8 +46,9 @@ with sync_playwright() as pw:
         assert page.get_by_text('Fictional question', exact=True).is_visible()
         assert page.get_by_text('Fiktivno pitanje', exact=True).is_hidden()
         page.goto(base + '/academy/admin/preview/4', wait_until='domcontentloaded')
-        assert page.get_by_role('heading', name='tmux').is_visible()
-        assert page.get_by_text('This lesson is being prepared.', exact=True).is_visible()
+        assert page.get_by_role('heading', name='tmux — terminal sessions').is_visible()
+        assert page.get_by_text('This lesson is being prepared.', exact=True).count() == 0
+        assert page.get_by_text('tmux new -s study', exact=False).is_visible()
         page.locator('#academy-logout-form button').click()
         page.wait_for_url(base + '/academy/admin/sign-in')
         assert context.request.get(base + '/academy/admin', max_redirects=0).status == 403

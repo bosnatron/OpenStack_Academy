@@ -36,7 +36,7 @@
     <li><a href="/academy/admin/preview/3"><strong>Vim</strong><span data-i18n="vim_desc">Efikasno uređujte tekst</span></a></li>
     <li><a href="/academy/admin/preview/4"><strong>tmux</strong><span data-i18n="tmux_desc">Radite s terminalskim sesijama</span></a></li>
     <li><a href="/academy/admin/preview/5"><strong>Lynx</strong><span data-i18n="lynx_desc">Pregledajte web u terminalu</span></a></li>
-    <li><a href="/academy/admin/preview/6"><strong>Apache</strong><span data-i18n="apache_desc">Upoznajte web servere</span></a></li>
+    <li><a href="/academy/admin/preview/6"><strong>Server</strong><span data-i18n="apache_desc">Upoznajte web servere</span></a></li>
     <li><a href="/academy/admin/preview/7"><strong data-i18n="database_name">MariaDB i MySQL</strong><span data-i18n="database_desc">Istražite relacijske baze podataka</span></a></li>
     <li><a href="/academy/admin/preview/8"><strong>Perl</strong><span data-i18n="perl_desc">Naučite moćan programski jezik</span></a></li>
     <li><a href="/academy/admin/preview/9"><strong>CPAN</strong><span data-i18n="cpan_desc">Otkrijte ekosistem Perl modula</span></a></li>
@@ -48,7 +48,7 @@
     <li><div class="lesson-locked"><strong>Vim</strong><span data-i18n="vim_desc">Efikasno uređujte tekst</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
     <li><div class="lesson-locked"><strong>tmux</strong><span data-i18n="tmux_desc">Radite s terminalskim sesijama</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
     <li><div class="lesson-locked"><strong>Lynx</strong><span data-i18n="lynx_desc">Pregledajte web u terminalu</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
-    <li><div class="lesson-locked"><strong>Apache</strong><span data-i18n="apache_desc">Upoznajte web servere</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
+    <li><div class="lesson-locked"><strong>Server</strong><span data-i18n="apache_desc">Upoznajte web servere</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
     <li><div class="lesson-locked"><strong data-i18n="database_name">MariaDB i MySQL</strong><span data-i18n="database_desc">Istražite relacijske baze podataka</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
     <li><div class="lesson-locked"><strong>Perl</strong><span data-i18n="perl_desc">Naučite moćan programski jezik</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>
     <li><div class="lesson-locked"><strong>CPAN</strong><span data-i18n="cpan_desc">Otkrijte ekosistem Perl modula</span><span class="lesson-lock-status" data-i18n="locked">Zaključano</span></div></li>

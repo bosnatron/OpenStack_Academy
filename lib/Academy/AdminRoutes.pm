@@ -107,14 +107,21 @@ sub install {
         unless (exists $pages{$distribution}) {status 404;return 'Preview unavailable'}
         return template $pages{$distribution},{admin_access=>1,admin_authenticated=>1,linux_choice=>1,previous_page=>'/academy/admin/preview/1'};
     };
+    get '/academy/admin/preview/6/:server' => sub {
+        unless ($preview_allowed->()) {status 403;return 'Access unavailable'}
+        my $server=route_parameters->get('server');
+        my %pages=(apache=>'ApacheGuide',nginx=>'NginxGuide');
+        unless (defined($server) && exists $pages{$server}) {status 404;return 'Preview unavailable'}
+        return template $pages{$server},{admin_access=>1,admin_authenticated=>1,admin_preview=>1,previous_page=>'/academy/admin/preview/6'};
+    };
     get '/academy/admin/preview/:position' => sub {
         unless ($preview_allowed->()) {status 403;return 'Access unavailable'}
         my $position=route_parameters->get('position');
-        my %pages=(1=>'LinuxChoice',2=>'Step02',3=>'Step03',6=>'Step04',7=>'Step05',8=>'Step06',9=>'Step07',10=>'Step08',11=>'Step09');
-        return template 'AcademyPreviewPlaceholder',{admin_access=>1,admin_authenticated=>1,preview_name=>$position==4 ? 'tmux' : 'Lynx',previous_page=>'/academy/admin'}
-          if defined($position) && ($position eq '4' || $position eq '5');
+        my %pages=(1=>'LinuxChoice',2=>'Step02',3=>'Step03',4=>'TmuxGuide',5=>'LynxGuide',6=>'Step04',7=>'Step05',8=>'Step06',9=>'Step07',10=>'Step08',11=>'Step09');
         unless (defined($position) && exists $pages{$position}) {status 404;return 'Preview unavailable'}
-        return template $pages{$position},{admin_access=>1,admin_authenticated=>1,admin_preview=>1,linux_choice=>$position eq '1' ? 1 : 0,previous_page=>'/academy/admin'};
+        my $previous=$position > 1 ? '/academy/admin/preview/'.($position-1) : '/academy/admin';
+        my $next=$position < 11 ? '/academy/admin/preview/'.($position+1) : undef;
+        return template $pages{$position},{admin_access=>1,admin_authenticated=>1,admin_preview=>1,linux_choice=>$position eq '1' ? 1 : 0,previous_page=>$previous,next_page=>$next};
     };
     return 1;
 }

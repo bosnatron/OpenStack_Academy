@@ -248,6 +248,7 @@ sub ordinary_req {my ($req)=@_;$ordinary_jar->add_cookie_header($req);my $r=$tes
 my $ordinary_start=ordinary_req(GET 'http://localhost/');my ($ordinary_token)=$ordinary_start->content =~ /<meta name="csrf-token" content="([^"]+)"/;
 is(ordinary_req(POST 'http://localhost/academy/api/admin/login','X-CSRF-Token'=>$ordinary_token,Content=>[username=>'fictional-ordinary',password=>'fixture-ordinary-password'])->code,200,'ordinary administrator signs in');
 is(ordinary_req(GET 'http://localhost/academy/admin/preview/2')->code,403,'ordinary administrator cannot use CEO lesson preview');
+for my $server (qw(apache nginx)) {is(ordinary_req(GET "http://localhost/academy/admin/preview/6/$server")->code,403,"active ordinary administrator cannot preview $server");}
 is(ordinary_req(GET 'http://localhost/academy/api/ceo-dashboard')->code,403,'ordinary administrator cannot reveal CEO navigation on static pages');
 my $ordinary_home=ordinary_req(GET 'http://localhost/');like($ordinary_home->content,qr/id="academy-chess-gate"/,'ordinary administrator does not bypass chess');
 is(ordinary_req(POST 'http://localhost/api/chess/unlock','Content-Type'=>'application/json','X-CSRF-Token'=>$ordinary_token,Content=>$payload)->code,200,'ordinary administrator may solve chess');
@@ -327,8 +328,20 @@ is(admin_req(GET 'http://localhost/academy/admin/preview/1')->code,200,'administ
 is(admin_req(GET 'http://localhost/academy/admin/preview/1/slackware')->code,200,'administrator can preview the Slackware guide');
 is(admin_req(GET 'http://localhost/academy/admin/preview/1/debian')->code,200,'administrator can preview the Debian guide');
 is(admin_req(GET 'http://localhost/academy/admin/preview/2')->code,200,'administrator previews later lesson without unlocking it');
-is(admin_req(GET 'http://localhost/academy/admin/preview/4')->code,200,'administrator can see the tmux placeholder');
-is(admin_req(GET 'http://localhost/academy/admin/preview/5')->code,200,'administrator can see the Lynx placeholder');
+is(admin_req(GET 'http://localhost/academy/admin/preview/4')->code,200,'administrator can see the tmux guide');
+is(admin_req(GET 'http://localhost/academy/admin/preview/5')->code,200,'administrator can see the Lynx guide');
+my $server_choices=admin_req(GET 'http://localhost/academy/admin/preview/6');
+like($server_choices->content,qr!href="/academy/admin/preview/6/apache"!,'server lesson links Apache');
+like($server_choices->content,qr!href="/academy/admin/preview/6/nginx"!,'server lesson links NGINX');
+for my $server (qw(apache nginx)) {
+    my $guide=admin_req(GET "http://localhost/academy/admin/preview/6/$server");
+    is($guide->code,200,"CEO can open $server guide");
+    like($guide->content,qr/data-lesson-language="bs"/,"$server has Bosnian lesson content");
+    like($guide->content,qr/data-lesson-language="en"/,"$server has English lesson content");
+    is(send_req(GET "http://localhost/academy/admin/preview/6/$server")->code,403,"learner cannot open $server preview");
+    is(ordinary_req(GET "http://localhost/academy/admin/preview/6/$server")->code,403,"ordinary administrator cannot open $server preview");
+}
+is(admin_req(GET 'http://localhost/academy/admin/preview/6/unknown')->code,404,'unknown server guide is rejected');
 is(admin_req(GET 'http://localhost/academy/admin/preview/11')->code,200,'administrator can preview the last existing lesson');
 my $q=$db->prepare(q{INSERT INTO assessment_questions(lesson_id,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice,approved) VALUES(1,?,?,?,?,?,?,?,?,?,?,2,0)});
 $q->execute('Fiktivno pitanje','Fictional question <script>fictional</script>','a','a','b','b','c','c','d','d');

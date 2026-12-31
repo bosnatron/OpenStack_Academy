@@ -1,13 +1,22 @@
-<section class="academy-lesson" lang="bs">
-<div class="academy"><article class="lesson"><p>Perl Academy · Lekcija 7</p><h1>CPAN – Perl moduli</h1><p><strong>CPAN</strong> (Comprehensive Perl Archive Network) je velika zbirka Perl modula. Modul je gotova biblioteka koju možeš koristiti umjesto da sve pišeš od početka.</p><h2>Pretraživanje i instalacija</h2><p>Module možeš pronaći na <a href="https://metacpan.org/">MetaCPAN-u</a>. U Terminalu možeš koristiti standardni CPAN klijent:</p><pre><code>cpan App::cpanminus
-cpan JSON::PP</code></pre><p>Ako je <code>cpanm</code> instaliran, instalacija je kraća:</p><pre><code>cpanm Try::Tiny
-perl -MTry::Tiny -e 'print "Modul je dostupan\n"'</code></pre><p>Na nekim računarima potrebne su dodatne dozvole ili lokalna Perl instalacija. Nemoj nasumično koristiti <code>sudo</code>.</p><h2>Korištenje modula</h2><pre><code>use strict;
+<div lang="bs" data-lesson-language="bs">
+<section class="academy-lesson">
+<h1>CPAN — Perl moduli</h1><p>CPAN je zbirka Perl distribucija; modul je Perl kod koji možete ponovo koristiti. Opise, verzije i dokumentaciju možete pregledati na <a href="https://metacpan.org/">MetaCPAN-u</a>. Instalirajte samo kod iz izvora kojem vjerujete.</p><h2>Provjerite modul</h2><pre><code>perl -MJSON::PP -e &#x27;print &quot;JSON::PP je dostupan\n&quot;&#x27;</code></pre><p>Ako nedostaje, standardni CPAN klijent može ga instalirati komandom <code>cpan JSON::PP</code>. Pri prvom korištenju CPAN može tražiti podešavanje. Odredište i potrebne dozvole zavise od vašeg Perla i postojeće konfiguracije; nemojte nasumično koristiti <code>sudo</code>. Po potrebi se obratite administratoru ili koristite već podešenu korisničku Perl biblioteku.</p><h2>Korištenje</h2><p>Sačuvajte kao <code>json-vjezba.pl</code>:</p><pre><code>use strict;
 use warnings;
 use JSON::PP qw(encode_json decode_json);
-
-my $tekst = encode_json({ ime =&gt; 'Amina', bodovi =&gt; 10 });
-print "$tekst\n";
-
-my $podaci = decode_json($tekst);
-print "$podaci-&gt;{ime}\n";</code></pre><p><code>use</code> učitava modul, a <code>qw(...)</code> navodi funkcije koje uvozimo. <strong>Vježba:</strong> pronađi jedan modul na MetaCPAN-u, pročitaj njegov opis i napiši mali primjer upotrebe.</p><nav aria-label="Ostale lekcije" class="links"><a href="/Step06">Perl</a><a aria-current="page" href="/Step07">CPAN</a><a href="/Step08">Dancer2</a><a href="/Step09">Git i GitHub</a></nav></article></div>
+my $json = encode_json({ ime =&gt; &#x27;Amina&#x27;, bodovi =&gt; 10 });
+print &quot;$json\n&quot;;
+my $podaci = decode_json($json);
+print $podaci-&gt;{ime}, &quot;\n&quot;;</code></pre><p>Pokrenite <code>perl json-vjezba.pl</code>. <code>use</code> učitava modul, a <code>qw(...)</code> navodi funkcije za uvoz. Vježba: pročitajte dokumentaciju jednog modula prije instalacije.</p>
 </section>
+</div>
+<div lang="en" data-lesson-language="en" hidden>
+<section class="academy-lesson">
+<h1>CPAN — Perl modules</h1><p>CPAN is a collection of Perl distributions; a module is reusable Perl code. Browse descriptions, versions and documentation on <a href="https://metacpan.org/">MetaCPAN</a>. Install only code from sources you trust.</p><h2>Check a module</h2><pre><code>perl -MJSON::PP -e &#x27;print &quot;JSON::PP is available\n&quot;&#x27;</code></pre><p>If it is missing, the standard CPAN client can install it with <code>cpan JSON::PP</code>. CPAN may ask for configuration on first use. The destination and permissions depend on your Perl and existing setup; do not use <code>sudo</code> at random. Ask an administrator if needed or use an already configured user Perl library.</p><h2>Use the module</h2><p>Save as <code>json-practice.pl</code>:</p><pre><code>use strict;
+use warnings;
+use JSON::PP qw(encode_json decode_json);
+my $json = encode_json({ name =&gt; &#x27;Amina&#x27;, points =&gt; 10 });
+print &quot;$json\n&quot;;
+my $data = decode_json($json);
+print $data-&gt;{name}, &quot;\n&quot;;</code></pre><p>Run <code>perl json-practice.pl</code>. <code>use</code> loads the module and <code>qw(...)</code> lists functions to import. Exercise: read a module’s documentation before installing it.</p>
+</section>
+</div>

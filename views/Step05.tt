@@ -1,74 +1,22 @@
-<section class="academy-lesson" lang="bs">
-<!-- Bootstrap core CSS -->
-<!-- Custom styles for this template -->
-
-
-
-
-<p>
-<a class="btn btn-primary btn-lg" href="http://www.jarrodoberto.com/articles/2011/08/useful-mysql-command-line-basics" role="button">MySQL</a>
-</p>
-
-<!-- Main jumbotron for a primary marketing message or call to action -->
-<div class="jumbotron">
-<h1>MySQL</h1>
-<h2 class="featured-subtitle">Baza podataka</h2>
-</div>
-<div class="container">
-<h2>Uvod</h2>
-<p>Sada cemo da pokusamo pokrenuti MySQL</p>
-<p>Dole ispod je nekoliko koraka koje treba da predjemo</p>
-<h4>Samo imajte na umu kada budemo kreirali password, da to nije isti password od root koji trenutno koristimo</h4>
-<p>Znaci neki novi password izmislite i zapisite, to ce da bude password od MySQL root korisnika</p>
-</div>
-<h1>Pokretanje</h1>
-<div class="topic">
-<h2>Prvo</h2>
-<p>Kucajte: su (pa klik Enter)</p>
-<p>Zatim ukucajte password od root i(klik Enter)</p>
-<p>Sledece: cd / (Enter) </p>
-<p>Kucajte ovako: chmod 755 /etc/rc.d/rc.mysqld (Enter)</p>
-</div>
-<div class="topic">
-<h2>Drugo</h2>
-<p>Kucajte: mysql_install_db(Enter)</p>
-<p>Sad bi trebalo nesto da se pokrene i da izlista upustvo za dalje.</p>
-<p>Samo pratite sta se desava na ekranu</p>
-</div>
-<div class="topic">
-<h2>Trece</h2>
-<p>Sledece kucajte:</p>
-<p> usr/share/mysql/mysql.server start
-  <p>Iskreno se nadam da sve ide po planu.........</p>
-<p>Sledece: usr/bin/mysql -u root mysql -p
-</p></p></div>
-<div class="topic">
-<h2>4</h2>
-<p>Trebalo bi da vam trazi password ukucajte(neki) novi prilikom zavrsetka treceg koraka.</p>
-<p>..............</p>
-</div>
-<div class="topic">
-<h2>5</h2>
-<p>Kucajte show databases;(Obavezno na kraju tacka-zarez)</p>
-<p>Sada vidite databaze koje se trenutno nalaze</p>
-</div>
-<div class="topic">
-<h2>6</h2>
-<p>Sledece sto treba da znate da kreiramo i vas user-name za mysql</p>
-<p>Kucajte: CREATE USER 'vas-user'@'localhost' IDENTIFIED BY 'neki-password';(Enter)</p>
-<p>Kucajte: GRANT ALL PRIVILEGES ON * . * TO 'taj-neki-user'@'localhost';(Enter)</p>
-</div>
-
-<!-- /container -->
-<p>Samo da kazem idite gore na vrhu stranice kao i na svakoj od koraka</p>
-<p>imate u plavom kao npr. ovde MySQL i kliknite na to</p>
-<p>Tako da cete tu isto vidjeti neke osnove a na vama je dalje kolko cete da ucite</p>
-<p>Jos nesto ako nekome nije pokrenulo server preko usr/share/mysql/mysql.server start</p>
-<p>Probajte da kucate: etc/rc.d/rc.mysqld start</p>
-<p>Pod tacku 6 sve cete kucate u jednu liniju nemoj te da copy/paste, zato sto</p>
-<p>mora da ukucate svoje ime od korisnika i naravno neki totalno - totalno novi password</p>
-<!-- Bootstrap core JavaScript
-    ================================================== -->
-<!-- Placed at the end of the document so the pages load faster -->
-
+<div lang="bs" data-lesson-language="bs">
+<section class="academy-lesson">
+<h1>MariaDB i MySQL — osnove</h1><p>MariaDB i MySQL su sistemi za upravljanje bazama podataka. Server mora biti instaliran i pokrenut prije spajanja. Ovo je vježba na vlastitom Debian računaru, ne na produkcijskom serveru. Komande za prijavu i instalaciju razlikuju se prema distribuciji i načinu podešavanja.</p><h2>Pokrenite klijent</h2><p>Na Debianu s lokalnom MariaDB instalacijom, administratorska prijava često koristi lokalnu autentifikaciju:</p><pre><code>sudo mariadb</code></pre><p>Unesite lozinku svog Linux korisnika ako je sudo zatraži. Ako prijava ne uspije, provjerite svoju konfiguraciju; ne mijenjajte lozinke ili dozvole naslijepo. MySQL može koristiti drugačiju prijavu, npr. <code>mysql -u korisnik -p</code> za već kreiran račun.</p><h2>Vježba u klijentu</h2><p>Na SQL upitniku unesite sljedeće redove. SQL naredbe završavaju tačkom-zarezom; <code>quit</code> je komanda klijenta za izlaz. Naredba <code>CREATE DATABASE</code> kreira bazu ako ne postoji; birajte jedinstveno ime ako <code>academy_practice</code> već pripada nekom drugom.</p><pre><code>SHOW DATABASES;
+CREATE DATABASE IF NOT EXISTS academy_practice;
+USE academy_practice;
+CREATE TABLE IF NOT EXISTS biljeske (id INT PRIMARY KEY, tekst VARCHAR(100));
+INSERT INTO biljeske (id, tekst) VALUES (1, &#x27;Prva biljeska&#x27;);
+SELECT id, tekst FROM biljeske;
+quit</code></pre><p>Tablica i podaci ostaju na serveru. Ponovni <code>INSERT</code> s istim ID-om prijavit će grešku; koristite drugi broj. Ne dodjeljujte svim korisnicima privilegije nad svim bazama. Ne brišite bazu bez potvrde vlasnika.</p>
 </section>
+</div>
+<div lang="en" data-lesson-language="en" hidden>
+<section class="academy-lesson">
+<h1>MariaDB and MySQL — basics</h1><p>MariaDB and MySQL are database management systems. The server must be installed and running before you connect. Practise on your own Debian computer, not a production server. Installation and login differ by distribution and configuration.</p><h2>Start the client</h2><p>On Debian, a local MariaDB administrator commonly signs in using local authentication:</p><pre><code>sudo mariadb</code></pre><p>Enter your Linux user password if sudo asks. If login fails, check your configuration; do not change passwords or privileges blindly. MySQL may use a different login, such as <code>mysql -u user -p</code> for an existing account.</p><h2>Practise in the client</h2><p>At the SQL prompt, enter these lines. SQL statements end with a semicolon; <code>quit</code> is the client command to exit. The <code>CREATE DATABASE</code> statement creates a database if needed; choose a unique name if <code>academy_practice</code> belongs to someone else.</p><pre><code>SHOW DATABASES;
+CREATE DATABASE IF NOT EXISTS academy_practice;
+USE academy_practice;
+CREATE TABLE IF NOT EXISTS notes (id INT PRIMARY KEY, text VARCHAR(100));
+INSERT INTO notes (id, text) VALUES (1, &#x27;First note&#x27;);
+SELECT id, text FROM notes;
+quit</code></pre><p>The table and data remain on the server. Repeating the <code>INSERT</code> with the same ID reports an error; use another number. Do not grant every user privileges over every database. Do not delete a database without its owner’s confirmation.</p>
+</section>
+</div>
