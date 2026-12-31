@@ -342,6 +342,21 @@ for my $server (qw(apache nginx)) {
     is(ordinary_req(GET "http://localhost/academy/admin/preview/6/$server")->code,403,"ordinary administrator cannot open $server preview");
 }
 is(admin_req(GET 'http://localhost/academy/admin/preview/6/unknown')->code,404,'unknown server guide is rejected');
+my $database_choices=admin_req(GET 'http://localhost/academy/admin/preview/7');
+for my $database (qw(mariadb mysql)) {
+    like($database_choices->content,qr!href="/academy/admin/preview/7/$database"!,"database lesson links $database");
+    my $guide=admin_req(GET "http://localhost/academy/admin/preview/7/$database");
+    is($guide->code,200,"CEO can open $database guide");
+    like($guide->content,qr/data-lesson-language="bs"/,"$database has Bosnian content");
+    like($guide->content,qr/data-lesson-language="en"/,"$database has English content");
+    like($guide->content,qr!class="academy-nav-button lesson-previous" href="/academy/admin/preview/7"!,"$database returns to database choices");
+    is(send_req(GET "http://localhost/academy/admin/preview/7/$database")->code,403,"learner cannot open $database preview");
+    is(ordinary_req(GET "http://localhost/academy/admin/preview/7/$database")->code,403,"ordinary administrator cannot open $database preview");
+    is($test->request(GET "http://localhost/academy/admin/preview/7/$database")->code,403,"anonymous visitor cannot open $database preview");
+}
+like($database_choices->content,qr!href="/academy/admin/preview/6"[^>]*rel="prev"!,'database choices retain previous lesson');
+like($database_choices->content,qr!href="/academy/admin/preview/8"[^>]*rel="next"!,'database choices retain next lesson');
+is(admin_req(GET 'http://localhost/academy/admin/preview/7/unknown')->code,404,'unknown database guide is rejected');
 is(admin_req(GET 'http://localhost/academy/admin/preview/11')->code,200,'administrator can preview the last existing lesson');
 my $q=$db->prepare(q{INSERT INTO assessment_questions(lesson_id,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice,approved) VALUES(1,?,?,?,?,?,?,?,?,?,?,2,0)});
 $q->execute('Fiktivno pitanje','Fictional question <script>fictional</script>','a','a','b','b','c','c','d','d');

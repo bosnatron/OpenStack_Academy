@@ -114,6 +114,13 @@ sub install {
         unless (defined($server) && exists $pages{$server}) {status 404;return 'Preview unavailable'}
         return template $pages{$server},{admin_access=>1,admin_authenticated=>1,admin_preview=>1,previous_page=>'/academy/admin/preview/6'};
     };
+    get '/academy/admin/preview/7/:database' => sub {
+        unless ($preview_allowed->()) {status 403;return 'Access unavailable'}
+        my $database=route_parameters->get('database');
+        my %pages=(mariadb=>'MariaDBGuide',mysql=>'MySQLGuide');
+        unless (defined($database) && exists $pages{$database}) {status 404;return 'Preview unavailable'}
+        return template $pages{$database},{admin_access=>1,admin_authenticated=>1,admin_preview=>1,previous_page=>'/academy/admin/preview/7'};
+    };
     get '/academy/admin/preview/:position' => sub {
         unless ($preview_allowed->()) {status 403;return 'Access unavailable'}
         my $position=route_parameters->get('position');
