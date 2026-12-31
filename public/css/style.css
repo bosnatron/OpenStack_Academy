@@ -85,3 +85,10 @@ nav.links a[aria-current=page] { font-weight: 700; border-color: #ACF2AE; }
 
 /* The chess entrance keeps its original typography and board presentation. */
 .academy-gate { font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height: 1.6; }
+
+/* Lesson 8: static Perl syntax colours; code remains selectable text. */
+.perl-lesson .perl-example code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.perl-lesson .perl-example .perl-tok-k, .perl-lesson .perl-example .perl-tok-kn, .perl-lesson .perl-example .perl-tok-nb { color: #8ddaff; }
+.perl-lesson .perl-example .perl-tok-nv, .perl-lesson .perl-example .perl-tok-vi, .perl-lesson .perl-example .perl-tok-vg { color: #dfbeff; }
+.perl-lesson .perl-example .perl-tok-s, .perl-lesson .perl-example .perl-tok-s1, .perl-lesson .perl-example .perl-tok-s2 { color: #f6d89b; }
+.perl-lesson .perl-example .perl-tok-c, .perl-lesson .perl-example .perl-tok-c1 { color: #accbb1; }
