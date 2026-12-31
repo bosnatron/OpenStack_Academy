@@ -50,6 +50,7 @@ nav.links a[aria-current=page] { font-weight: 700; border-color: #ACF2AE; }
 .academy-nav-button:disabled { color: #A3B8A7; background: #202B22; border-color: #526557; cursor: not-allowed; }
 .academy-auth { max-width: 36rem; }
 .academy-auth-form { display: grid; gap: .65rem; margin: 1.5rem 0; }
+#achievement-submit[hidden] { display: none; }
 .academy-auth-form input, .academy-auth-form textarea, .academy-auth-form select { box-sizing: border-box; width: 100%; padding: .7rem; color: #E8F5EA; background: #101B14; border: 1px solid #618C6B; border-radius: .35rem; font: inherit; }
 .academy-auth-form button { justify-self: start; margin-top: .5rem; }
 .academy-auth-form [role="alert"] { min-height: 1.5em; color: #FFD2BE; }

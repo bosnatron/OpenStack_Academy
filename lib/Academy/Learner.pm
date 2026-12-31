@@ -7,6 +7,7 @@ use Academy::Assessment;
 use Academy::StudyTime;
 use Academy::School;
 use Academy::VirtualTerminal;
+use Academy::Achievements;
 use Academy::Storage qw(learner_admitted require_learner_admitted);
 
 # Internal facade. The caller must load the session from the server-side
@@ -16,7 +17,7 @@ sub new {
     my ($class,%args)=@_;
     my $guard=Academy::SessionGuard->new(%args);
     my $assessment=Academy::Assessment->new(dbh=>$args{dbh});
-    return bless {guard=>$guard,assessment=>$assessment,study_time=>Academy::StudyTime->new(dbh=>$args{dbh}),school=>Academy::School->new(dbh=>$args{dbh}),dbh=>$args{dbh}},$class;
+    return bless {guard=>$guard,assessment=>$assessment,achievements=>Academy::Achievements->new(%args),study_time=>Academy::StudyTime->new(dbh=>$args{dbh}),school=>Academy::School->new(dbh=>$args{dbh}),dbh=>$args{dbh}},$class;
 }
 sub _only {
     my ($args,@allowed)=@_;
@@ -88,6 +89,18 @@ sub answer {
 sub grade {
     my ($self,%args)=@_;_only(\%args,'attempt_id');
     return $self->_run(\%args,sub {return $self->{assessment}->grade(learner_id=>$_[0],attempt_id=>$args{attempt_id})});
+}
+sub achievement_overview {
+    my ($self,%args)=@_;_only(\%args);
+    return $self->_run(\%args,sub {return $self->{achievements}->overview(learner_id=>$_[0])});
+}
+sub reconcile_achievements {
+    my ($self,%args)=@_;_only(\%args);
+    return $self->_run(\%args,sub {return $self->{achievements}->reconcile(learner_id=>$_[0])});
+}
+sub submit_practical {
+    my ($self,%args)=@_;_only(\%args,qw(competency_id class_id submitted_work));
+    return $self->_run(\%args,sub {return $self->{achievements}->submit(learner_id=>$_[0],map {$_=>$args{$_}} qw(competency_id class_id submitted_work))});
 }
 sub redeem_invitation {
     my ($self,%args)=@_;_only(\%args,'token');

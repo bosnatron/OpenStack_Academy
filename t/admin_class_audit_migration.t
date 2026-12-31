@@ -14,7 +14,7 @@ for my $name (@old) {open my $fh,'<:raw',"migrations/$name" or die $!;local $/;m
 $db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1),(2,1)');
 $db->do(q{INSERT INTO academy_classes(id,professor_id,school,city,grade,academic_year,language,course,capacity) VALUES(1,2,'Fictional','Mostar','I-1','2026/2027','bs','Linux',24)});
 $db->do('INSERT INTO academy_admin_class_edit_audit(actor_id,class_id,old_revision,new_revision) VALUES(1,1,1,2)');$db->disconnect;
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),4,'existing database applies four subsequent migrations');
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),5,'existing database applies five subsequent migrations');
 $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});
 my $row=$db->selectrow_hashref('SELECT * FROM academy_admin_class_edit_audit WHERE id=1');
 is($row->{actor_id},1,'existing audit actor is preserved');is($row->{class_id},1,'existing audit class is preserved');

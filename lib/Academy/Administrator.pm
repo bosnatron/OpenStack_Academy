@@ -7,13 +7,26 @@ use Academy::Governance;
 use Academy::TeachingMaterials;
 use Academy::CourseSetup;
 use Academy::AdminInventory;
+use Academy::Achievements;
 use Academy::Storage qw(require_ceo_admin);
 
 # Internal boundary only. No provisioning or administrator registration exists.
 sub new {
     my ($class,%args)=@_;
-    return bless {dbh=>$args{dbh},ceo_account_id=>$args{ceo_account_id},guard=>Academy::SessionGuard->new(%args),governance=>Academy::Governance->new(dbh=>$args{dbh},ceo_account_id=>$args{ceo_account_id}),materials=>Academy::TeachingMaterials->new(dbh=>$args{dbh}),course=>Academy::CourseSetup->new(dbh=>$args{dbh}),inventory=>Academy::AdminInventory->new(dbh=>$args{dbh},ceo_account_id=>$args{ceo_account_id})},$class;
+    return bless {dbh=>$args{dbh},ceo_account_id=>$args{ceo_account_id},guard=>Academy::SessionGuard->new(%args),governance=>Academy::Governance->new(dbh=>$args{dbh},ceo_account_id=>$args{ceo_account_id}),materials=>Academy::TeachingMaterials->new(dbh=>$args{dbh}),achievements=>Academy::Achievements->new(%args),course=>Academy::CourseSetup->new(dbh=>$args{dbh}),inventory=>Academy::AdminInventory->new(dbh=>$args{dbh},ceo_account_id=>$args{ceo_account_id})},$class;
 }
+sub _rubric_run {
+    my ($self,$method,$args,@fields)=@_;my %allowed=map {$_=>1} ('session',@fields);
+    croak 'invalid request' if grep {!$allowed{$_}} keys %$args;
+    return $self->{guard}->perform(session=>$args->{session},role=>'administrator',action=>sub {
+        my ($ctx)=@_;return {data=>$self->{achievements}->$method(administrator_id=>$ctx->{account_id},map {$_=>$args->{$_}} @fields),last_seen=>$ctx->{last_seen}};
+    });
+}
+sub create_rubric {my ($s,%a)=@_;$s->_rubric_run('create_rubric',\%a,qw(competency_id instructions_bs instructions_en))}
+sub update_rubric {my ($s,%a)=@_;$s->_rubric_run('update_rubric',\%a,qw(rubric_id expected_revision instructions_bs instructions_en))}
+sub approve_rubric {my ($s,%a)=@_;$s->_rubric_run('approve_rubric',\%a,qw(rubric_id expected_revision))}
+sub withdraw_rubric {my ($s,%a)=@_;$s->_rubric_run('withdraw_rubric',\%a,qw(rubric_id expected_revision))}
+sub list_rubrics {my ($s,%a)=@_;$s->_rubric_run('admin_rubrics',\%a)}
 sub _run {
     my ($self,$method,$args,@allowed)=@_;
     my %allowed=map {$_=>1} ('session',@allowed);

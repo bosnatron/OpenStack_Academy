@@ -1,0 +1,18 @@
+<section class="academy-lesson" aria-labelledby="achievements-title">
+  <h1 id="achievements-title" data-i18n="achievement_title">Moja dostignuća</h1>
+  <p data-i18n="achievement_explanation">Za svako dostignuće potrebni su položen odobreni upitnik (najmanje 8/10) i praktični rad koji odobri profesor.</p>
+  <p data-i18n="achievement_privacy">Pošaljite samo rad potreban za pregled. Ne šaljite lozinke, tokene ni pristupne kodove.</p>
+  <p data-i18n="achievement_class_note">Za pregled praktičnog rada potrebno je članstvo u razredu potvrđenog profesora.</p>
+  <p id="achievements-status" role="status" aria-live="polite"></p>
+  <h2 data-i18n="achievement_competencies">Vještine i dostignuća</h2><div id="achievement-list"></div>
+  <h2 data-i18n="achievement_medals">Medalje</h2><p data-i18n="achievement_art_note">Prikaz medalja je privremen.</p><div id="medal-list"></div>
+  <form id="achievement-submit" class="academy-auth-form" hidden>
+    <h2 data-i18n="achievement_submit_title">Pošaljite praktični rad</h2>
+    <label for="achievement-choice" data-i18n="achievement_competency">Vještina</label><select id="achievement-choice" name="competency_id" required></select>
+    <label for="achievement-class" data-i18n="professor_select_class">Izaberite razred</label><select id="achievement-class" name="class_id" required></select>
+    <p id="achievement-rubric"></p>
+    <label for="achievement-work" data-i18n="achievement_work">Vaš rad za pregled</label><textarea id="achievement-work" name="submitted_work" maxlength="20000" required></textarea>
+    <button type="submit" class="academy-nav-button" data-i18n="achievement_submit_button">Pošalji profesoru</button>
+  </form>
+</section>
+<script src="/js/academy-achievements.js" defer></script>

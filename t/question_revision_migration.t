@@ -13,7 +13,7 @@ is(scalar(@old),17,'fixture constructs the previous seventeen-migration schema')
 for my $name (@old) {open my $fh,'<:raw',"migrations/$name" or die $!;local $/;my $sql=<$fh>;close $fh;$db->do($sql);$db->do('INSERT INTO academy_schema_migrations(name,sha256) VALUES(?,?)',undef,$name,sha256_hex($sql))}
 $db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1)');$db->do('INSERT INTO academy_learners(id) VALUES(1)');
 $db->do('INSERT INTO academy_lessons(id,position) VALUES(1,1)');$db->do(q{INSERT INTO assessment_attempts(id,learner_id,lesson_id,state) VALUES(1,1,1,'open')});$db->disconnect;
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),9,'existing database applies the nine subsequent migrations');
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),10,'existing database applies the ten subsequent migrations');
 $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
 is($db->selectrow_array('SELECT invalidated FROM assessment_attempts WHERE id=1'),0,'existing open attempt remains valid after migration');
 ok(!eval {$db->do(q{INSERT INTO assessment_attempts(learner_id,lesson_id,state) VALUES(1,1,'open')});1},'live open attempt still prevents duplicate attempt');

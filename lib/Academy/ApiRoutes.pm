@@ -50,6 +50,10 @@ sub install {
         return JSON::PP::encode_json($result->{data});
     };
     get '/academy/api/progress' => sub {$respond->('learner.overview',{})};
+    get '/academy/api/achievements' => sub {$respond->('learner.achievement_overview',{})};
+    get '/academy/api/classes/:class_id/practicals' => sub {
+        $respond->('professor.practical_submissions',{class_id=>route_parameters->get('class_id')});
+    };
     get '/academy/assessment/:lesson_id' => sub {
         response_header 'Cache-Control'=>'no-store';
         my $id=route_parameters->get('lesson_id');my $class=query_parameters->get('class_id');
@@ -62,6 +66,12 @@ sub install {
             status 403;return 'Assessment unavailable';
         }
         return template 'AcademyAssessment',{authenticated=>1,unlocked=>1,lesson_id=>$id,class_id=>$class,previous_page=>'/Step01'};
+    };
+    get '/academy/achievements' => sub {
+        response_header 'Cache-Control'=>'no-store';
+        my $overview=session('academy_unlocked') ? eval {$portal->execute(session->id,'learner.overview',{})} : undef;
+        unless ($overview && ($overview->{data}{admission} // '') ne 'pending') {status 403;return 'Achievements unavailable'}
+        return template 'AcademyAchievements',{authenticated=>1,unlocked=>1,previous_page=>'/'};
     };
     get '/academy/practice' => sub {
         response_header 'Cache-Control'=>'no-store';
@@ -96,6 +106,9 @@ sub install {
         return $respond->($operation,$input);
     };
     post '/academy/api/professor/request' => sub {$mutate->('learner.request_professor',[])};
+    post '/academy/api/achievements/reconcile' => sub {$mutate->('learner.reconcile_achievements',[])};
+    post '/academy/api/achievements/submit' => sub {$mutate->('learner.submit_practical',[qw(competency_id class_id submitted_work)])};
+    post '/academy/api/professor/practicals/review' => sub {$mutate->('professor.review_practical',[qw(submission_id expected_revision decision)])};
     post '/academy/api/classes/create' => sub {
         $mutate->('professor.create_class',[qw(school city grade academic_year language course capacity)]);
     };
@@ -192,7 +205,7 @@ sub administrator_material_detail {
 sub administrator_operation {
     my ($class,$session_id,$operation,$input)=@_;
     die 'portal unavailable' unless $active_portal;
-    my %allowed=map {$_=>1} qw(initialize_course set_professor_verification set_administrator_role set_account_active set_independent_admission set_class_active update_class revoke_class_invitation create_question update_question set_question_approval set_lesson_timing set_first_assessment create_material update_material publish_material withdraw_material);
+    my %allowed=map {$_=>1} qw(initialize_course set_professor_verification set_administrator_role set_account_active set_independent_admission set_class_active update_class revoke_class_invitation create_question update_question set_question_approval set_lesson_timing set_first_assessment create_material update_material publish_material withdraw_material create_rubric update_rubric approve_rubric withdraw_rubric list_rubrics);
     die 'operation unavailable' unless defined($operation) && !ref($operation) && $allowed{$operation};
     return $active_portal->execute($session_id,"administrator.$operation",$input);
 }

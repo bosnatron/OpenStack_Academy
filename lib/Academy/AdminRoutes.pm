@@ -45,6 +45,13 @@ sub install {
         unless ($result) {status 403;return JSON::PP::encode_json({error=>'material unavailable'})}
         return JSON::PP::encode_json($result->{data});
     };
+    get '/academy/api/admin/rubrics' => sub {
+        response_header 'X-Content-Type-Options'=>'nosniff';content_type 'application/json';
+        unless ($preview_allowed->()) {status 403;return JSON::PP::encode_json({error=>'access unavailable'})}
+        my $result=eval {Academy::ApiRoutes->administrator_operation(session->id,'list_rubrics',{})};
+        unless ($result) {status 403;return JSON::PP::encode_json({error=>'rubrics unavailable'})}
+        return JSON::PP::encode_json($result->{data});
+    };
     my @writes=(
       ['/academy/api/admin/course/initialize','initialize_course',[]],
       ['/academy/api/admin/professors/verify','set_professor_verification',[qw(professor_id expected_status expected_generation status)]],
@@ -63,6 +70,10 @@ sub install {
       ['/academy/api/admin/materials/update','update_material',[qw(material_id expected_revision title_bs title_en body_bs body_en)]],
       ['/academy/api/admin/materials/publish','publish_material',[qw(material_id expected_revision)]],
       ['/academy/api/admin/materials/withdraw','withdraw_material',[qw(material_id expected_revision)]],
+      ['/academy/api/admin/rubrics/create','create_rubric',[qw(competency_id instructions_bs instructions_en)]],
+      ['/academy/api/admin/rubrics/update','update_rubric',[qw(rubric_id expected_revision instructions_bs instructions_en)]],
+      ['/academy/api/admin/rubrics/approve','approve_rubric',[qw(rubric_id expected_revision)]],
+      ['/academy/api/admin/rubrics/withdraw','withdraw_rubric',[qw(rubric_id expected_revision)]],
     );
     for my $entry (@writes) {
         my ($path,$operation,$fields)=@$entry;

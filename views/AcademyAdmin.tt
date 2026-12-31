@@ -25,6 +25,18 @@
     <li><a href="/academy/admin/preview/10">Dancer2</a><a href="/academy/admin/preview/assessment/10" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/11" data-i18n="git_name">Git i GitHub</a><a href="/academy/admin/preview/assessment/11" data-i18n="admin_assessment_short">Upitnik</a></li>
   </ol>
+  <section aria-labelledby="rubric-title">
+    <h2 id="rubric-title" data-i18n="achievement_rubrics">Kriteriji za praktične radove</h2>
+    <p data-i18n="achievement_rubrics_note">Dostignuće ostaje zaključano dok upitnik i kriteriji za praktični rad nisu odobreni.</p>
+    <form id="rubric-form" class="academy-auth-form">
+      <label for="rubric-competency" data-i18n="achievement_competency">Vještina</label><select id="rubric-competency" name="competency_id" required></select>
+      <label for="rubric-bs" data-i18n="achievement_rubric_bs">Kriteriji — bosanski</label><textarea id="rubric-bs" name="instructions_bs" maxlength="20000" required></textarea>
+      <label for="rubric-en" data-i18n="achievement_rubric_en">Kriteriji — engleski</label><textarea id="rubric-en" name="instructions_en" maxlength="20000" required></textarea>
+      <button type="submit" class="academy-nav-button" data-i18n="admin_save_draft">Sačuvaj nacrt</button>
+      <button id="rubric-new" type="button" class="academy-nav-button" data-i18n="achievement_new">Novi nacrt</button>
+    </form><p id="rubric-status" role="status" aria-live="polite"></p><div id="rubric-list"></div>
+  </section>
+  <script src="/js/academy-achievement-admin.js" defer></script>
   <% END %>
   <p data-i18n="admin_more_pending">Upravljanje računima, razredima i upitnicima još se priprema.</p>
   <section aria-labelledby="admin-course-title">

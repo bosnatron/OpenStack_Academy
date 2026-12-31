@@ -6,11 +6,12 @@ use Academy::SessionGuard;
 use Academy::School;
 use Academy::ReportExport;
 use Academy::TeachingMaterials;
+use Academy::Achievements;
 
 # Internal boundary. Session data must be obtained from the server-side engine.
 sub new {
     my ($class,%args)=@_;
-    return bless {guard=>Academy::SessionGuard->new(%args),school=>Academy::School->new(dbh=>$args{dbh}),export=>Academy::ReportExport->new(font_path=>$args{font_path}),materials=>Academy::TeachingMaterials->new(dbh=>$args{dbh}),dbh=>$args{dbh}},$class;
+    return bless {guard=>Academy::SessionGuard->new(%args),school=>Academy::School->new(dbh=>$args{dbh}),export=>Academy::ReportExport->new(font_path=>$args{font_path}),materials=>Academy::TeachingMaterials->new(dbh=>$args{dbh}),achievements=>Academy::Achievements->new(%args),dbh=>$args{dbh}},$class;
 }
 sub _run {
     my ($self,$method,$args,@allowed)=@_;
@@ -30,6 +31,19 @@ sub list_invitations {my ($s,%a)=@_;$s->_run('list_invitations',\%a,qw(class_id)
 sub revoke_invitation {my ($s,%a)=@_;$s->_run('revoke_invitation',\%a,qw(class_id invitation_id))}
 sub remove_member {my ($s,%a)=@_;$s->_run('remove_member',\%a,qw(class_id learner_id))}
 sub archive_class {my ($s,%a)=@_;$s->_run('archive_class',\%a,qw(class_id expected_revision))}
+sub practical_submissions {
+    my ($self,%args)=@_;croak 'invalid request' if grep {$_ ne 'session' && $_ ne 'class_id'} keys %args;
+    return $self->{guard}->perform(session=>$args{session},role=>'professor',action=>sub {
+        my ($ctx)=@_;return {data=>$self->{achievements}->professor_submissions(professor_id=>$ctx->{account_id},class_id=>$args{class_id}),last_seen=>$ctx->{last_seen}};
+    });
+}
+sub review_practical {
+    my ($self,%args)=@_;my %allowed=map {$_=>1} qw(session submission_id expected_revision decision);
+    croak 'invalid request' if grep {!$allowed{$_}} keys %args;
+    return $self->{guard}->perform(session=>$args{session},role=>'professor',action=>sub {
+        my ($ctx)=@_;return {data=>$self->{achievements}->review(professor_id=>$ctx->{account_id},map {$_=>$args{$_}} qw(submission_id expected_revision decision)),last_seen=>$ctx->{last_seen}};
+    });
+}
 sub lessons {
     my ($self,%args)=@_;
     croak 'invalid request' if grep {$_ ne 'session'} keys %args;

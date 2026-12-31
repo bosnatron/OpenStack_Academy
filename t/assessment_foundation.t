@@ -21,6 +21,7 @@ $db->do('INSERT INTO academy_learners(id) VALUES(1),(2)');
 # Additional schema and approval fixtures required by current admission policy.
 { open my $f,'<','migrations/002_school_foundation.sql' or die $!; local $/; my $sql=<$f>; close $f; $sql =~ s/^--[^\n]*\n//mg; $db->do($_) for grep {/\S/} split /;/,$sql; }
 { open my $f,'<','migrations/025_independent_admission.sql' or die $!; local $/; my $sql=<$f>; close $f; $sql =~ s/^--[^\n]*\n//mg; $db->do($_) for grep {/\S/} split /;/,$sql; }
+{ open my $f,'<','migrations/027_competency_bindings.sql' or die $!; local $/; my $sql=<$f>; close $f; $sql =~ s/^--[^\n]*\n//mg; $db->do($_) for grep {/\S/} split /;/,$sql; }
 $db->do(q{INSERT INTO academy_independent_admission(learner_id,status,revision,reviewed_by) VALUES (1,'approved',1,1),(2,'approved',1,1)});
 
 $db->do('INSERT INTO academy_lessons(id,position,assessment_enabled,student_available) VALUES(2,2,1,0)');

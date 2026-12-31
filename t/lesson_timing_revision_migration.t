@@ -6,7 +6,7 @@ opendir my $d,'migrations' or die $!;my @old=sort grep {/\A0(?:0[1-9]|1[0-9]|2[0
 is(scalar(@old),23,'fixture constructs the existing twenty-three-migration schema');
 for my $name (@old) {open my $fh,'<:raw',"migrations/$name" or die $!;local $/;my $sql=<$fh>;close $fh;$db->do($sql);$db->do('INSERT INTO academy_schema_migrations(name,sha256) VALUES(?,?)',undef,$name,sha256_hex($sql))}
 $db->do('INSERT INTO academy_lessons(id,position,study_wait_seconds,answer_wait_seconds) VALUES(1,1,12,3)');$db->disconnect;
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),3,'existing database applies the timing, admission and study-time migrations');
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),4,'existing database applies the timing, admission, study-time and competency migrations');
 $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});
 is_deeply($db->selectrow_arrayref('SELECT study_wait_seconds,answer_wait_seconds,timing_revision FROM academy_lessons WHERE id=1'),[12,3,1],'existing timing is preserved with an initial revision');
 $db->do('UPDATE academy_lessons SET study_wait_seconds=0 WHERE id=1');$db->do('UPDATE academy_lessons SET study_wait_seconds=12 WHERE id=1');

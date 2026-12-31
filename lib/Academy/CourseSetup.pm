@@ -4,6 +4,7 @@ use warnings;
 use Carp qw(croak);
 use parent 'Academy::Storage';
 use Academy::Storage qw(valid_id require_active_role);
+use Academy::AchievementCatalog;
 
 # The positions follow the existing Academy lesson list, including the tmux
 # and Lynx placeholders. No lesson text, questions or approvals are created.
@@ -28,6 +29,9 @@ sub initialize {
             push @ids,$dbh->sqlite_last_insert_rowid;
         }
         for my $i (0..9) {$dbh->do('UPDATE academy_lessons SET next_lesson_id=? WHERE id=?',undef,$ids[$i+1],$ids[$i])}
+        my $competencies=Academy::AchievementCatalog->competencies;
+        croak 'competency catalog mismatch' unless @$competencies==@ids;
+        for my $i (0..$#ids) {$dbh->do('INSERT INTO academy_competency_bindings(competency_id,lesson_id) VALUES(?,?)',undef,$competencies->[$i]{id},$ids[$i])}
         $dbh->do(q{INSERT INTO academy_course_audit(actor_id,action) VALUES(?,'initialize')},undef,$admin);
         return scalar @ids;
     });

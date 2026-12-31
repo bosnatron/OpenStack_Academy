@@ -30,6 +30,12 @@
       </form>
       <button id="professor-archive" type="button" class="academy-nav-button" data-i18n="professor_archive">Arhiviraj razred</button>
     </div>
+    <section aria-labelledby="practical-title">
+      <h3 id="practical-title" data-i18n="achievement_practicals">Praktični radovi za pregled</h3>
+      <p data-i18n="achievement_professor_note">Izaberite svoj razred, zatim učitajte dostavljene radove.</p>
+      <button id="practical-refresh" type="button" class="academy-nav-button" data-i18n="achievement_load">Učitaj radove</button>
+      <p id="practical-status" role="status" aria-live="polite"></p><div id="practical-list"></div>
+    </section>
     <h3 data-i18n="professor_members">Učenici</h3><ul id="professor-members"></ul>
     <h3 data-i18n="professor_results">Rezultati</h3><ul id="professor-results"></ul>
     <p><a id="professor-csv" class="academy-nav-button" href="#" data-i18n="professor_export_csv" hidden>Preuzmi CSV</a>
@@ -58,3 +64,5 @@
 </section>
 <script src="/js/academy-professor.js" defer></script>
 <script src="/js/academy-professor-materials.js" defer></script>
+
+<script src="/js/academy-achievement-professor.js" defer></script>

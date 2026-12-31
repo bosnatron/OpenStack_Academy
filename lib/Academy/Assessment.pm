@@ -5,6 +5,16 @@ use Carp qw(croak);
 use parent "Academy::Storage";
 use Academy::Storage qw(valid_id require_active_role require_learner_admitted);
 
+# Construct the companion service while the shared handle is in AutoCommit.
+# Portal operations subsequently enter a shared authenticated transaction.
+sub new {
+    my ($class,%args)=@_;
+    my $self=$class->SUPER::new(%args);
+    require Academy::Achievements;
+    $self->{achievements}=Academy::Achievements->new(dbh=>$args{dbh});
+    return $self;
+}
+
 # Internal service only: learner_id MUST come from a verified server-side
 # identity. This module deliberately registers no HTTP route or login method.
 sub _require_class_membership {
@@ -183,6 +193,17 @@ sub grade {
             $dbh->do(q{INSERT INTO academy_progress(learner_id,lesson_id,unlocked)
               SELECT ?,next_lesson_id,1 FROM academy_lessons WHERE id=? AND next_lesson_id IS NOT NULL
               ON CONFLICT(learner_id,lesson_id) DO UPDATE SET unlocked=1}, undef, $learner, $record->{lesson_id});
+            # Award processing must not invalidate an otherwise successful
+            # assessment or undo the existing lesson unlock. A nested
+            # savepoint rolls back any partial awards on failure; the learner
+            # can retry reconciliation from the achievements page.
+            my $awards_ok = eval {
+                $self->{achievements}->_transaction(sub {
+                    $self->{achievements}->_sync_in_transaction($learner);
+                });
+                1;
+            };
+            warn "Achievement update failed; award remains pending\n" unless $awards_ok;
         }
         return { score => $score, result => $result };
     });

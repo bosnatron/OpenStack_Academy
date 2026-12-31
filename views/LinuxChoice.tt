@@ -18,6 +18,7 @@
   <% IF assessment_id && assessment_default %><p><a class="academy-nav-button" href="/academy/assessment/<% assessment_id %>" data-i18n="assessment_title">Upitnik</a></p><% END %>
   <% IF assessment_id %><% FOREACH class IN assessment_classes %><p><a class="academy-nav-button" href="/academy/assessment/<% assessment_id %>?class_id=<% class.id %>"><span data-i18n="assessment_title">Upitnik</span> · <% class.school | html %> · <% class.grade | html %></a></p><% END %><% END %>
   <% IF authenticated %><p><a class="academy-nav-button" href="/academy/practice" data-i18n="practice_title">Terminal za vježbu</a></p>
+  <p><a class="academy-nav-button" href="/academy/achievements" data-i18n="achievement_title">Moja dostignuća</a></p>
   <section aria-labelledby="learner-progress-title"><h2 id="learner-progress-title" data-i18n="learner_progress_title">Moj napredak</h2>
     <p id="learner-progress-status" role="status" aria-live="polite"></p><ul id="learner-lessons"></ul><ul id="learner-attempts"></ul>
   </section><script src="/js/academy-progress.js" defer></script>

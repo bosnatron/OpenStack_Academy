@@ -3,6 +3,13 @@
   'use strict';
   const messages = {
     bs: {
+      achievement_title: 'Moja dostignuća', achievement_explanation: 'Za svako dostignuće potrebni su položen odobreni upitnik (najmanje 8/10) i praktični rad koji odobri profesor.',
+      achievement_privacy: 'Pošaljite samo rad potreban za pregled. Ne šaljite lozinke, tokene ni pristupne kodove.', achievement_class_note: 'Za pregled praktičnog rada potrebno je članstvo u razredu potvrđenog profesora.',
+      achievement_competencies: 'Vještine i dostignuća', achievement_medals: 'Medalje', achievement_art_note: 'Prikaz medalja je privremen.', achievement_submit_title: 'Pošaljite praktični rad',
+      achievement_competency: 'Vještina', achievement_work: 'Vaš rad za pregled', achievement_submit_button: 'Pošalji profesoru', achievement_locked: 'Zaključano', achievement_available: 'Dostupno za rad', achievement_earned: 'Stečeno',
+      achievement_pending: 'Rad čeka pregled', achievement_approved: 'Praktični rad odobren', achievement_rejected: 'Rad nije odobren; možete pokušati ponovo', achievement_prerequisites: 'Potrebna dostignuća',
+      achievement_error: 'Podaci nisu dostupni. Osvježite stranicu i pokušajte ponovo.', achievement_saved: 'Rad je poslan profesoru.', achievement_practicals: 'Praktični radovi za pregled', achievement_professor_note: 'Izaberite svoj razred, zatim učitajte dostavljene radove.', achievement_load: 'Učitaj radove', achievement_none: 'Nema radova za pregled.', achievement_reject: 'Vrati bez odobrenja',
+      achievement_rubrics: 'Kriteriji za praktične radove', achievement_rubrics_note: 'Dostignuće ostaje zaključano dok upitnik i kriteriji za praktični rad nisu odobreni.', achievement_rubric_bs: 'Kriteriji — bosanski', achievement_rubric_en: 'Kriteriji — engleski', achievement_new: 'Novi nacrt', achievement_withdrawn: 'Povučeno', achievement_draft: 'Nacrt', achievement_rubric_approved: 'Odobreno', achievement_updated: 'Sačuvano.', achievement_reviewed: 'Pregled je sačuvan.',
       language: 'Jezik', description: 'Perl Academy: praktično obrazovanje o otvorenim tehnologijama.',
       navigation: 'Navigacija kroz lekcije', main_navigation: 'Glavna navigacija', mascot: 'Pingvin Tux', database_name: 'MariaDB i MySQL', git_name: 'Git i GitHub', previous: '← Prethodno', next: 'Sljedeće →', finish: 'Završi · Početna →',
       next_locked: 'Zaključano dok upitnik ne bude dostupan i položen.', licenses: 'Autorska prava i licence',
@@ -134,6 +141,13 @@
       white: 'bijeli', black: 'crni'
     },
     en: {
+      achievement_title: 'My achievements', achievement_explanation: 'Each achievement requires a pass on an approved assessment (at least 8/10) and a practical exercise approved by a professor.',
+      achievement_privacy: 'Submit only the work needed for review. Do not submit passwords, tokens or access codes.', achievement_class_note: 'Practical work is reviewed by the verified professor of a class you belong to.',
+      achievement_competencies: 'Skills and achievements', achievement_medals: 'Medals', achievement_art_note: 'Medal artwork is temporary.', achievement_submit_title: 'Submit practical work',
+      achievement_competency: 'Skill', achievement_work: 'Your work for review', achievement_submit_button: 'Send to professor', achievement_locked: 'Locked', achievement_available: 'Available for work', achievement_earned: 'Earned',
+      achievement_pending: 'Work awaiting review', achievement_approved: 'Practical work approved', achievement_rejected: 'Work not approved; you may try again', achievement_prerequisites: 'Required achievements',
+      achievement_error: 'The information is unavailable. Refresh and try again.', achievement_saved: 'Work sent to your professor.', achievement_practicals: 'Practical work for review', achievement_professor_note: 'Select your class, then load submitted work.', achievement_load: 'Load work', achievement_none: 'No work awaiting review.', achievement_reject: 'Return without approval',
+      achievement_rubrics: 'Practical exercise criteria', achievement_rubrics_note: 'An achievement remains locked until its assessment and practical criteria are approved.', achievement_rubric_bs: 'Criteria — Bosnian', achievement_rubric_en: 'Criteria — English', achievement_new: 'New draft', achievement_withdrawn: 'Withdrawn', achievement_draft: 'Draft', achievement_rubric_approved: 'Approved', achievement_updated: 'Saved.', achievement_reviewed: 'Review saved.',
       language: 'Language', description: 'Perl Academy: practical open-source technology education.',
       navigation: 'Lesson navigation', main_navigation: 'Main navigation', mascot: 'Tux penguin', database_name: 'MariaDB and MySQL', git_name: 'Git and GitHub', previous: '← Previous', next: 'Next →', finish: 'Finish · Home →',
       next_locked: 'Locked until the questionnaire is available and passed.', licenses: 'Copyright and licenses',
