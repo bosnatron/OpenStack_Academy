@@ -1,10 +1,10 @@
 <div lang="bs" data-lesson-language="bs">
 <section class="academy-lesson">
-<h1>Server</h1><p>Web server prima HTTP zahtjeve i vraća stranice ili druge odgovore. Apache HTTP Server i NGINX su dva različita web servera. Izaberite vodič. Za vježbu pokrenite samo jedan na portu 80; oba ne mogu istovremeno koristiti istu IP adresu i port.</p><ul><li><a href="/academy/admin/preview/6/apache">Apache</a></li><li><a href="/academy/admin/preview/6/nginx">NGINX</a></li></ul>
+<h1>Server</h1><p>Web server prima HTTP zahtjeve i vraća stranice ili druge odgovore. Apache HTTP Server i NGINX su dva različita web servera. Izaberite vodič. Za vježbu pokrenite samo jedan na portu 80; oba ne mogu istovremeno koristiti istu IP adresu i port.</p><ul class="lesson-list"><li><a href="/academy/admin/preview/6/apache"><strong>Apache</strong><span>Otvorite Apache vodič</span></a></li><li><a href="/academy/admin/preview/6/nginx"><strong>NGINX</strong><span>Otvorite NGINX vodič</span></a></li></ul>
 </section>
 </div>
 <div lang="en" data-lesson-language="en" hidden>
 <section class="academy-lesson">
-<h1>Server</h1><p>A web server receives HTTP requests and returns pages or other responses. Apache HTTP Server and NGINX are different web servers. Choose a guide. For this exercise run only one on port 80; both cannot listen on the same IP address and port at once.</p><ul><li><a href="/academy/admin/preview/6/apache">Apache</a></li><li><a href="/academy/admin/preview/6/nginx">NGINX</a></li></ul>
+<h1>Server</h1><p>A web server receives HTTP requests and returns pages or other responses. Apache HTTP Server and NGINX are different web servers. Choose a guide. For this exercise run only one on port 80; both cannot listen on the same IP address and port at once.</p><ul class="lesson-list"><li><a href="/academy/admin/preview/6/apache"><strong>Apache</strong><span>Open the Apache guide</span></a></li><li><a href="/academy/admin/preview/6/nginx"><strong>NGINX</strong><span>Open the NGINX guide</span></a></li></ul>
 </section>
 </div>
