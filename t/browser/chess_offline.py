@@ -47,13 +47,18 @@ with sync_playwright() as pw:
                 assert context.request.get(base + path, max_redirects=0).status == 302
         else:
             page.wait_for_function("document.querySelector('#academy-board-status').textContent.includes('Attempt 1')")
-            for source, target in [('d5', 'f7'), ('e3', 'e8'), (finish, 'f8')]:
+            for move_number, (source, target) in enumerate([('d5', 'f7'), ('e3', 'e8'), (finish, 'f8')], start=1):
                 box = page.locator('cg-board').bounding_box()
                 for square in (source, target):
                     page.mouse.click(box['x'] + (ord(square[0]) - ord('a') + .5) * box['width'] / 8,
                                      box['y'] + (8 - int(square[1]) + .5) * box['height'] / 8)
                 if target != 'f8':
-                    page.wait_for_timeout(750)
+                    # The next click is valid only after the opponent has replied.
+                    expected = f'Your move {move_number + 1} of 3.'
+                    page.wait_for_function(
+                        "expected => document.querySelector('#academy-board-status').textContent.includes(expected)",
+                        arg=expected, timeout=15000,
+                    )
             page.wait_for_selector('#lessons-title', timeout=15000)
             assert not external, external
             assert page.locator('.lesson-list .lesson-locked').count() == 10

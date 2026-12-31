@@ -282,19 +282,19 @@
 <pre class="text"><code>terra@perlacademy:~$</code></pre>
 <p>Znak iza kojeg možete upisivati naredbe označava da terminal čeka vaš unos.</p>
 <h2 id="provjerite-verziju-debiana">18. Provjerite verziju Debiana</h2>
-<p>Upišite:</p>
+<p>Naredba <code>cat</code> ovdje prikazuje sadržaj datoteke u kojoj Debian bilježi verziju. U terminalu upišite:</p>
 <pre class="text"><code>cat /etc/debian_version</code></pre>
 <p>Pritisnite <strong>Enter</strong>.</p>
-<p>Naredba <code>cat</code> ovdje prikazuje sadržaj datoteke u kojoj Debian bilježi verziju. Trebali biste vidjeti broj verzije; kod Debiana 13 počinje s <code>13</code>, dok se ostatak broja može razlikovati zavisno od izdanja i nadogradnji.</p>
+<p>Trebali biste vidjeti broj verzije; kod Debiana 13 počinje s <code>13</code>, dok se ostatak broja može razlikovati zavisno od izdanja i nadogradnji.</p>
 <h2 id="prva-praktična-vježba-promjena-boje-teksta">19. Prva praktična vježba: promjena boje teksta</h2>
-<p>Sada ćemo promijeniti boju teksta koji se ispisuje u terminalu. Naredbe unosite <strong>jednu po jednu</strong>, a nakon svake pritisnite <strong>Enter</strong>.</p>
+<p>Naredba <code>setterm</code> podešava terminal; opcija <code>--foreground</code> određuje boju narednog teksta. Sada ćemo promijeniti boju teksta koji se ispisuje u terminalu. Naredbe unosite <strong>jednu po jednu</strong>, a nakon svake pritisnite <strong>Enter</strong>.</p>
 <p>Za zelenu boju:</p>
 <pre class="text"><code>setterm --foreground green</code></pre>
 <p>Za crvenu boju:</p>
 <pre class="text"><code>setterm --foreground red</code></pre>
 <p>Za povratak na podrazumijevanu boju teksta:</p>
 <pre class="text"><code>setterm --foreground default</code></pre>
-<p>Opcija <code>--foreground</code> određuje boju teksta. Naredbe utiču na naredni ispis u terminalu; izgled može zavisiti od terminala i njegovih postavki.</p>
+<p>Naredbe utiču na naredni ispis u terminalu; izgled može zavisiti od terminala i njegovih postavki.</p>
 <p>Time je Debian instaliran i spreman za naš rad u tekstualnom okruženju.</p>
 <h2 id="napomena-o-provjeri">Napomena o provjeri</h2>
 <p>Tekstualni instalacijski program provjeren je u virtuelnim mašinama pomoću manje Debianove mrežne slike, ne pomoću tačnog netinst USB-a opisanog ovdje. BIOS instalacija stigla je do prijave bez grafičkog okruženja; verzija i naredbe za boju su isprobane. UEFI je provjeren do predloženog rasporeda diska, ne do prvog pokretanja. Koraci za Windows i Rufus provjereni su prema dokumentaciji i objavljenom tekstu interfejsa, ali nisu izvedeni na fizičkom Windows računaru ili USB-u. Izgled i redoslijed ekrana mogu se razlikovati.</p>

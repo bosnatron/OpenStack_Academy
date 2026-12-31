@@ -43,7 +43,10 @@ ok(!$paused->{running} && $paused->{total_seconds}>=120,'pause saves elapsed stu
 is($paused->{revision},2,'pause advances revision');
 ok(!eval {$clock->change(learner_id=>2,lesson_id=>1,revision=>1,action=>'resume');1},'stale resume rejected');
 my $again=$clock->start(learner_id=>2,lesson_id=>1);
-is_deeply($again,$paused,'reopening paused lesson keeps it paused');
+my %again_state = %$again; my %paused_state = %$paused;
+my $again_observed = delete $again_state{observed_at}; my $paused_observed = delete $paused_state{observed_at};
+ok($again_observed >= $paused_observed, 'reopened snapshot has a current observation time');
+is_deeply(\%again_state,\%paused_state,'reopening paused lesson keeps it paused');
 my $running=$clock->change(learner_id=>2,lesson_id=>1,revision=>2,action=>'resume');
 ok($running->{running} && $running->{revision}==3,'resume starts a new interval');
 $db->do('UPDATE academy_study_time SET running_since=running_since-90 WHERE learner_id=2 AND lesson_id=1');
