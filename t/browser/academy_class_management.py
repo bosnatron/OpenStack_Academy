@@ -27,8 +27,20 @@ with sync_playwright() as pw:
         for field,value in {'school':school,'city':'Mostar','grade':'III-1','academic_year':'2026/2027','course':'Linux','capacity':'24'}.items():page.locator('#'+field).fill(value)
         page.locator('#professor-create-class button').click();page.wait_for_function("document.querySelector('#professor-status').textContent === 'Class created.'")
         option=page.locator('#professor-class option').filter(has_text=school);option.wait_for(state='attached');class_id=option.get_attribute('value');page.locator('#professor-class').select_option(class_id)
-        page.locator('#professor-expiry').fill((datetime.now()+timedelta(days=1)).strftime('%Y-%m-%dT%H:%M'))
-        page.locator('#professor-invite-form button').click();page.wait_for_function("document.querySelector('#professor-details-status').textContent === 'Invitation created.'")
+        year=datetime.now().year+1
+        page.locator('#professor-expiry-date').fill(f'02.01.{year}.');page.locator('#professor-expiry-time').fill('12:30')
+        page.locator('#professor-calendar-toggle').click()
+        assert 'January' in page.locator('#professor-calendar').inner_text()
+        page.locator('#professor-expiry-date').fill(f'03.11.{year}.')
+        assert 'November' in page.locator('#professor-calendar').inner_text()
+        assert page.locator('#professor-expiry').input_value()==f'{year}-11-03T12:30'
+        page.locator('.academy-language-select').select_option('bs');assert 'novembar' in page.locator('#professor-calendar').inner_text()
+        page.locator('.academy-language-select').select_option('en');assert 'November' in page.locator('#professor-calendar').inner_text()
+        assert page.locator('#professor-expiry-date').input_value()==f'03.11.{year}.'
+        page.locator('#professor-calendar-toggle').click()
+        expiry=datetime.now()+timedelta(days=1)
+        page.locator('#professor-expiry-date').fill(expiry.strftime('%d.%m.%Y.'));page.locator('#professor-expiry-time').fill(expiry.strftime('%H:%M'))
+        page.locator('#professor-invite-form button[type=submit]').click();page.wait_for_function("document.querySelector('#professor-details-status').textContent === 'Invitation created.'")
         token=page.locator('#professor-invite-token').inner_text();assert len(token)==64
         student=browser.new_context(viewport={'width':width,'height':900},service_workers='block');spage=sign_in(student,'fictional-student','fixture-student-password')
         spage.locator('.academy-language-select').select_option('en');spage.locator('#join-token').fill(token);spage.locator('#join-class-form button').click()
