@@ -53,6 +53,11 @@ nav.links a[aria-current=page] { font-weight: 700; border-color: #ACF2AE; }
 #achievement-submit[hidden] { display: none; }
 .academy-auth-form input, .academy-auth-form textarea, .academy-auth-form select { box-sizing: border-box; width: 100%; padding: .7rem; color: #E8F5EA; background: #101B14; border: 1px solid #618C6B; border-radius: .35rem; font: inherit; }
 .academy-auth-form button { justify-self: start; margin-top: .5rem; }
+#professor-expiry-bs:not([hidden]) { display: grid; gap: .65rem; }
+.professor-calendar { max-width: 28rem; margin: .6rem 0; padding: .7rem; border: 1px solid #618C6B; border-radius: .35rem; }
+.professor-calendar-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.professor-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; text-align: center; }
+.academy-auth-form .professor-calendar button { justify-self: stretch; padding: .35rem; margin: 0; font-size: .9rem; }
 .academy-auth-form [role="alert"] { min-height: 1.5em; color: #FFD2BE; }
 .academy-table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0; }
 .academy-table-wrap table { border-collapse: collapse; min-width: 100%; }

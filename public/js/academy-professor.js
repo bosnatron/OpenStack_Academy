@@ -11,7 +11,7 @@
   const showDetails=key=>window.AcademyI18n.setStatus(detailsStatus,()=>t(key));
   let current=null,version=0,writing=false,editId=null,editRevision=null;
   function syncControls() {
-    selected.disabled=writing;refreshButton.disabled=writing || !selected.value;inviteForm.querySelector('button').disabled=writing || !selected.value;
+    selected.disabled=writing;refreshButton.disabled=writing || !selected.value;inviteForm.querySelector('button[type="submit"]').disabled=writing || !selected.value;
     form.querySelector('button').disabled=writing;editForm.querySelector('button').disabled=writing || !current;archive.disabled=writing || !current;
     members.querySelectorAll('button').forEach(button=>{button.disabled=writing});
     invitations.querySelectorAll('button').forEach(button=>{button.disabled=writing});
@@ -27,6 +27,63 @@
     if (!response.ok) {const error=new Error('unavailable');error.definite=response.status<500;throw error;}return response.json();
   }
   function clearToken() {inviteToken.textContent='';inviteNote.hidden=true;}
+  // A browser's date control follows its own locale, which can differ from Academy's language.
+  const nativeExpiry=inviteForm.elements.expiry, bsExpiry=document.querySelector('#professor-expiry-bs');
+  const dateInput=document.querySelector('#professor-expiry-date'), timeInput=document.querySelector('#professor-expiry-time');
+  const calendar=document.querySelector('#professor-calendar'), calendarToggle=document.querySelector('#professor-calendar-toggle');
+  let bosnian=false, calendarYear, calendarMonth;
+  const pad=n=>String(n).padStart(2,'0');
+  function parsedDate() {
+    const match=/^(\d{2})\.(\d{2})\.(\d{4})\.?$/.exec(dateInput.value.trim());
+    if (!match) return null;
+    const day=Number(match[1]), month=Number(match[2]), year=Number(match[3]);
+    if (year<1000 || month<1 || month>12 || day<1 || day>new Date(year,month,0).getDate()) return null;
+    return {day,month,year};
+  }
+  function syncBosnianDate() {
+    const date=parsedDate();
+    dateInput.setCustomValidity(dateInput.value && !date ? t('professor_date_invalid') : '');
+    nativeExpiry.value=date && timeInput.value ? `${date.year}-${pad(date.month)}-${pad(date.day)}T${timeInput.value}` : '';
+  }
+  function closeCalendar() { calendar.hidden=true;calendarToggle.setAttribute('aria-expanded','false'); }
+  function drawCalendar() {
+    calendar.replaceChildren();
+    const header=document.createElement('div');header.className='professor-calendar-header';
+    const nav=(label,delta)=>{const button=document.createElement('button');button.type='button';button.className='academy-nav-button';button.textContent=delta<0?'‹':'›';button.setAttribute('aria-label',t(label));button.addEventListener('click',()=>{const d=new Date(calendarYear,calendarMonth+delta,1);calendarYear=d.getFullYear();calendarMonth=d.getMonth();drawCalendar();});return button;};
+    const months=['januar','februar','mart','april','maj','juni','juli','august','septembar','oktobar','novembar','decembar'];
+    const title=document.createElement('strong');title.textContent=`${months[calendarMonth]} ${calendarYear}.`;
+    header.append(nav('professor_previous_month',-1),title,nav('professor_next_month',1));calendar.append(header);
+    const grid=document.createElement('div');grid.className='professor-calendar-grid';
+    for (const name of ['P','U','S','Č','P','S','N']) {const node=document.createElement('span');node.textContent=name;grid.append(node);}
+    const offset=(new Date(calendarYear,calendarMonth,1).getDay()+6)%7;
+    for(let i=0;i<offset;i++) grid.append(document.createElement('span'));
+    const count=new Date(calendarYear,calendarMonth+1,0).getDate();
+    for(let day=1;day<=count;day++) {
+      const button=document.createElement('button');button.type='button';button.className='academy-nav-button';button.textContent=day;
+      button.setAttribute('aria-label',`${pad(day)}.${pad(calendarMonth+1)}.${calendarYear}.`);
+      button.addEventListener('click',()=>{dateInput.value=`${pad(day)}.${pad(calendarMonth+1)}.${calendarYear}.`;syncBosnianDate();closeCalendar();dateInput.focus();});grid.append(button);
+    }
+    calendar.append(grid);
+  }
+  calendarToggle.addEventListener('click',()=>{
+    if (!calendar.hidden) {closeCalendar();return;}
+    const date=parsedDate(),now=new Date();calendarYear=date?date.year:now.getFullYear();calendarMonth=date?date.month-1:now.getMonth();
+    drawCalendar();calendar.hidden=false;calendarToggle.setAttribute('aria-expanded','true');
+  });
+  dateInput.addEventListener('input',syncBosnianDate);timeInput.addEventListener('input',syncBosnianDate);
+  function expiryLanguage() {
+    const next=document.documentElement.lang!=='en';
+    if (next && !bosnian && nativeExpiry.value) {
+      const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(nativeExpiry.value);
+      if(match) {dateInput.value=`${match[3]}.${match[2]}.${match[1]}.`;timeInput.value=match[4];}
+    }
+    if (!next && bosnian) syncBosnianDate();
+    bosnian=next;bsExpiry.hidden=!bosnian;nativeExpiry.hidden=bosnian;nativeExpiry.disabled=bosnian;
+    dateInput.disabled=!bosnian;timeInput.disabled=!bosnian;dateInput.required=bosnian;timeInput.required=bosnian;
+    if (!bosnian) closeCalendar();
+  }
+  window.addEventListener('academy:languagechange',expiryLanguage);expiryLanguage();
+  inviteForm.addEventListener('reset',()=>{dateInput.setCustomValidity('');closeCalendar();});
   function drawDetails() {
     members.replaceChildren();results.replaceChildren();invitations.replaceChildren();
     csv.hidden=!current;if (pdf) pdf.hidden=!current;editControls.hidden=!current;
@@ -49,7 +106,8 @@
       row.textContent=`${t('professor_member_id')}: ${result.learner_id}${result.username ? ' · '+result.username : ''} · ${t('registration_date')}: ${registration(result)} · ${t('admin_lesson_id')}: ${result.lesson_id} · ${result.score}/10 · ${t(key)}`;results.append(row);
     }
     for (const item of current.invitations) {
-      const row=document.createElement('li');const date=new Date(Number(item.expires_at)*1000).toLocaleString(lang==='en'?'en-GB':'bs-BA');
+      const row=document.createElement('li');const expiry=new Date(Number(item.expires_at)*1000);
+      const date=lang==='bs' ? `${pad(expiry.getDate())}.${pad(expiry.getMonth()+1)}.${expiry.getFullYear()}. ${pad(expiry.getHours())}:${pad(expiry.getMinutes())}` : expiry.toLocaleString('en-GB');
       row.append(document.createTextNode(`#${item.id} · ${t('admin_status_'+item.state)} · ${date} `));
       if (item.state==='open') {const revoke=document.createElement('button');revoke.type='button';revoke.className='academy-nav-button';revoke.textContent=t('professor_revoke');
         revoke.addEventListener('click',()=>change('/academy/api/classes/invitations/revoke',{class_id:id,invitation_id:item.id}));row.append(revoke);}

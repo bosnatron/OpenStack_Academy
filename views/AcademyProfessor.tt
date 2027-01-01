@@ -44,6 +44,14 @@
     <form id="professor-invite-form" class="academy-auth-form" method="post" action="/academy/api/classes/invitations/issue">
       <label for="professor-expiry" data-i18n="professor_expiry">Pozivnica ističe</label>
       <input id="professor-expiry" name="expiry" type="datetime-local" required>
+      <div id="professor-expiry-bs" hidden>
+        <label for="professor-expiry-date" data-i18n="professor_expiry_date">Datum isteka (dan.mjesec.godina)</label>
+        <input id="professor-expiry-date" type="text" inputmode="numeric" placeholder="DD.MM.GGGG." autocomplete="off" disabled>
+        <button id="professor-calendar-toggle" type="button" class="academy-nav-button" aria-expanded="false" aria-controls="professor-calendar" data-i18n="professor_calendar">Kalendar</button>
+        <div id="professor-calendar" class="professor-calendar" hidden></div>
+        <label for="professor-expiry-time" data-i18n="professor_expiry_time">Vrijeme isteka</label>
+        <input id="professor-expiry-time" type="text" inputmode="numeric" placeholder="HH:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" disabled>
+      </div>
       <button type="submit" class="academy-nav-button" data-i18n="professor_issue">Kreiraj pozivnicu</button>
     </form>
     <p id="professor-invite-note" data-i18n="professor_invite_note" hidden>Kopirajte ovaj kod sada; neće biti ponovo prikazan.</p>
