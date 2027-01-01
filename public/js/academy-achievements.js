@@ -31,7 +31,7 @@
   }
   async function reload() {await post('/academy/api/achievements/reconcile',{});[data,progress]=await Promise.all([get('/academy/api/achievements'),get('/academy/api/progress')]);draw()}
   choice.addEventListener('change',draw);
-  document.querySelectorAll('.academy-language-select').forEach(el=>el.addEventListener('change',()=>queueMicrotask(draw)));
+  window.addEventListener('academy:languagechange',draw);
   form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;form.querySelector('button').disabled=true;try {await post('/academy/api/achievements/submit',new FormData(form));form.elements.submitted_work.value='';await reload();show('achievement_saved')}catch(_){show('achievement_error')}finally{busy=false;form.querySelector('button').disabled=false}});
   reload().catch(()=>show('achievement_error'));
 })();

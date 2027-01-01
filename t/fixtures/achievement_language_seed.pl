@@ -1,0 +1,13 @@
+use strict;use warnings;use utf8;use DBI;use Academy::Achievements;
+my $path=$ENV{ACADEMY_DB} // die 'fictional fixture path required';
+die 'only the isolated fictional fixture is permitted' unless $path eq '/workspace/work/academy-achievement-language/academy.sqlite';
+my $d=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$d->do('PRAGMA foreign_keys=ON');
+my $a=Academy::Achievements->new(dbh=>$d,ceo_account_id=>1);
+my $safe=$a->create_rubric(administrator_id=>1,competency_id=>'linux.safe_start',instructions_bs=>'Fiktivni kriteriji čuvaju tekst',instructions_en=>'Fictional criteria preserve the text');
+$a->approve_rubric(administrator_id=>1,rubric_id=>$safe,expected_revision=>1);
+my $s=$a->submit(learner_id=>2,class_id=>10,competency_id=>'linux.safe_start',submitted_work=>'Fictional approved work');
+$a->review(professor_id=>4,submission_id=>$s,expected_revision=>1,decision=>'approved');
+my $pending=$a->submit(learner_id=>3,class_id=>10,competency_id=>'linux.safe_start',submitted_work=>'Fictional pending work');
+my $draft=$a->create_rubric(administrator_id=>1,competency_id=>'git.version_keeper',instructions_bs=>'Fiktivni Git nacrt',instructions_en=>'Fictional Git draft');
+my ($awards)=$d->selectrow_array('SELECT COUNT(*) FROM academy_achievements WHERE learner_id=2');die 'award fixture not established' unless $awards==1;
+print "Fictional fixture: approved rubric, earned award, pending work, saved Git draft.\n";$d->disconnect;

@@ -301,6 +301,7 @@
     document.querySelectorAll('[data-i18n-content]').forEach(node => { node.setAttribute('content', t(node.dataset.i18nContent)); });
     document.querySelectorAll('.academy-language-select').forEach(node => { node.value = language; node.disabled = false; });
     for (const [node, draw] of dynamicText) if (node.isConnected) node.textContent = draw();
+    window.dispatchEvent(new CustomEvent('academy:languagechange', { detail: { language } }));
   }
   function setLanguage(value, persist = true) {
     if (value !== 'bs' && value !== 'en') return;
