@@ -23,6 +23,10 @@ my $challenge = Academy::ChessChallenge->new(
 
 hook before_template_render => sub {
     my ($tokens)=@_;
+    if (session('academy_first_login_wisdom')) {
+        $tokens->{academy_first_login_wisdom}=1;
+        session academy_first_login_wisdom => 0;
+    }
     if (ceo_preview_authorized()) {
         response_header 'Cache-Control' => 'no-store';
         $tokens->{ceo_dashboard_access}=1;
@@ -129,7 +133,7 @@ get '/academy/waiting' => sub {
 for my $number (1 .. 9) {
     my $name = sprintf 'Step%02d', $number;
     get "/$name" => sub {
-        my %preview=(1=>1,2=>2,3=>3,4=>6,5=>7,6=>8,7=>9,8=>10,9=>11);
+        my %preview=(1=>1,2=>2,3=>3,4=>9,5=>10,6=>6,7=>7,8=>11,9=>8);
         return redirect '/academy/admin/preview/'.$preview{$number} if ceo_preview_authorized();
         return redirect '/' if $number > 1;
         my $denied=first_lesson_gate();return $denied if $denied;

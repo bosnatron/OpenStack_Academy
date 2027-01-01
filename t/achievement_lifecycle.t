@@ -79,7 +79,8 @@ for my $index (1..10) {
  my ($a,$result)=attempt(4,10,$lesson,8);is($result->{score},8,"$id passing assessment recorded");
  is($d->selectrow_array('SELECT COUNT(*) FROM academy_achievements WHERE learner_id=4 AND competency_id=?',undef,$id),1,"$id earned exactly once");
  my $medals=$d->selectrow_array('SELECT COUNT(*) FROM academy_achievement_medals WHERE learner_id=4');
- is($medals,$index<2?0:$index<6?1:$index<9?2:$index<10?3:4,"medal prerequisites reflect completed competencies after $id");
+ my @expected_after_index=(0,0,1,1,1,1,1,1,1,2,4);
+ is($medals,$expected_after_index[$index],"medal prerequisites reflect completed competencies after $id");
 }
 is($d->selectrow_array('SELECT COUNT(*) FROM academy_achievement_medals WHERE learner_id=4'),4,'all four medals earned from explicit prerequisites');
 my $progress=$d->selectall_arrayref('SELECT learner_id,lesson_id,unlocked FROM academy_progress ORDER BY learner_id,lesson_id');

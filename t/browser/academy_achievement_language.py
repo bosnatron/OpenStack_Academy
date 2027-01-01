@@ -14,9 +14,9 @@ p.add_argument('--base-url',required=True)
 p.add_argument('--database',required=True)
 p.add_argument('--chromium',default='/usr/bin/chromium')
 a=p.parse_args();base=a.base_url.rstrip('/');origin=urlsplit(base).netloc
-ids=['linux.safe_start','linux.pathfinder','vim.text_editor','tmux.session_manager','lynx.terminal_explorer','web.local_server','database.builder','perl.first_programs','cpan.module_explorer','dancer2.web_app_builder','git.version_keeper']
-bs=['Siguran početak','Putokaz','Uređivanje teksta','Upravljanje sesijama','Istraživač terminala','Lokalni web server','Graditelj baze','Prvi Perl programi','Istraživač modula','Graditelj web aplikacije','Čuvar verzija']
-en=['Safe Start','Pathfinder','Text Editor','Session Manager','Terminal Explorer','Local Web Server','Database Builder','First Perl Programs','Module Explorer','Web App Builder','Version Keeper']
+ids=['linux.safe_start','linux.pathfinder','vim.text_editor','tmux.session_manager','lynx.terminal_explorer','perl.first_programs','cpan.module_explorer','git.version_keeper','web.local_server','database.builder','dancer2.web_app_builder']
+bs=['Siguran početak','Osnove rada u terminalu','Uređivanje teksta','Upravljanje sesijama','Pregled weba u terminalu','Prvi Perl programi','Istraživač modula','Čuvar verzija','Lokalni web server','Graditelj baze','Graditelj web aplikacije']
+en=['Safe Start','Terminal Basics','Text Editor','Session Manager','Terminal Web Browsing','First Perl Programs','Module Explorer','Version Keeper','Local Web Server','Database Builder','Web App Builder']
 password='fictional-passphrase-123';cases=[]
 def snapshot():
     with sqlite3.connect('file:'+a.database+'?mode=ro',uri=True) as db:

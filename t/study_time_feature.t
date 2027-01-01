@@ -16,7 +16,7 @@ opendir my $d,'migrations' or die $!;my @old=sort grep {/\A0(?:0[1-9]|1[0-9]|2[0
 is(scalar @old,25,'fixture reproduces prior 25-migration database');
 for my $name (@old) {open my $fh,'<:raw',"migrations/$name" or die $!;local $/;my $sql=<$fh>;close $fh;$db->do($sql);$db->do('INSERT INTO academy_schema_migrations(name,sha256) VALUES(?,?)',undef,$name,sha256_hex($sql))}
 $db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1)');$db->disconnect;
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),2,'existing database upgrades the two subsequent migrations');
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),4,'existing database upgrades four subsequent migrations');
 is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),0,'migration remains idempotent');
 $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
 ok(!defined($db->selectrow_array('SELECT registered_at FROM academy_accounts WHERE id=1')),'historic registration date stays unknown');

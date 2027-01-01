@@ -5,6 +5,7 @@ use File::Temp qw(tempdir);
 use Digest::SHA qw(sha256_hex);
 use DBI;
 use Academy::Migrations;
+use lib 't/lib'; use BoundCourseFixture;
 my $dir=tempdir(CLEANUP=>1);my $path="$dir/old.sqlite";
 my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1,sqlite_allow_multiple_statements=>1});
 $db->do('PRAGMA foreign_keys=ON');$db->do('CREATE TABLE academy_schema_migrations (name TEXT PRIMARY KEY,sha256 TEXT NOT NULL)');
@@ -13,7 +14,9 @@ is(scalar(@old),20,'fixture constructs the prior twenty-migration schema');
 for my $name (@old) {open my $fh,'<:raw',"migrations/$name" or die $!;local $/;my $sql=<$fh>;close $fh;$db->do($sql);$db->do('INSERT INTO academy_schema_migrations(name,sha256) VALUES(?,?)',undef,$name,sha256_hex($sql))}
 $db->do('INSERT INTO academy_lessons(id,position,student_available) VALUES(1,1,1)');
 $db->do(q{INSERT INTO assessment_questions(id,lesson_id,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice,approved) VALUES(1,1,?,?,?,?,?,?,?,?,?,?,1,1)},undef,'Fiktivno','Fictional',qw(a a b b c c d d));$db->disconnect;
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),7,'existing database applies the seven subsequent migrations');
+ok(!eval {Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations');1},'pre-binding course upgrade is held instead of guessing lesson identities');
+BoundCourseFixture->prepare($path);
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),2,'verified bound course applies reorder and login migrations');
 $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
 is($db->selectrow_array('SELECT assessment_revision FROM academy_lessons WHERE id=1'),1,'existing bank starts with revision one');
 is($db->selectrow_array('SELECT approved FROM assessment_questions WHERE id=1'),1,'existing approved question is preserved');

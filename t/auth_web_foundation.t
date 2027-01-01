@@ -115,7 +115,10 @@ is($unknown_response->code,401,'unknown account is rejected');
 is($unknown_response->content,$bad_response->content,'unknown and incorrect credentials receive the same response');
 my $login=POST 'http://localhost/academy/api/login','X-CSRF-Token'=>$token,Content=>[username=>'fictional',password=>'fixture-password'];
 my $signed=send_req($login);is($signed->code,200,'real DBIC provider authenticates the local learner');
-is(send_req(GET 'http://localhost/Step01')->code,200,'signed-in learner can open the first lesson');
+my $first_lesson=send_req(GET 'http://localhost/Step01');
+is($first_lesson->code,200,'signed-in learner can open the first lesson');
+like($first_lesson->content,qr/id="academy-first-login-wisdom"/,'first learner login shows the wisdom message');
+unlike(send_req(GET 'http://localhost/Step01')->content,qr/id="academy-first-login-wisdom"/,'a later page load does not repeat the message');
 unlike(send_req(GET 'http://localhost/')->content,qr/id="academy-choice-(?:sign-in|register)"/,'signed-in learner sees no anonymous account controls');
 unlike(send_req(GET 'http://localhost/')->content,qr!href="/academy/admin/preview/!,'learner does not receive CEO lesson links');
 unlike(send_req(GET 'http://localhost/')->content,qr/id="ceo-dashboard-link"/,'learner never sees CEO dashboard navigation');
@@ -227,7 +230,7 @@ for my $position (1..11) {
     is($lesson_page->code,200,"CEO can open lesson $position without chess");
     like($lesson_page->content,qr/id="ceo-dashboard-link"/,"CEO lesson $position shows dashboard navigation");
 }
-my %direct_preview=(1=>1,2=>2,3=>3,4=>6,5=>7,6=>8,7=>9,8=>10,9=>11);
+my %direct_preview=(1=>1,2=>2,3=>3,4=>9,5=>10,6=>6,7=>7,8=>11,9=>8);
 for my $step (1..9) {
     my $r=admin_req(GET sprintf('http://localhost/Step%02d',$step));
     is($r->code,302,"CEO direct lesson $step goes to protected preview");
@@ -248,7 +251,7 @@ sub ordinary_req {my ($req)=@_;$ordinary_jar->add_cookie_header($req);my $r=$tes
 my $ordinary_start=ordinary_req(GET 'http://localhost/');my ($ordinary_token)=$ordinary_start->content =~ /<meta name="csrf-token" content="([^"]+)"/;
 is(ordinary_req(POST 'http://localhost/academy/api/admin/login','X-CSRF-Token'=>$ordinary_token,Content=>[username=>'fictional-ordinary',password=>'fixture-ordinary-password'])->code,200,'ordinary administrator signs in');
 is(ordinary_req(GET 'http://localhost/academy/admin/preview/2')->code,403,'ordinary administrator cannot use CEO lesson preview');
-for my $server (qw(apache nginx)) {is(ordinary_req(GET "http://localhost/academy/admin/preview/6/$server")->code,403,"active ordinary administrator cannot preview $server");}
+for my $server (qw(apache nginx)) {is(ordinary_req(GET "http://localhost/academy/admin/preview/9/$server")->code,403,"active ordinary administrator cannot preview $server");}
 is(ordinary_req(GET 'http://localhost/academy/api/ceo-dashboard')->code,403,'ordinary administrator cannot reveal CEO navigation on static pages');
 my $ordinary_home=ordinary_req(GET 'http://localhost/');like($ordinary_home->content,qr/id="academy-chess-gate"/,'ordinary administrator does not bypass chess');
 is(ordinary_req(POST 'http://localhost/api/chess/unlock','Content-Type'=>'application/json','X-CSRF-Token'=>$ordinary_token,Content=>$payload)->code,200,'ordinary administrator may solve chess');
@@ -330,33 +333,33 @@ is(admin_req(GET 'http://localhost/academy/admin/preview/1/debian')->code,200,'a
 is(admin_req(GET 'http://localhost/academy/admin/preview/2')->code,200,'administrator previews later lesson without unlocking it');
 is(admin_req(GET 'http://localhost/academy/admin/preview/4')->code,200,'administrator can see the tmux guide');
 is(admin_req(GET 'http://localhost/academy/admin/preview/5')->code,200,'administrator can see the Lynx guide');
-my $server_choices=admin_req(GET 'http://localhost/academy/admin/preview/6');
-like($server_choices->content,qr!href="/academy/admin/preview/6/apache"!,'server lesson links Apache');
-like($server_choices->content,qr!href="/academy/admin/preview/6/nginx"!,'server lesson links NGINX');
+my $server_choices=admin_req(GET 'http://localhost/academy/admin/preview/9');
+like($server_choices->content,qr!href="/academy/admin/preview/9/apache"!,'server lesson links Apache');
+like($server_choices->content,qr!href="/academy/admin/preview/9/nginx"!,'server lesson links NGINX');
 for my $server (qw(apache nginx)) {
-    my $guide=admin_req(GET "http://localhost/academy/admin/preview/6/$server");
+    my $guide=admin_req(GET "http://localhost/academy/admin/preview/9/$server");
     is($guide->code,200,"CEO can open $server guide");
     like($guide->content,qr/data-lesson-language="bs"/,"$server has Bosnian lesson content");
     like($guide->content,qr/data-lesson-language="en"/,"$server has English lesson content");
-    is(send_req(GET "http://localhost/academy/admin/preview/6/$server")->code,403,"learner cannot open $server preview");
-    is(ordinary_req(GET "http://localhost/academy/admin/preview/6/$server")->code,403,"ordinary administrator cannot open $server preview");
+    is(send_req(GET "http://localhost/academy/admin/preview/9/$server")->code,403,"learner cannot open $server preview");
+    is(ordinary_req(GET "http://localhost/academy/admin/preview/9/$server")->code,403,"ordinary administrator cannot open $server preview");
 }
-is(admin_req(GET 'http://localhost/academy/admin/preview/6/unknown')->code,404,'unknown server guide is rejected');
-my $database_choices=admin_req(GET 'http://localhost/academy/admin/preview/7');
+is(admin_req(GET 'http://localhost/academy/admin/preview/9/unknown')->code,404,'unknown server guide is rejected');
+my $database_choices=admin_req(GET 'http://localhost/academy/admin/preview/10');
 for my $database (qw(mariadb mysql)) {
-    like($database_choices->content,qr!href="/academy/admin/preview/7/$database"!,"database lesson links $database");
-    my $guide=admin_req(GET "http://localhost/academy/admin/preview/7/$database");
+    like($database_choices->content,qr!href="/academy/admin/preview/10/$database"!,"database lesson links $database");
+    my $guide=admin_req(GET "http://localhost/academy/admin/preview/10/$database");
     is($guide->code,200,"CEO can open $database guide");
     like($guide->content,qr/data-lesson-language="bs"/,"$database has Bosnian content");
     like($guide->content,qr/data-lesson-language="en"/,"$database has English content");
-    like($guide->content,qr!class="academy-nav-button lesson-previous" href="/academy/admin/preview/7"!,"$database returns to database choices");
-    is(send_req(GET "http://localhost/academy/admin/preview/7/$database")->code,403,"learner cannot open $database preview");
-    is(ordinary_req(GET "http://localhost/academy/admin/preview/7/$database")->code,403,"ordinary administrator cannot open $database preview");
-    is($test->request(GET "http://localhost/academy/admin/preview/7/$database")->code,403,"anonymous visitor cannot open $database preview");
+    like($guide->content,qr!class="academy-nav-button lesson-previous" href="/academy/admin/preview/10"!,"$database returns to database choices");
+    is(send_req(GET "http://localhost/academy/admin/preview/10/$database")->code,403,"learner cannot open $database preview");
+    is(ordinary_req(GET "http://localhost/academy/admin/preview/10/$database")->code,403,"ordinary administrator cannot open $database preview");
+    is($test->request(GET "http://localhost/academy/admin/preview/10/$database")->code,403,"anonymous visitor cannot open $database preview");
 }
-like($database_choices->content,qr!href="/academy/admin/preview/6"[^>]*rel="prev"!,'database choices retain previous lesson');
-like($database_choices->content,qr!href="/academy/admin/preview/8"[^>]*rel="next"!,'database choices retain next lesson');
-is(admin_req(GET 'http://localhost/academy/admin/preview/7/unknown')->code,404,'unknown database guide is rejected');
+like($database_choices->content,qr!href="/academy/admin/preview/9"[^>]*rel="prev"!,'database choices retain previous lesson');
+like($database_choices->content,qr!href="/academy/admin/preview/11"[^>]*rel="next"!,'database choices retain next lesson');
+is(admin_req(GET 'http://localhost/academy/admin/preview/10/unknown')->code,404,'unknown database guide is rejected');
 is(admin_req(GET 'http://localhost/academy/admin/preview/11')->code,200,'administrator can preview the last existing lesson');
 my $q=$db->prepare(q{INSERT INTO assessment_questions(lesson_id,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice,approved) VALUES(1,?,?,?,?,?,?,?,?,?,?,2,0)});
 $q->execute('Fiktivno pitanje','Fictional question <script>fictional</script>','a','a','b','b','c','c','d','d');

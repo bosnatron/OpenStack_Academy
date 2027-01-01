@@ -81,6 +81,7 @@ sub install_from_config {
         unless ($allowed) {status 429;return JSON::PP::encode_json({error=>'authentication unavailable'})}
         my $context=$local->authenticate(username=>$name,password=>$password);
         unless ($context) {status 401;return JSON::PP::encode_json({error=>'authentication unavailable'})}
+        my $first_login=0;
         my $ok=eval {$storage->_transaction(sub {
             if ($administrator_only) {
                 my $authorized=eval {require_active_role($dbh,$context->{account_id},'administrator');1};
@@ -89,10 +90,13 @@ sub install_from_config {
             $registry->revoke(session_id=>session->id);
             app->change_session_id;
             $registry->register(session_id=>session->id,context=>$context);
+            require Academy::FirstLogin;
+            $first_login=Academy::FirstLogin->record(dbh=>$dbh,account_id=>$context->{account_id},learner_login=>!$administrator_only);
             return 1;
         })};
         unless (defined $ok) {status 503;return JSON::PP::encode_json({error=>'authentication unavailable'})}
         unless ($ok) {status 401;return JSON::PP::encode_json({error=>'authentication unavailable'})}
+        session academy_first_login_wisdom => ($first_login ? 1 : 0);
         return JSON::PP::encode_json({ok=>JSON::PP::true});
     };
     post '/academy/api/login' => sub {$login->(0)};
@@ -104,6 +108,7 @@ sub install_from_config {
             $registry->revoke(session_id=>session->id);app->change_session_id;return 1;
         })};
         unless ($ok) {status 503;return JSON::PP::encode_json({error=>'authentication unavailable'})}
+        session academy_first_login_wisdom => 0;
         return JSON::PP::encode_json({ok=>JSON::PP::true});
     };
     return 1;

@@ -33,6 +33,8 @@ my @EXPECTED = qw(
     025_independent_admission.sql
     026_study_time_registration.sql
     027_competency_bindings.sql
+    028_curriculum_order.sql
+    029_first_login_wisdom.sql
 );
 
 # Administrative setup only. Neither this database path nor this directory may
@@ -77,6 +79,13 @@ sub apply {
         $count=0;
         for my $f (@files) {
             next if $applied{$f->{name}};
+            # Older databases with lessons but no semantic bindings cannot be
+            # safely classified by their positions. Refuse the historical
+            # positional inference instead of attaching records to guesses.
+            if ($f->{name} eq '027_competency_bindings.sql'
+                && $db->selectrow_array('SELECT COUNT(*) FROM academy_lessons')) {
+                croak 'existing course lacks verified competency bindings; review required';
+            }
             $db->do($f->{sql});
             $db->do('INSERT INTO academy_schema_migrations(name,sha256) VALUES(?,?)',undef,$f->{name},$f->{sha});
             ++$count;

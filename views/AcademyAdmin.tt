@@ -14,16 +14,16 @@
   <% IF ceo_access %><p data-i18n="admin_preview_intro">Pregled lekcija ne mijenja napredak učenika.</p>
   <ol class="academy-admin-lessons">
     <li><a href="/academy/admin/preview/1" data-i18n="linux_installation">Instalacija Linuxa</a><a href="/academy/admin/preview/assessment/1" data-i18n="admin_assessment_short">Upitnik</a></li>
-    <li><a href="/academy/admin/preview/2" data-i18n="linux_commands">Linux komande</a><a href="/academy/admin/preview/assessment/2" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/2" data-i18n="linux_commands">Osnove Linux terminala</a><a href="/academy/admin/preview/assessment/2" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/3">Vim</a><a href="/academy/admin/preview/assessment/3" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/4">tmux</a><a href="/academy/admin/preview/assessment/4" data-i18n="admin_assessment_short">Upitnik</a></li>
     <li><a href="/academy/admin/preview/5">Lynx</a><a href="/academy/admin/preview/assessment/5" data-i18n="admin_assessment_short">Upitnik</a></li>
-    <li><a href="/academy/admin/preview/6">Server</a><a href="/academy/admin/preview/assessment/6" data-i18n="admin_assessment_short">Upitnik</a></li>
-    <li><a href="/academy/admin/preview/7" data-i18n="database_name">MariaDB i MySQL</a><a href="/academy/admin/preview/assessment/7" data-i18n="admin_assessment_short">Upitnik</a></li>
-    <li><a href="/academy/admin/preview/8">Perl</a><a href="/academy/admin/preview/assessment/8" data-i18n="admin_assessment_short">Upitnik</a></li>
-    <li><a href="/academy/admin/preview/9">CPAN</a><a href="/academy/admin/preview/assessment/9" data-i18n="admin_assessment_short">Upitnik</a></li>
-    <li><a href="/academy/admin/preview/10">Dancer2</a><a href="/academy/admin/preview/assessment/10" data-i18n="admin_assessment_short">Upitnik</a></li>
-    <li><a href="/academy/admin/preview/11" data-i18n="git_name">Git i GitHub</a><a href="/academy/admin/preview/assessment/11" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/6">Perl</a><a href="/academy/admin/preview/assessment/6" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/7">CPAN</a><a href="/academy/admin/preview/assessment/7" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/8" data-i18n="git_name">Git i GitHub</a><a href="/academy/admin/preview/assessment/8" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/9">Server</a><a href="/academy/admin/preview/assessment/9" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/10" data-i18n="database_name">Baze podataka</a><a href="/academy/admin/preview/assessment/10" data-i18n="admin_assessment_short">Upitnik</a></li>
+    <li><a href="/academy/admin/preview/11">Dancer2</a><a href="/academy/admin/preview/assessment/11" data-i18n="admin_assessment_short">Upitnik</a></li>
   </ol>
   <section aria-labelledby="rubric-title">
     <h2 id="rubric-title" data-i18n="achievement_rubrics">Kriteriji za praktične radove</h2>

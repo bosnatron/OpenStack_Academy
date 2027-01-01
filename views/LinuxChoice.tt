@@ -10,6 +10,8 @@
     <p>Choose whichever distribution suits you best. Both paths will take you to the next lesson.</p>
     <p>— Edin, PerlAcademy</p>
   </div>
+  <p lang="bs" data-lesson-language="bs">Profesor će na namjenskom učioničkom računaru pokazati pripremu instalacijskog USB-a, izbor diska, instalaciju, prvo pokretanje i prijavu u terminal. Po želji može pokazati i poseban USB za hitno pokretanje; on ne zamjenjuje sigurnosnu kopiju. Svaki učenik zatim samostalno pokazuje prijavu i identifikaciju sistema. Prije brisanja diska moraju biti potvrđeni pravi disk i sigurnost podataka.</p>
+  <p lang="en" data-lesson-language="en" hidden>The professor will use a dedicated classroom computer to demonstrate preparation of the installation USB, disk selection, installation, first startup and terminal login. A separate emergency boot USB may also be demonstrated; it does not replace a backup. Each learner then independently demonstrates login and system identification. Before erasing a disk, confirm the correct disk and that its data is protected.</p>
   <p data-i18n="choose_distribution">Izaberite distribuciju da pogledate vodič za instalaciju.</p>
   <ul class="lesson-list">
     <li><a class="linux-choice-slackware" href="<% IF admin_preview %>/academy/admin/preview/1/slackware<% ELSE %>/Step01/slackware<% END %>"><strong>Slackware</strong><span data-i18n="slackware_desc">Otvorite postojeći vodič za instalaciju</span></a></li>

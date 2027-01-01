@@ -34,6 +34,7 @@ sub install {
     get '/academy/oidc/callback' => sub {
         response_header 'Cache-Control'=>'no-store';
         unless (session('academy_unlocked')) {status 403;return 'Authentication unavailable'}
+        my $first_login=0;
         my $ok=eval {
             my $identity=oidc('academy')->get_token(redirect_uri=>$prepared->{redirect_uri});
             $storage->_transaction(sub {
@@ -41,11 +42,14 @@ sub install {
                 $registry->revoke(session_id=>session->id);
                 app->change_session_id;
                 $registry->register(session_id=>session->id,context=>$context);
+                require Academy::FirstLogin;
+                $first_login=Academy::FirstLogin->record(dbh=>$dbh,account_id=>$context->{account_id},learner_login=>1);
                 return 1;
             });
             1;
         };
         unless ($ok) {status 401;return 'Authentication unavailable'}
+        session academy_first_login_wisdom => ($first_login ? 1 : 0);
         return redirect '/Step01';
     };
     return 1;

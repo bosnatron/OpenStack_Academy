@@ -93,3 +93,5 @@ nav.links a[aria-current=page] { font-weight: 700; border-color: #ACF2AE; }
 .perl-lesson .perl-example .perl-tok-nv, .perl-lesson .perl-example .perl-tok-vi, .perl-lesson .perl-example .perl-tok-vg { color: #dfbeff; }
 .perl-lesson .perl-example .perl-tok-s, .perl-lesson .perl-example .perl-tok-s1, .perl-lesson .perl-example .perl-tok-s2 { color: #f6d89b; }
 .perl-lesson .perl-example .perl-tok-c, .perl-lesson .perl-example .perl-tok-c1 { color: #accbb1; }
+/* A first-login message never covers the controls underneath. */
+.academy-wisdom { position: relative; padding: .8rem 1rem; text-align: center; background: #1e3325; color: #b4ebae; }

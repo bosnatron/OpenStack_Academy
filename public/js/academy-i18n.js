@@ -3,6 +3,7 @@
   'use strict';
   const messages = {
     bs: {
+      first_login_wisdom: 'Nije sramota ne znati. Sramota je pretvarati se da znaš.',
       achievement_title: 'Moja dostignuća', achievement_explanation: 'Za svako dostignuće potrebni su položen odobreni upitnik (najmanje 8/10) i praktični rad koji odobri profesor.',
       achievement_privacy: 'Pošaljite samo rad potreban za pregled. Ne šaljite lozinke, tokene ni pristupne kodove.', achievement_class_note: 'Za pregled praktičnog rada potrebno je članstvo u razredu potvrđenog profesora.',
       achievement_competencies: 'Vještine i dostignuća', achievement_medals: 'Medalje', achievement_art_note: 'Prikaz medalja je privremen.', achievement_submit_title: 'Pošaljite praktični rad',
@@ -11,7 +12,7 @@
       achievement_error: 'Podaci nisu dostupni. Osvježite stranicu i pokušajte ponovo.', achievement_saved: 'Rad je poslan profesoru.', achievement_practicals: 'Praktični radovi za pregled', achievement_professor_note: 'Izaberite svoj razred, zatim učitajte dostavljene radove.', achievement_load: 'Učitaj radove', achievement_none: 'Nema radova za pregled.', achievement_reject: 'Vrati bez odobrenja',
       achievement_rubrics: 'Kriteriji za praktične radove', achievement_rubrics_note: 'Dostignuće ostaje zaključano dok upitnik i kriteriji za praktični rad nisu odobreni.', achievement_rubric_bs: 'Kriteriji — bosanski', achievement_rubric_en: 'Kriteriji — engleski', achievement_new: 'Novi nacrt', achievement_withdrawn: 'Povučeno', achievement_draft: 'Nacrt', achievement_rubric_approved: 'Odobreno', achievement_updated: 'Sačuvano.', achievement_reviewed: 'Pregled je sačuvan.',
       language: 'Jezik', description: 'Perl Academy: praktično obrazovanje o otvorenim tehnologijama.',
-      navigation: 'Navigacija kroz lekcije', main_navigation: 'Glavna navigacija', mascot: 'Pingvin Tux', database_name: 'MariaDB i MySQL', git_name: 'Git i GitHub', previous: '← Prethodno', next: 'Sljedeće →', finish: 'Završi · Početna →',
+      navigation: 'Navigacija kroz lekcije', main_navigation: 'Glavna navigacija', mascot: 'Pingvin Tux', database_name: 'Baze podataka', git_name: 'Git i GitHub', previous: '← Prethodno', next: 'Sljedeće →', finish: 'Završi · Početna →',
       next_locked: 'Zaključano dok upitnik ne bude dostupan i položen.', licenses: 'Autorska prava i licence',
       home_label: 'Povratak na početnu stranicu Perl Academy', home: '← Početna stranica Perl Academy',
       chess_section: 'Šahovski izazov za ulazak u Perl Academy', chess_entrance: 'Izazov za ulazak', chess_board: 'Šahovska ploča',
@@ -24,7 +25,7 @@
       hero_description: 'Perl Academy nudi praktične lekcije o Linuxu, razvoju softvera, bazama podataka i alatima otvorenog koda.',
       hero_motto: 'TIMTOWTDI — Uz Perl su teški poslovi mogući.', lessons_title: 'Počnite učiti',
       linux_installation: 'Instalacija Linuxa', linux_choose: 'Izaberite Slackware ili Debian',
-      linux_commands: 'Linux komande', linux_commands_desc: 'Istražite komandnu liniju', vim_desc: 'Efikasno uređujte tekst', tmux_desc: 'Radite s terminalskim sesijama', lynx_desc: 'Pregledajte web u terminalu',
+      linux_commands: 'Osnove Linux terminala', linux_commands_desc: 'Istražite komandnu liniju', vim_desc: 'Efikasno uređujte tekst', tmux_desc: 'Radite s terminalskim sesijama', lynx_desc: 'Pregledajte web u terminalu',
       apache_desc: 'Upoznajte web servere', database_desc: 'Istražite relacijske baze podataka',
       perl_desc: 'Naučite moćan programski jezik', cpan_desc: 'Otkrijte ekosistem Perl modula',
       dancer_desc: 'Pravite web aplikacije u Perlu', git_desc: 'Pratite i dijelite kod', locked: 'Zaključano',
@@ -141,6 +142,7 @@
       white: 'bijeli', black: 'crni'
     },
     en: {
+      first_login_wisdom: 'There is no shame in not knowing. The shame is pretending that you know.',
       achievement_title: 'My achievements', achievement_explanation: 'Each achievement requires a pass on an approved assessment (at least 8/10) and a practical exercise approved by a professor.',
       achievement_privacy: 'Submit only the work needed for review. Do not submit passwords, tokens or access codes.', achievement_class_note: 'Practical work is reviewed by the verified professor of a class you belong to.',
       achievement_competencies: 'Skills and achievements', achievement_medals: 'Medals', achievement_art_note: 'Medal artwork is temporary.', achievement_submit_title: 'Submit practical work',
@@ -149,7 +151,7 @@
       achievement_error: 'The information is unavailable. Refresh and try again.', achievement_saved: 'Work sent to your professor.', achievement_practicals: 'Practical work for review', achievement_professor_note: 'Select your class, then load submitted work.', achievement_load: 'Load work', achievement_none: 'No work awaiting review.', achievement_reject: 'Return without approval',
       achievement_rubrics: 'Practical exercise criteria', achievement_rubrics_note: 'An achievement remains locked until its assessment and practical criteria are approved.', achievement_rubric_bs: 'Criteria — Bosnian', achievement_rubric_en: 'Criteria — English', achievement_new: 'New draft', achievement_withdrawn: 'Withdrawn', achievement_draft: 'Draft', achievement_rubric_approved: 'Approved', achievement_updated: 'Saved.', achievement_reviewed: 'Review saved.',
       language: 'Language', description: 'Perl Academy: practical open-source technology education.',
-      navigation: 'Lesson navigation', main_navigation: 'Main navigation', mascot: 'Tux penguin', database_name: 'MariaDB and MySQL', git_name: 'Git and GitHub', previous: '← Previous', next: 'Next →', finish: 'Finish · Home →',
+      navigation: 'Lesson navigation', main_navigation: 'Main navigation', mascot: 'Tux penguin', database_name: 'Databases', git_name: 'Git and GitHub', previous: '← Previous', next: 'Next →', finish: 'Finish · Home →',
       next_locked: 'Locked until the questionnaire is available and passed.', licenses: 'Copyright and licenses',
       home_label: 'Back to Perl Academy home', home: '← Perl Academy home',
       chess_section: 'Perl Academy chess entrance', chess_entrance: 'Entrance challenge', chess_board: 'Chessground chessboard',
@@ -162,7 +164,7 @@
       hero_description: 'Perl Academy offers practical lessons in Linux, development, databases, and open-source tools.',
       hero_motto: 'TIMTOWTDI — With Perl, hard jobs are possible.', lessons_title: 'Start learning',
       linux_installation: 'Linux installation', linux_choose: 'Choose Slackware or Debian',
-      linux_commands: 'Linux commands', linux_commands_desc: 'Explore the command line', vim_desc: 'Edit text efficiently', tmux_desc: 'Work with terminal sessions', lynx_desc: 'Browse the web in a terminal',
+      linux_commands: 'Linux terminal basics', linux_commands_desc: 'Explore the command line', vim_desc: 'Edit text efficiently', tmux_desc: 'Work with terminal sessions', lynx_desc: 'Browse the web in a terminal',
       apache_desc: 'Understand web servers', database_desc: 'Explore relational databases',
       perl_desc: 'Learn a powerful programming language', cpan_desc: "Discover Perl's module ecosystem",
       dancer_desc: 'Build web applications in Perl', git_desc: 'Track and share code', locked: 'Locked',

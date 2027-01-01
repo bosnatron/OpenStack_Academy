@@ -43,7 +43,8 @@ USE academy_practice;</code></pre>
 INSERT INTO biljeske (id, tekst) VALUES (1, 'Prva biljeska');
 SELECT id, tekst FROM biljeske;</code></pre>
 <p>Očekujte red s brojem <code>1</code> i tekstom <code>Prva biljeska</code>. Pokušajte dodati drugi red s brojem <code>2</code>, pa ponovite <code>SELECT</code>. Ako upotrijebite isti broj dva puta, MySQL prijavljuje grešku jer je <code>id</code> jedinstven.</p>
-<p>Za izlaz iz klijenta upišite <code>quit</code>. Vraćate se u Linux terminal; baza ostaje sačuvana. Više možete čitati u <a href="https://dev.mysql.com/doc/refman/8.4/en/">besplatnoj službenoj MySQL dokumentaciji</a> i <a href="https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html">uputi za APT instalaciju</a>.</p>
+<h2>Promijenite i provjerite zapis</h2><p>U SQL klijentu <code>UPDATE</code> mijenja postojeći red. <code>WHERE id = 1</code> ograničava promjenu na vaš probni red s brojem 1; bez <code>WHERE</code> promijenili biste sve redove. Unesite:</p><pre><code>UPDATE biljeske SET tekst = &#x27;Izmijenjena biljeska&#x27; WHERE id = 1;
+SELECT id, tekst FROM biljeske WHERE id = 1;</code></pre><p>Očekujte broj <code>1</code> i tekst <code>Izmijenjena biljeska</code>. Ako rezultat nije očekivan, stanite i provjerite odabranu bazu i imena.</p><p>Za izlaz iz klijenta upišite <code>quit</code>. Vraćate se u Linux terminal; baza ostaje sačuvana. Više možete čitati u <a href="https://dev.mysql.com/doc/refman/8.4/en/">besplatnoj službenoj MySQL dokumentaciji</a> i <a href="https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html">uputi za APT instalaciju</a>.</p>
 <pre><code>quit</code></pre>
 
 </section>
@@ -93,7 +94,8 @@ USE academy_practice;</code></pre>
 INSERT INTO notes (id, text) VALUES (1, 'First note');
 SELECT id, text FROM notes;</code></pre>
 <p>Expect a row with <code>1</code> and <code>First note</code>. Try adding a second row with number <code>2</code>, then repeat <code>SELECT</code>. Reusing the same number produces an error because <code>id</code> must be unique.</p>
-<p>To leave the client, enter <code>quit</code>. You return to the Linux terminal; the database remains saved. Read more in the <a href="https://dev.mysql.com/doc/refman/8.4/en/">free official MySQL documentation</a> and <a href="https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html">APT installation instructions</a>.</p>
+<h2>Update and verify a record</h2><p>In the SQL client <code>UPDATE</code> changes an existing row. <code>WHERE id = 1</code> limits the change to your practice row numbered 1; without <code>WHERE</code> you would change every row. Enter:</p><pre><code>UPDATE notes SET text = &#x27;Updated note&#x27; WHERE id = 1;
+SELECT id, text FROM notes WHERE id = 1;</code></pre><p>Expect number <code>1</code> and text <code>Updated note</code>. If the result differs, stop and check the selected database and names.</p><p>To leave the client, enter <code>quit</code>. You return to the Linux terminal; the database remains saved. Read more in the <a href="https://dev.mysql.com/doc/refman/8.4/en/">free official MySQL documentation</a> and <a href="https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html">APT installation instructions</a>.</p>
 <pre><code>quit</code></pre>
 
 </section>

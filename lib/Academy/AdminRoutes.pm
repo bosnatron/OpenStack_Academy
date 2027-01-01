@@ -118,24 +118,24 @@ sub install {
         unless (exists $pages{$distribution}) {status 404;return 'Preview unavailable'}
         return template $pages{$distribution},{admin_access=>1,admin_authenticated=>1,linux_choice=>1,previous_page=>'/academy/admin/preview/1'};
     };
-    get '/academy/admin/preview/6/:server' => sub {
+    get '/academy/admin/preview/9/:server' => sub {
         unless ($preview_allowed->()) {status 403;return 'Access unavailable'}
         my $server=route_parameters->get('server');
         my %pages=(apache=>'ApacheGuide',nginx=>'NginxGuide');
         unless (defined($server) && exists $pages{$server}) {status 404;return 'Preview unavailable'}
-        return template $pages{$server},{admin_access=>1,admin_authenticated=>1,admin_preview=>1,previous_page=>'/academy/admin/preview/6'};
+        return template $pages{$server},{admin_access=>1,admin_authenticated=>1,admin_preview=>1,previous_page=>'/academy/admin/preview/9'};
     };
-    get '/academy/admin/preview/7/:database' => sub {
+    get '/academy/admin/preview/10/:database' => sub {
         unless ($preview_allowed->()) {status 403;return 'Access unavailable'}
         my $database=route_parameters->get('database');
         my %pages=(mariadb=>'MariaDBGuide',mysql=>'MySQLGuide');
         unless (defined($database) && exists $pages{$database}) {status 404;return 'Preview unavailable'}
-        return template $pages{$database},{admin_access=>1,admin_authenticated=>1,admin_preview=>1,previous_page=>'/academy/admin/preview/7'};
+        return template $pages{$database},{admin_access=>1,admin_authenticated=>1,admin_preview=>1,previous_page=>'/academy/admin/preview/10'};
     };
     get '/academy/admin/preview/:position' => sub {
         unless ($preview_allowed->()) {status 403;return 'Access unavailable'}
         my $position=route_parameters->get('position');
-        my %pages=(1=>'LinuxChoice',2=>'Step02',3=>'Step03',4=>'TmuxGuide',5=>'LynxGuide',6=>'Step04',7=>'Step05',8=>'Step06',9=>'Step07',10=>'Step08',11=>'Step09');
+        my %pages=(1=>'LinuxChoice',2=>'Step02',3=>'Step03',4=>'TmuxGuide',5=>'LynxGuide',6=>'Step06',7=>'Step07',8=>'Step09',9=>'Step04',10=>'Step05',11=>'Step08');
         unless (defined($position) && exists $pages{$position}) {status 404;return 'Preview unavailable'}
         my $previous=$position > 1 ? '/academy/admin/preview/'.($position-1) : '/academy/admin';
         my $next=$position < 11 ? '/academy/admin/preview/'.($position+1) : undef;

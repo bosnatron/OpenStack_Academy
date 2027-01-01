@@ -6,8 +6,8 @@
   if (!select || !status || !list) return;
   const t=key=>window.AcademyI18n.t(key);
   const show=key=>window.AcademyI18n.setStatus(status,()=>t(key));
-  const names=[null,'linux_installation','linux_commands','Vim','tmux','Lynx','Apache','database_name','Perl','CPAN','Dancer2','git_name'];
-  const plain=new Set(['Vim','tmux','Lynx','Apache','Perl','CPAN','Dancer2']);
+  const names=[null,'linux_installation','linux_commands','Vim','tmux','Lynx','Perl','CPAN','git_name','Server','database_name','Dancer2'];
+  const plain=new Set(['Vim','tmux','Lynx','Server','Perl','CPAN','Dancer2']);
   let lessons=[],generation=0;
   async function get(path) {
     const response=await fetch(path,{credentials:'same-origin',cache:'no-store'});
