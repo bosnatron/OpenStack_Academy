@@ -58,6 +58,10 @@ nav.links a[aria-current=page] { font-weight: 700; border-color: #ACF2AE; }
 .academy-table-wrap table { border-collapse: collapse; min-width: 100%; }
 .academy-table-wrap th, .academy-table-wrap td { border: 1px solid #526557; padding: .6rem; text-align: left; vertical-align: top; }
 .academy-table-wrap td { white-space: pre-wrap; }
+.academy-table-wrap .permissions-table th:first-child,
+.academy-table-wrap .permissions-table td:first-child,
+.academy-table-wrap .permissions-table th:last-child,
+.academy-table-wrap .permissions-table td:last-child { white-space: nowrap; overflow-wrap: normal; }
 .academy-admin-lessons { list-style: none; padding: 0; }
 .academy-admin-lessons li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid #394D3D; }
 #academy-logout-form button { padding: .3rem .6rem; color: #B5E8B8; background: #29412E; border: 1px solid #618C6B; border-radius: .35rem; font: inherit; cursor: pointer; }
