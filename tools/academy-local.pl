@@ -15,7 +15,9 @@ use DBD::SQLite;
 use YAML ();
 use Academy::Migrations;
 use Academy::Verification;
-use Academy::Password qw(validate_new_password);
+use Academy::Password qw(hash_password validate_new_password);
+use Academy::Storage;
+use Academy::Governance;
 use Academy::BootstrapAdmin;
 use Academy::EmailAddress qw(valid_email);
 
@@ -27,7 +29,7 @@ my $repo=abs_path("$FindBin::Bin/..") // die "Repository missing\n";
 my $base=$ENV{ACADEMY_LOCAL_HOME} // "$home/Library/Application Support/PerlAcademy-local";
 die "Local path must be absolute and must not contain a semicolon or newline\n" if !File::Spec->file_name_is_absolute($base) || $base =~ /[;\x00\r\n]/;
 my $command=shift(@ARGV) // '';
-die "Use: perl tools/academy-local.pl init|start|code\n" if @ARGV || $command !~ /\A(?:init|start|code)\z/;
+die "Use: perl tools/academy-local.pl init|start|code|test-accounts\n" if @ARGV || $command !~ /\A(?:init|start|code|test-accounts)\z/;
 sub random_hex { return unpack('H*',urandom(32)) }
 sub create_file {
  my ($path,$value)=@_;
@@ -98,6 +100,46 @@ if ($command eq 'code') {
  opendir(my $dh,$dir) or die "Cannot read local inbox\n";my @files=sort grep {/\A[0-9]{10}-[0-9]+-[0-9]+\.txt\z/} readdir($dh);closedir $dh;
  die "No local verification code has been received yet.\n" unless @files;
  print read_private("$dir/$files[-1]");exit 0;
+}
+if ($command eq 'test-accounts') {
+ # This operation is restricted to the owner's default local test profile.
+ my $local=abs_path("$home/Library/Application Support/PerlAcademy-local");
+ die "Test accounts require the default local test profile\n" unless defined($local) && $base eq $local;
+ check_private("$base/academy.sqlite");
+ my $ceo=read_private("$base/ceo-id");$ceo =~ s/\s+\z//;
+ die "Invalid CEO binding\n" unless $ceo =~ /\A[1-9][0-9]*\z/;
+ # Requiring the local profile's existing private files avoids treating an
+ # unrelated database as a test profile merely because its path was supplied.
+ check_private("$base/$_.secret") for qw(csrf rate smtp);
+ check_private("$base/localhost.key");check_private("$base/localhost.crt");
+ my @people=(['profesor_demo','profesor-demo@example.test'],['ucenik_demo','ucenik-demo@example.test']);
+ my $db=DBI->connect("dbi:SQLite:dbname=$base/academy.sqlite",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});
+ $db->do('PRAGMA foreign_keys=ON');$db->do('PRAGMA busy_timeout=5000');
+ my $storage=Academy::Storage->new(dbh=>$db);my $governance=Academy::Governance->new(dbh=>$db);
+ my $exists=sub {for my $p (@people) {die "Test username or email already exists; no accounts changed\n" if $db->selectrow_array('SELECT 1 FROM academy_local_identities WHERE username=? OR contact_email=?',undef,@$p)}};
+ $exists->();
+ print "Local test accounts only. Both will use the same test password.\n";
+ my $password=secret_prompt('Test password: ');my $again=secret_prompt('Repeat test password: ');
+ die "Passwords do not match\n" unless $password eq $again;
+ my @hashes=(hash_password($password),hash_password($password));undef $password;undef $again;
+ $storage->_transaction(sub {
+  Academy::Storage::require_ceo_admin($db,$ceo,$ceo);$exists->();
+  my @ids;
+  for my $index (0..$#people) {
+   $db->do('INSERT INTO academy_accounts(identity_verified) VALUES(1)');my $id=$db->sqlite_last_insert_rowid;push @ids,$id;
+   $db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES(?,'learner','active')},undef,$id);
+   $db->do('INSERT INTO academy_learners(id) VALUES(?)',undef,$id);
+   $db->do('INSERT INTO academy_local_identities(account_id,username,contact_email,password_hash) VALUES(?,?,?,?)',undef,$id,@{$people[$index]},$hashes[$index]);
+  }
+  $db->do(q{INSERT INTO academy_account_roles(account_id,role,status) VALUES(?,'professor','pending')},undef,$ids[0]);
+  $governance->set_professor_verification(administrator_id=>$ceo,professor_id=>$ids[0],status=>'verified',expected_status=>'pending',expected_generation=>0);
+  $governance->set_independent_admission(administrator_id=>$ceo,learner_id=>$ids[1],status=>'approved',expected_revision=>0);
+  return 1;
+ });
+ $db->disconnect;
+ print "Created local test logins: profesor_demo and ucenik_demo.\n";
+ print "The professor is verified; the student has independent access.\n";
+ exit 0;
 }
 my $ceo=read_private("$base/ceo-id");$ceo =~ s/\s+\z//;die "Invalid CEO binding\n" unless $ceo =~ /\A[1-9][0-9]*\z/;
 my %secret=map { my $v=read_private("$base/$_.secret");$v =~ s/\s+\z//;die "Invalid private secret\n" unless $v =~ /\A[0-9a-f]{64}\z/;$_=>$v } qw(csrf rate smtp);

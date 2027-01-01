@@ -14,6 +14,10 @@ From `~/Projects/Perl_Academy`, stop any existing Academy server before starting
 
 The private files are under `~/Library/Application Support/PerlAcademy-local`, including the database, generated secrets and test mailbox. Keep them private. The dashboard's registered-account count and the separate local page-view count measure different things. User accounts, course records and the account binding persist after restart.
 
+For a fictional professor and student, run `PERL5LIB="$HOME/perl5/lib/perl5" /usr/bin/perl tools/academy-local.pl test-accounts` in another terminal. Choose one nonempty test password for both accounts; it may be shorter than 15 characters. The logins are `profesor_demo` and `ucenik_demo`. The professor is verified, the student has independent access, and neither is an administrator. This only works with the owner's default private local test profile. The operation refuses to overwrite matching accounts. These fictional accounts and their password hashes stay in the local test database; do not copy them or that test database into production.
+
+For the final security review: normal registration and password recovery continue to require at least 15 characters and reject common passwords. The short-password exception is solely for the local test-account command; ordinary sign-in still accepts existing password hashes, so importing test accounts into a production database would also import their weak credentials.
+
 After installation, the separately prepared native compatibility check is `PERL5LIB="$HOME/perl5/lib/perl5" /usr/bin/perl -Ilib t/native_material_smoke.pl`. It checks native Perl 5.34.1, DBI 1.643 and DBD::SQLite 1.64 and runs isolated fictional startup and material-readback tests. It is not a browser, live email, or production qualification.
 
 The local setup and its test mailbox were rehearsed on Linux with DBI 1.643 and DBD::SQLite 1.64. Native macOS execution remains unverified. PDF report export requires a suitable font configuration and has not been qualified by this local procedure.
