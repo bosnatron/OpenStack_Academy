@@ -4,6 +4,7 @@
   if (!panel) return;
   const started=document.querySelector('#study-time-started'),total=document.querySelector('#study-time-total');
   const status=document.querySelector('#study-time-status'),toggle=document.querySelector('#study-time-toggle');
+  const assessmentLinks=document.querySelectorAll('.study-assessment-link');
   const lesson=panel.dataset.lessonId,t=key=>window.AcademyI18n.t(key);
   let state=null,base=0,busy=false,valid=false;
   const duration=seconds=>{
@@ -11,6 +12,7 @@
     return `${hours} h ${minutes} min ${secs} s`;
   };
   function render() {
+    assessmentLinks.forEach(link=>{link.hidden=!valid;});
     if (!state) return;
     const lang=document.documentElement.lang==='en'?'en-GB':'bs-BA';
     started.dateTime=new Date(Number(state.started_at)*1000).toISOString();

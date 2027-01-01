@@ -8,6 +8,7 @@ use Academy::StudyTime;
 use Academy::School;
 use Academy::VirtualTerminal;
 use Academy::Achievements;
+use Academy::ProgressReport;
 use Academy::Storage qw(learner_admitted require_learner_admitted);
 
 # Internal facade. The caller must load the session from the server-side
@@ -17,7 +18,7 @@ sub new {
     my ($class,%args)=@_;
     my $guard=Academy::SessionGuard->new(%args);
     my $assessment=Academy::Assessment->new(dbh=>$args{dbh});
-    return bless {guard=>$guard,assessment=>$assessment,achievements=>Academy::Achievements->new(%args),study_time=>Academy::StudyTime->new(dbh=>$args{dbh}),school=>Academy::School->new(dbh=>$args{dbh}),dbh=>$args{dbh}},$class;
+    return bless {guard=>$guard,assessment=>$assessment,achievements=>Academy::Achievements->new(%args),study_time=>Academy::StudyTime->new(dbh=>$args{dbh}),progress_report=>Academy::ProgressReport->new(%args),school=>Academy::School->new(dbh=>$args{dbh}),dbh=>$args{dbh}},$class;
 }
 sub _only {
     my ($args,@allowed)=@_;
@@ -70,8 +71,19 @@ sub overview {
         # same transaction, so filter snapshots against their recorded scope.
         my %allowed_class=map {$_->{id}=>1} @$classes;
         $attempts=[grep {defined($_->{class_id}) ? $allowed_class{$_->{class_id}} : $independent} @$attempts];
+        my $approved_practicals=$dbh->selectcol_arrayref(q{SELECT class_id FROM academy_practical_submissions
+          WHERE learner_id=? AND status='approved' AND reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL},undef,$learner);
+        my $report_available=(grep {$_->{state} eq 'graded' && !$_->{invalidated}} @$attempts)
+          || (grep {$allowed_class{$_}} @$approved_practicals);
         return {lessons=>$lessons,attempts=>$attempts,classes=>$classes,independent_approved=>$independent ? 1 : 0,
-          professor_status=>defined($professor_status) ? $professor_status : 'none'};
+          progress_report_available=>$report_available ? 1 : 0,professor_status=>defined($professor_status) ? $professor_status : 'none'};
+    });
+}
+sub export_progress {
+    my ($self,%args)=@_;_only(\%args,'format','language');
+    return $self->_run(\%args,sub {
+        my $report=$self->{progress_report}->collect($_[0]);
+        return $self->{progress_report}->render(report=>$report,format=>$args{format},language=>$args{language});
     });
 }
 sub start_attempt {

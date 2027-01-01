@@ -33,6 +33,11 @@ sub start {
       $self->_eligible($learner,$lesson);my $now=int(time);
       $self->{dbh}->do(q{INSERT INTO academy_study_time(learner_id,lesson_id,started_at,running_since)
         VALUES(?,?,?,?) ON CONFLICT(learner_id,lesson_id) DO NOTHING},undef,$learner,$lesson,$now,$now);
+      # Keep the optional questionnaire waiting rule in step with the first
+      # recorded lesson start. An existing start is never overwritten.
+      $self->{dbh}->do(q{INSERT OR IGNORE INTO academy_study_sessions(learner_id,lesson_id,started_at)
+        SELECT learner_id,lesson_id,started_at FROM academy_study_time
+        WHERE learner_id=? AND lesson_id=?},undef,$learner,$lesson);
       return $self->_snapshot($learner,$lesson,$now);
     });
 }

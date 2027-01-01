@@ -85,6 +85,7 @@
   <section aria-labelledby="admin-timing-title">
     <h2 id="admin-timing-title" data-i18n="admin_timing_title">Vrijeme za učenje i odgovore</h2>
     <p data-i18n="admin_timing_note">Izaberite lekciju u pregledu lekcija. Ove postavke ne otključavaju lekciju ni upitnik.</p>
+    <p data-i18n="admin_timing_explanation">Čekanje je opcionalno; 0 znači bez čekanja. Ovo je odvojeno od automatskog bilježenja vremena učenja. Ako je čekanje uključeno, prolazi i dok je vrijeme učenja pauzirano.</p>
     <form id="admin-timing-form" class="academy-auth-form" method="post" action="/academy/api/admin/lessons/timing">
       <label for="timing-lesson" data-i18n="admin_lesson_id">Lekcija ID</label><input id="timing-lesson" name="lesson_id" readonly required>
       <input type="hidden" name="expected_revision"><input type="hidden" name="expected_study_wait"><input type="hidden" name="expected_answer_wait">

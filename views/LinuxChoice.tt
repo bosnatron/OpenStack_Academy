@@ -17,12 +17,13 @@
     <li><a class="linux-choice-slackware" href="<% IF admin_preview %>/academy/admin/preview/1/slackware<% ELSE %>/Step01/slackware<% END %>"><strong>Slackware</strong><span data-i18n="slackware_desc">Otvorite postojeći vodič za instalaciju</span></a></li>
     <li><a class="linux-choice-debian" href="<% IF admin_preview %>/academy/admin/preview/1/debian<% ELSE %>/Step01/debian<% END %>"><strong>Debian</strong><span data-i18n="debian_desc">Otvorite vodič za instalaciju</span></a></li>
   </ul>
-  <% IF assessment_id && assessment_default %><p><a class="academy-nav-button" href="/academy/assessment/<% assessment_id %>" data-i18n="assessment_title">Upitnik</a></p><% END %>
-  <% IF assessment_id %><% FOREACH class IN assessment_classes %><p><a class="academy-nav-button" href="/academy/assessment/<% assessment_id %>?class_id=<% class.id %>"><span data-i18n="assessment_title">Upitnik</span> · <% class.school | html %> · <% class.grade | html %></a></p><% END %><% END %>
+  <% IF assessment_id && assessment_default %><p class="study-assessment-link" hidden><a class="academy-nav-button" href="/academy/assessment/<% assessment_id %>" data-i18n="assessment_title">Upitnik</a></p><% END %>
+  <% IF assessment_id %><% FOREACH class IN assessment_classes %><p class="study-assessment-link" hidden><a class="academy-nav-button" href="/academy/assessment/<% assessment_id %>?class_id=<% class.id %>"><span data-i18n="assessment_title">Upitnik</span> · <% class.school | html %> · <% class.grade | html %></a></p><% END %><% END %>
   <% IF authenticated %><p><a class="academy-nav-button" href="/academy/practice" data-i18n="practice_title">Terminal za vježbu</a></p>
   <p><a class="academy-nav-button" href="/academy/achievements" data-i18n="achievement_title">Moja dostignuća</a></p>
   <section aria-labelledby="learner-progress-title"><h2 id="learner-progress-title" data-i18n="learner_progress_title">Moj napredak</h2>
     <p id="learner-progress-status" role="status" aria-live="polite"></p><ul id="learner-lessons"></ul><ul id="learner-attempts"></ul>
+    <p id="learner-report-links" hidden><a id="learner-report-xml" class="academy-nav-button" href="/academy/api/progress/export/xml?language=bs" data-i18n="learner_report_xml">Preuzmi XML</a> <a id="learner-report-pdf" class="academy-nav-button" href="/academy/api/progress/export/pdf?language=bs" data-i18n="learner_report_pdf">Preuzmi PDF</a></p>
   </section><script src="/js/academy-progress.js" defer></script>
   <section aria-labelledby="join-class-title"><h2 id="join-class-title" data-i18n="join_title">Pridruži se razredu</h2>
     <form id="join-class-form" class="academy-auth-form" method="post" action="/academy/api/classes/join">

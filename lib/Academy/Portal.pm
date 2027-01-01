@@ -14,6 +14,7 @@ use Academy::Storage qw(learner_admitted require_ceo_admin);
 # create a route, authenticate users, or implement CSRF protection.
 my %operations=(
     'learner.overview' => ['learner','overview'],
+    'learner.export_progress' => ['learner','export_progress'],
     'learner.begin_study' => ['learner','begin_study'],
     'learner.start_study_time' => ['learner','start_study_time'],
     'learner.change_study_time' => ['learner','change_study_time'],

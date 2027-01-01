@@ -1,0 +1,47 @@
+use strict;use warnings;use utf8;
+use Test::More;use File::Temp qw(tempdir);use DBI;use Encode qw(decode);
+use Academy::Learner;use Academy::StudyTime;use Academy::Achievements;
+my $dir=tempdir(CLEANUP=>1);my $path="$dir/fixture.sqlite";
+{local $ENV{ACADEMY_DB}=$path;do './t/fixtures/curriculum_revision_seed.pl' or die $@ || $!}
+sub connect_db {my $d=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$d->do('PRAGMA foreign_keys=ON');return $d}
+my $db=connect_db();my $now=time;my $session=sub {{account_id=>$_[0],generation=>0,issued_at=>$now,last_seen=>$now}};
+my $learner=Academy::Learner->new(dbh=>$db,max_age=>600,idle_timeout=>120,ceo_account_id=>1);
+my $clock=Academy::StudyTime->new(dbh=>$db);my $s=$clock->start(learner_id=>2,lesson_id=>1);
+$db->do('UPDATE academy_study_time SET running_since=running_since-180 WHERE learner_id=2 AND lesson_id=1');
+my $paused=$clock->change(learner_id=>2,lesson_id=>1,revision=>$s->{revision},action=>'pause');
+ok(!$paused->{running} && $paused->{total_seconds}>=180,'elapsed study time is saved at pause');
+my $total=$paused->{total_seconds};$clock->start(learner_id=>2,lesson_id=>1);$clock->start(learner_id=>2,lesson_id=>1);
+is($db->selectrow_array('SELECT accumulated_seconds FROM academy_study_time WHERE learner_id=2 AND lesson_id=1'),$total,'repeated starts while paused do not double-count');
+is($db->selectrow_array('SELECT COUNT(*) FROM academy_achievements WHERE learner_id=2'),0,'study time alone does not award an achievement');
+my $svc=Academy::Achievements->new(dbh=>$db,ceo_account_id=>1);
+my $rubric=$svc->create_rubric(administrator_id=>1,competency_id=>'linux.safe_start',instructions_bs=>'Fiktivni kriterij',instructions_en=>'Fictional criterion');
+$svc->approve_rubric(administrator_id=>1,rubric_id=>$rubric,expected_revision=>1);
+my $submission=$svc->submit(learner_id=>2,class_id=>10,competency_id=>'linux.safe_start',submitted_work=>'private fictional work');
+my $before=decode('UTF-8',$learner->export_progress(session=>$session->(2),format=>'xml',language=>'en')->{data});
+unlike($before,qr/<practical /,'unreviewed practical is not reported as approved');
+$svc->review(professor_id=>4,submission_id=>$submission,expected_revision=>1,decision=>'approved');
+my $xml=decode('UTF-8',$learner->export_progress(session=>$session->(2),format=>'xml',language=>'bs')->{data});
+like($xml,qr/<progress language="bs" learner_id="2"/,'Bosnian XML belongs to the session learner');
+like($xml,qr/study_seconds="$total" timer="paused"/,'XML contains stored pause-aware study time');
+like($xml,qr/<assessment [^>]*score="8"[^>]*completed_at=/,'XML includes completed score and date');
+like($xml,qr/<practical [^>]*name="Siguran početak"[^>]*approved_at=/,'XML includes actual practical approval and date');
+unlike($xml,qr/private fictional work/,'submitted work is not unnecessarily exported');
+my $english=decode('UTF-8',$learner->export_progress(session=>$session->(2),format=>'xml',language=>'en')->{data});
+like($english,qr/name="Safe Start"/,'English report uses English competency names');
+ok(!eval {$learner->export_progress(session=>$session->(2),learner_id=>3,format=>'xml',language=>'en');1},'caller cannot choose another learner');
+my $other=decode('UTF-8',$learner->export_progress(session=>$session->(3),format=>'xml',language=>'en')->{data});
+unlike($other,qr/<practical /,'another learner does not receive this practical');
+$db->do(q{INSERT INTO assessment_attempts(learner_id,lesson_id,class_id,state,score,result,graded_at) VALUES(2,1,NULL,'graded',3,'FAIL',1)});
+$english=decode('UTF-8',$learner->export_progress(session=>$session->(2),format=>'xml',language=>'en')->{data});
+unlike($english,qr/score="3"/,'independent result is withheld without independent admission');
+my $pdf=$learner->export_progress(session=>$session->(2),format=>'pdf',language=>'bs')->{data};like($pdf,qr/^%PDF-/,'printable PDF generated using bundled Unicode font');
+my $file="$dir/report.pdf";open my $fh,'>:raw',$file or die $!;print $fh $pdf;close $fh;
+SKIP: {skip 'pdftotext unavailable',3 unless system('sh','-c','command -v pdftotext >/dev/null 2>&1')==0;open my $p,'-|','pdftotext','-layout',$file,'-' or die $!;local $/;my $text=decode('UTF-8',<$p>);close $p;like($text,qr/Izvještaj o napretku/,'PDF preserves Bosnian text');like($text,qr/Praktični rad odobren/,'PDF includes practical approval');my $duration=Academy::ProgressReport::_duration($total);like($text,qr/\Q$duration\E/,'PDF shows study time in hours, minutes and seconds')}
+ok(!eval {$learner->export_progress(session=>$session->(2),format=>'csv',language=>'en');1},'unsupported format rejected');
+ok(!eval {$learner->export_progress(session=>$session->(2),format=>'xml',language=>'xx');1},'unsupported language rejected');
+$db->do('DELETE FROM academy_class_members WHERE learner_id=2 AND class_id=10');
+ok(!eval {$learner->export_progress(session=>$session->(2),format=>'xml',language=>'en');1},'revoked admission prevents export');
+$db->disconnect;$db=connect_db();$learner=Academy::Learner->new(dbh=>$db,max_age=>600,idle_timeout=>120,ceo_account_id=>1);
+my ($persisted)=$db->selectrow_array('SELECT accumulated_seconds FROM academy_study_time WHERE learner_id=2 AND lesson_id=1');is($persisted,$total,'paused time survives a fresh database connection');
+is($db->selectrow_array('SELECT COUNT(*) FROM academy_achievements WHERE learner_id=2'),1,'reporting does not create or duplicate achievements');
+$db->disconnect;done_testing;

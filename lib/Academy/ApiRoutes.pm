@@ -50,6 +50,18 @@ sub install {
         return JSON::PP::encode_json($result->{data});
     };
     get '/academy/api/progress' => sub {$respond->('learner.overview',{})};
+    get '/academy/api/progress/export/:format' => sub {
+        response_header 'Cache-Control'=>'no-store';response_header 'X-Content-Type-Options'=>'nosniff';
+        my $format=route_parameters->get('format');my $language=query_parameters->get('language') // 'bs';
+        unless (session('academy_unlocked') && defined($format) && ($format eq 'xml' || $format eq 'pdf') && ($language eq 'bs' || $language eq 'en')) {
+            status 403;return 'Export unavailable';
+        }
+        my $result=eval {$portal->execute(session->id,'learner.export_progress',{format=>$format,language=>$language})};
+        unless ($result) {status 403;return 'Export unavailable'}
+        content_type($format eq 'xml' ? 'application/xml; charset=UTF-8' : 'application/pdf');
+        response_header 'Content-Disposition'=>"attachment; filename=\"academy-progress.$format\"";
+        return $result->{data};
+    };
     get '/academy/api/achievements' => sub {$respond->('learner.achievement_overview',{})};
     get '/academy/api/classes/:class_id/practicals' => sub {
         $respond->('professor.practical_submissions',{class_id=>route_parameters->get('class_id')});

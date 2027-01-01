@@ -1,0 +1,12 @@
+use strict;use warnings;use DBI;use Academy::Achievements;
+my $path=shift @ARGV or die 'fixture database required';
+die 'fixture database must be under /workspace' unless $path =~ m{\A/workspace/};
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
+my $a=Academy::Achievements->new(dbh=>$db,ceo_account_id=>1);
+my $id=$a->create_rubric(administrator_id=>1,competency_id=>'linux.safe_start',instructions_bs=>'Fiktivni kriterij',instructions_en=>'Fictional criterion');
+$a->approve_rubric(administrator_id=>1,rubric_id=>$id,expected_revision=>1);
+my $submission=$a->submit(learner_id=>2,class_id=>10,competency_id=>'linux.safe_start',submitted_work=>'Private fictional work');
+$a->review(professor_id=>4,submission_id=>$submission,expected_revision=>1,decision=>'approved');
+$db->do('UPDATE academy_lessons SET study_wait_seconds=2,answer_wait_seconds=0 WHERE id=1');
+$db->do('UPDATE academy_progress SET unlocked=0 WHERE learner_id IN (2,3) AND lesson_id=2');
+$db->disconnect;print "fictional approved practical ready\n";
