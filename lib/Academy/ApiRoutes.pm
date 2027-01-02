@@ -135,6 +135,7 @@ sub install {
     post '/academy/api/study/begin' => sub {$mutate->('learner.begin_study',[qw(lesson_id)])};
     post '/academy/api/study/time/start' => sub {$mutate->('learner.start_study_time',[qw(lesson_id)])};
     post '/academy/api/study/time/change' => sub {$mutate->('learner.change_study_time',[qw(lesson_id revision action)])};
+    post '/academy/api/study/time/activity' => sub {$mutate->('learner.study_activity',[qw(lesson_id tab_token sequence action event_at)])};
     post '/academy/api/assessment/start' => sub {$mutate->('learner.start_attempt',[qw(lesson_id class_id)])};
     # Presentation records the initial display time, so it is a protected
     # mutation even though it also returns the learner-facing questions.
@@ -153,12 +154,12 @@ sub install {
         my $id=route_parameters->get('class_id');my $format=route_parameters->get('format');
         my $language=query_parameters->get('language') // 'bs';
         unless (session('academy_unlocked') && defined($id) && $id =~ /\A[1-9][0-9]{0,17}\z/
-          && defined($format) && ($format eq 'csv' || $format eq 'pdf') && ($language eq 'bs' || $language eq 'en')) {
+          && defined($format) && ($format eq 'csv' || $format eq 'pdf' || $format eq 'xml') && ($language eq 'bs' || $language eq 'en')) {
             status 403;return 'Export unavailable';
         }
         my $result=eval {$portal->execute(session->id,'professor.export_report',{class_id=>$id,format=>$format,language=>$language})};
         unless ($result) {status 403;return 'Export unavailable'}
-        content_type($format eq 'csv' ? 'text/csv; charset=UTF-8' : 'application/pdf');
+        content_type($format eq 'csv' ? 'text/csv; charset=UTF-8' : $format eq 'xml' ? 'application/xml; charset=UTF-8' : 'application/pdf');
         response_header 'Content-Disposition'=>"attachment; filename=\"class-$id.$format\"";
         return $result->{data};
     };

@@ -14,7 +14,7 @@ for my $name (@old) {open my $fh,'<:raw',"migrations/$name" or die $!;local $/;m
 $db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1),(2,1)');$db->do('INSERT INTO academy_learners(id) VALUES(2)');
 $db->do(q{INSERT INTO academy_classes(id,professor_id,school,city,grade,academic_year,language,course,capacity) VALUES(1,1,'Fictional','Mostar','I-1','2026/2027','bs','Linux',24)});
 $db->do(q{INSERT INTO academy_invitations(id,class_id,token_digest,expires_at) VALUES(1,1,?,?)},undef,'a'x64,time+3600);$db->disconnect;
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),10,'existing database applies ten subsequent migrations');
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),11,'existing database applies eleven subsequent migrations');
 $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
 is($db->selectrow_array('SELECT revision FROM academy_classes WHERE id=1'),1,'existing class starts with revision one');
 is($db->selectrow_array('SELECT state FROM academy_invitations WHERE id=1'),'open','existing invitation remains intact');

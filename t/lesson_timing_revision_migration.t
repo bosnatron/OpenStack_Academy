@@ -9,7 +9,7 @@ for my $name (@old) {open my $fh,'<:raw',"migrations/$name" or die $!;local $/;m
 $db->do('INSERT INTO academy_lessons(id,position,study_wait_seconds,answer_wait_seconds) VALUES(1,1,12,3)');$db->disconnect;
 ok(!eval {Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations');1},'pre-binding course upgrade is held instead of guessing lesson identities');
 BoundCourseFixture->prepare($path);
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),2,'verified bound course applies reorder and login migrations');
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),3,'verified bound course applies later migrations');
 $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});
 is_deeply($db->selectrow_arrayref('SELECT study_wait_seconds,answer_wait_seconds,timing_revision FROM academy_lessons WHERE id=1'),[12,3,1],'existing timing is preserved with an initial revision');
 $db->do('UPDATE academy_lessons SET study_wait_seconds=0 WHERE id=1');$db->do('UPDATE academy_lessons SET study_wait_seconds=12 WHERE id=1');

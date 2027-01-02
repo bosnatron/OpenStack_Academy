@@ -16,7 +16,7 @@ $db->do('INSERT INTO academy_lessons(id,position,student_available) VALUES(1,1,1
 $db->do(q{INSERT INTO assessment_questions(id,lesson_id,prompt_bs,prompt_en,choice1_bs,choice1_en,choice2_bs,choice2_en,choice3_bs,choice3_en,choice4_bs,choice4_en,correct_choice,approved) VALUES(1,1,?,?,?,?,?,?,?,?,?,?,1,1)},undef,'Fiktivno','Fictional',qw(a a b b c c d d));$db->disconnect;
 ok(!eval {Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations');1},'pre-binding course upgrade is held instead of guessing lesson identities');
 BoundCourseFixture->prepare($path);
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),2,'verified bound course applies reorder and login migrations');
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),3,'verified bound course applies later migrations');
 $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
 is($db->selectrow_array('SELECT assessment_revision FROM academy_lessons WHERE id=1'),1,'existing bank starts with revision one');
 is($db->selectrow_array('SELECT approved FROM assessment_questions WHERE id=1'),1,'existing approved question is preserved');

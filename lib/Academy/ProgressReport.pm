@@ -26,13 +26,16 @@ sub _scope {
 sub collect {
     my ($self,$learner)=@_; my $dbh=$self->{dbh};require_learner_admitted($dbh,$learner);
     my $now=int(time);
-    my $lessons=$dbh->selectall_arrayref(q{SELECT l.id,l.position,b.competency_id,s.started_at,s.accumulated_seconds,s.running_since
+    my $lessons=$dbh->selectall_arrayref(q{SELECT l.id,l.position,b.competency_id,s.started_at,s.accumulated_seconds,
+      EXISTS(SELECT 1 FROM academy_study_activity_tabs t WHERE t.learner_id=s.learner_id AND t.lesson_id=s.lesson_id
+        AND t.closed=0 AND t.last_seen>=? AND t.last_interaction+300>CAST(? AS INTEGER)) AS running
       FROM academy_study_time s JOIN academy_lessons l ON l.id=s.lesson_id
       LEFT JOIN academy_competency_bindings b ON b.lesson_id=l.id
-      WHERE s.learner_id=? ORDER BY l.position},{Slice=>{}},$learner);
+      WHERE s.learner_id=? ORDER BY l.position},{Slice=>{}},$now-25,$now,$learner);
+    my $overall=0;
     for my $l (@$lessons) {
         $l->{total_seconds}=0+$l->{accumulated_seconds};
-        $l->{total_seconds}+=$now-$l->{running_since} if defined($l->{running_since}) && $now>$l->{running_since};
+        $overall+=$l->{total_seconds};
     }
     my $attempts=$dbh->selectall_arrayref(q{SELECT id,lesson_id,class_id,score,result,graded_at FROM assessment_attempts
       WHERE learner_id=? AND state='graded' AND invalidated=0 ORDER BY id},{Slice=>{}},$learner);
@@ -42,7 +45,7 @@ sub collect {
       WHERE s.learner_id=? AND s.status='approved' AND s.reviewed_by IS NOT NULL AND s.reviewed_at IS NOT NULL ORDER BY s.id},{Slice=>{}},$learner);
     $practicals=[grep {_scope($dbh,$learner,$_->{class_id})} @$practicals];
     croak 'completed work unavailable' unless @$attempts || @$practicals;
-    return {learner_id=>$learner,generated_at=>$now,lessons=>$lessons,attempts=>$attempts,practicals=>$practicals};
+    return {learner_id=>$learner,generated_at=>$now,overall_seconds=>$overall,lessons=>$lessons,attempts=>$attempts,practicals=>$practicals};
 }
 sub render {
     my ($self,%args)=@_; my $r=$args{report}; my $lang=$args{language}; my $format=$args{format};
@@ -51,12 +54,13 @@ sub render {
     my %names=map {$_->{id}=>$_->{"name_$lang"}} @{Academy::AchievementCatalog->competencies};
     my %v=$lang eq 'bs' ? (title=>'Izvještaj o napretku',learner=>'Učenik ID',generated=>'Izrađeno',lesson=>'Lekcija',started=>'Početak učenja',total=>'Utrošeno vrijeme učenja',assessment=>'Završen upitnik',score=>'Bodovi',result=>'Rezultat',date=>'Datum završetka',practical=>'Praktični rad odobren',running=>'Vrijeme učenja se trenutno računa',paused=>'Vrijeme učenja je pauzirano') : (title=>'Progress report',learner=>'Learner ID',generated=>'Generated',lesson=>'Lesson',started=>'Study started',total=>'Study time',assessment=>'Completed assessment',score=>'Score',result=>'Result',date=>'Completion date',practical=>'Practical work approved',running=>'Study timer running',paused=>'Study timer paused');
     my %results=$lang eq 'bs' ? (FAIL=>'NIJE POLOŽENO',PASS=>'POLOŽENO','ALMOST PERFECT'=>'SKORO SAVRŠENO',PERFECT=>'SAVRŠENO') : (FAIL=>'FAIL',PASS=>'PASS','ALMOST PERFECT'=>'ALMOST PERFECT',PERFECT=>'PERFECT');
-    my @lines=($v{title},"$v{learner}: $r->{learner_id}","$v{generated}: "._date($r->{generated_at}));
-    my $xml='<?xml version="1.0" encoding="UTF-8"?>'."\n".'<progress language="'._esc($lang).'" learner_id="'._esc($r->{learner_id}).'" generated_at="'._esc(_date($r->{generated_at})).'">'."\n";
+    my $overall_label=$lang eq 'bs' ? 'Ukupno vrijeme učenja' : 'Overall study time';
+    my @lines=($v{title},"$v{learner}: $r->{learner_id}","$v{generated}: "._date($r->{generated_at}),"$overall_label: "._duration($r->{overall_seconds}));
+    my $xml='<?xml version="1.0" encoding="UTF-8"?>'."\n".'<progress language="'._esc($lang).'" learner_id="'._esc($r->{learner_id}).'" generated_at="'._esc(_date($r->{generated_at})).'" overall_study_seconds="'._esc($r->{overall_seconds}).'">'."\n";
     for my $l (@{$r->{lessons}}) {
-        my $name=$names{$l->{competency_id}//''}//''; my $state=defined($l->{running_since}) ? $v{running} : $v{paused};
+        my $name=$names{$l->{competency_id}//''}//''; my $state=$l->{running} ? $v{running} : $v{paused};
         push @lines,"$v{lesson} $l->{position}: $name","$v{started}: "._date($l->{started_at}),"$v{total}: "._duration($l->{total_seconds}),$state;
-        $xml.='  <lesson id="'._esc($l->{id}).'" position="'._esc($l->{position}).'" competency_id="'._esc($l->{competency_id}).'" name="'._esc($name).'" started_at="'._esc(_date($l->{started_at})).'" study_seconds="'._esc($l->{total_seconds}).'" timer="'.(defined($l->{running_since})?'running':'paused').'" />'."\n";
+        $xml.='  <lesson id="'._esc($l->{id}).'" position="'._esc($l->{position}).'" competency_id="'._esc($l->{competency_id}).'" name="'._esc($name).'" started_at="'._esc(_date($l->{started_at})).'" study_seconds="'._esc($l->{total_seconds}).'" timer="'.($l->{running}?'running':'paused').'" />'."\n";
     }
     for my $a (@{$r->{attempts}}) {
         my $result=$results{$a->{result}} // croak 'invalid result';

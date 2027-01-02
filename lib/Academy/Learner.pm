@@ -44,6 +44,11 @@ sub change_study_time {
     my ($self,%args)=@_;_only(\%args,'lesson_id','revision','action');
     return $self->_run(\%args,sub {return $self->{study_time}->change(learner_id=>$_[0],lesson_id=>$args{lesson_id},revision=>$args{revision},action=>$args{action})});
 }
+sub study_activity {
+    my ($self,%args)=@_;_only(\%args,qw(lesson_id tab_token sequence action event_at));
+    croak 'activity unavailable' if ($args{action}//'') ne 'open' && !defined($args{event_at});
+    return $self->_run(\%args,sub {return $self->{study_time}->activity(learner_id=>$_[0],map {$_=>$args{$_}} qw(lesson_id tab_token sequence action event_at))});
+}
 sub overview {
     my ($self,%args)=@_;_only(\%args);
     return $self->_run(\%args,sub {

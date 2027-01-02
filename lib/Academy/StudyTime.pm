@@ -6,8 +6,8 @@ use parent 'Academy::Storage';
 use Academy::Storage qw(valid_id require_learner_admitted);
 
 # Study timing is separate from the assessment's optional waiting rules.
-# A running clock continues until the learner pauses it, including after the
-# browser is closed. This records elapsed time, not proof of active attention.
+# Only intervals confirmed by a visible, active lesson page are accumulated.
+sub _now { return int(time) }
 sub _eligible {
     my ($self,$learner,$lesson)=@_;
     my $dbh=$self->{dbh};
@@ -23,16 +23,17 @@ sub _snapshot {
     my $row=$self->{dbh}->selectrow_hashref(q{SELECT started_at,accumulated_seconds,running_since,revision
       FROM academy_study_time WHERE learner_id=? AND lesson_id=?},undef,$learner,$lesson);
     croak 'study time unavailable' unless $row;
-    my $delta=defined($row->{running_since}) && $now>$row->{running_since} ? $now-$row->{running_since} : 0;
-    return {started_at=>0+$row->{started_at},total_seconds=>0+$row->{accumulated_seconds}+$delta,
-      running=>defined($row->{running_since})?1:0,revision=>0+$row->{revision},observed_at=>0+$now};
+    my ($running)=$self->{dbh}->selectrow_array(q{SELECT EXISTS(SELECT 1 FROM academy_study_activity_tabs
+      WHERE learner_id=? AND lesson_id=? AND closed=0 AND last_seen>=? AND last_interaction+300>CAST(? AS INTEGER))},undef,$learner,$lesson,$now-25,$now);
+    return {started_at=>0+$row->{started_at},total_seconds=>0+$row->{accumulated_seconds},
+      running=>$running?1:0,revision=>0+$row->{revision},observed_at=>0+$now};
 }
 sub start {
     my ($self,%args)=@_;my $learner=valid_id($args{learner_id});my $lesson=valid_id($args{lesson_id});
     return $self->_transaction(sub {
-      $self->_eligible($learner,$lesson);my $now=int(time);
+      $self->_eligible($learner,$lesson);my $now=_now();
       $self->{dbh}->do(q{INSERT INTO academy_study_time(learner_id,lesson_id,started_at,running_since)
-        VALUES(?,?,?,?) ON CONFLICT(learner_id,lesson_id) DO NOTHING},undef,$learner,$lesson,$now,$now);
+        VALUES(?,?,?,NULL) ON CONFLICT(learner_id,lesson_id) DO NOTHING},undef,$learner,$lesson,$now);
       # Keep the optional questionnaire waiting rule in step with the first
       # recorded lesson start. An existing start is never overwritten.
       $self->{dbh}->do(q{INSERT OR IGNORE INTO academy_study_sessions(learner_id,lesson_id,started_at)
@@ -42,18 +43,49 @@ sub start {
     });
 }
 sub change {
-    my ($self,%args)=@_;my $learner=valid_id($args{learner_id});my $lesson=valid_id($args{lesson_id});my $revision=valid_id($args{revision});
-    my $action=$args{action};croak 'invalid action' unless defined($action) && !ref($action) && ($action eq 'pause' || $action eq 'resume');
+    croak 'manual study timer unavailable';
+}
+sub activity {
+    my ($self,%args)=@_;my $learner=valid_id($args{learner_id});my $lesson=valid_id($args{lesson_id});
+    my $token=$args{tab_token};my $seq=valid_id($args{sequence});my $action=$args{action};
+    croak 'invalid activity' unless defined($token) && !ref($token) && $token =~ /\A[0-9a-f]{32}\z/
+      && defined($action) && !ref($action) && $action =~ /\A(?:open|heartbeat|interaction|close)\z/;
     return $self->_transaction(sub {
-      $self->_eligible($learner,$lesson);my $dbh=$self->{dbh};my $now=int(time);
-      my $row=$dbh->selectrow_hashref('SELECT running_since,revision FROM academy_study_time WHERE learner_id=? AND lesson_id=?',undef,$learner,$lesson);
-      croak 'study time unavailable' unless $row && $row->{revision}==$revision;
-      if ($action eq 'pause' && defined($row->{running_since})) {
-        my $delta=$now>$row->{running_since}?$now-$row->{running_since}:0;
-        $dbh->do('UPDATE academy_study_time SET accumulated_seconds=accumulated_seconds+?,running_since=NULL,revision=revision+1 WHERE learner_id=? AND lesson_id=?',undef,$delta,$learner,$lesson);
-      } elsif ($action eq 'resume' && !defined($row->{running_since})) {
-        $dbh->do('UPDATE academy_study_time SET running_since=?,revision=revision+1 WHERE learner_id=? AND lesson_id=?',undef,$now,$learner,$lesson);
+      $self->_eligible($learner,$lesson);my $dbh=$self->{dbh};my $now=_now();
+      my $event=$now;
+      if (defined($args{event_at}) && $action ne 'open') {
+        $event=valid_id($args{event_at});$event=$now if $event>$now;
       }
+      $dbh->do('DELETE FROM academy_study_activity_tabs WHERE last_seen<?',undef,$now-600);
+      my $row=$dbh->selectrow_hashref(q{SELECT lesson_id,last_seen,last_interaction,sequence,closed
+        FROM academy_study_activity_tabs WHERE learner_id=? AND tab_token=?},undef,$learner,$token);
+      if (!$row) {
+        croak 'activity unavailable' unless $action eq 'open' && $seq==1;
+        $self->start(learner_id=>$learner,lesson_id=>$lesson);
+        $dbh->do(q{INSERT INTO academy_study_activity_tabs(learner_id,lesson_id,tab_token,last_seen,last_interaction,sequence)
+          VALUES(?,?,?,?,?,?)},undef,$learner,$lesson,$token,$now,$now,$seq);
+        $dbh->do('INSERT OR IGNORE INTO academy_study_activity_clock(learner_id,last_accounted) VALUES(?,?)',undef,$learner,$now);
+        return $self->_snapshot($learner,$lesson,$now);
+      }
+      croak 'activity unavailable' unless $row->{lesson_id}==$lesson;
+      return $self->_snapshot($learner,$lesson,$now) if $seq <= $row->{sequence};
+      croak 'activity unavailable' if $row->{closed} || $action eq 'open' || $event<$row->{last_seen};
+      my ($accounted)=$dbh->selectrow_array('SELECT last_accounted FROM academy_study_activity_clock WHERE learner_id=?',undef,$learner);
+      croak 'activity unavailable' unless defined $accounted;
+      # Gaps beyond the heartbeat tolerance are not credited: a suspended or
+      # terminated browser cannot cause time to be counted after it closed.
+      if ($event-$row->{last_seen}<=25) {
+        my $end=$event<$row->{last_interaction}+300 ? $event : $row->{last_interaction}+300;
+        my $begin=$row->{last_seen}>$accounted ? $row->{last_seen} : $accounted;
+        if ($end>$begin) {
+          $dbh->do(q{UPDATE academy_study_time SET accumulated_seconds=accumulated_seconds+?,revision=revision+1
+            WHERE learner_id=? AND lesson_id=?},undef,$end-$begin,$learner,$lesson);
+          $dbh->do('UPDATE academy_study_activity_clock SET last_accounted=? WHERE learner_id=?',undef,$end,$learner);
+        }
+      }
+      my $interaction=$action eq 'interaction' ? $event : $row->{last_interaction};
+      $dbh->do(q{UPDATE academy_study_activity_tabs SET last_seen=?,last_interaction=?,sequence=?,closed=?
+        WHERE learner_id=? AND tab_token=?},undef,$event,$interaction,$seq,$action eq 'close'?1:0,$learner,$token);
       return $self->_snapshot($learner,$lesson,$now);
     });
 }

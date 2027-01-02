@@ -1,0 +1,37 @@
+use strict;use warnings;use Test::More;use File::Temp qw(tempdir);use DBI;
+use Academy::StudyTime;use Academy::Migrations;use Academy::Professor;use Academy::AdminInventory;
+my $dir=tempdir(CLEANUP=>1);my $path="$dir/fixture.sqlite";
+{local $ENV{ACADEMY_DB}=$path;do './t/fixtures/curriculum_revision_seed.pl' or die $@ || $!}
+my $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
+my $time=int(time);no warnings 'redefine';local *Academy::StudyTime::_now=sub {$time};
+my $clock=Academy::StudyTime->new(dbh=>$db);my $token='a'x32;
+my $send=sub {my ($seq,$action)=@_;return $clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$token,sequence=>$seq,action=>$action)};
+$send->(1,'open');for my $seq (2..31) {$time+=10;$send->($seq,'heartbeat')}
+is($send->(31,'heartbeat')->{total_seconds},300,'duplicate heartbeat adds nothing');
+$time+=10;is($send->(32,'heartbeat')->{total_seconds},300,'idle interval stops at five minutes');
+$time+=5;$send->(33,'interaction');$time+=10;is($send->(34,'heartbeat')->{total_seconds},310,'interaction resumes after idle without crediting the gap');
+$time+=10;$send->(35,'close');$time+=60;is($clock->start(learner_id=>2,lesson_id=>1)->{total_seconds},320,'closed page adds no later time');
+ok(!eval {$send->(36,'heartbeat');1},'closed activity cannot resume');
+my $other='b'x32;$clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$other,sequence=>1,action=>'open');
+$time+=40;is($clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$other,sequence=>2,action=>'heartbeat')->{total_seconds},320,'interrupted connection does not count an unconfirmed gap');
+$time+=10;is($clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$other,sequence=>3,action=>'heartbeat')->{total_seconds},330,'tracking resumes after the connection recovers');
+my $close_at=$time+5;$time+=15;
+is($clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$other,sequence=>4,action=>'close',event_at=>$close_at)->{total_seconds},335,'delayed close counts only until the page closed');
+my $sessions=sub {{account_id=>$_[0],generation=>0,issued_at=>int(time),last_seen=>int(time)}};
+my $prof=Academy::Professor->new(dbh=>$db,max_age=>600,idle_timeout=>120,ceo_account_id=>1,font_path=>'share/fonts/DejaVuSans.ttf');
+my $report=$prof->class_report(session=>$sessions->(4),class_id=>10)->{data};
+is($report->{study_times}[0]{total_seconds},335,'professor sees the enrolled learner study time');
+ok(!eval {$prof->class_report(session=>$sessions->(5),class_id=>10);1},'another professor cannot inspect the class');
+my $xml=$prof->export_report(session=>$sessions->(4),class_id=>10,format=>'xml',language=>'en')->{data};
+like($xml,qr/study_seconds="335" overall_seconds="335"/,'authorized professor XML includes study time');
+like($prof->export_report(session=>$sessions->(4),class_id=>10,format=>'pdf',language=>'en')->{data},qr/^%PDF-/,'authorized professor PDF is generated');
+ok(!eval {$prof->export_report(session=>$sessions->(5),class_id=>10,format=>'xml',language=>'en');1},'another professor cannot export the report');
+my $inventory=Academy::AdminInventory->new(dbh=>$db,ceo_account_id=>1);
+is($inventory->list(administrator_id=>1,kind=>'study_times')->[0]{overall_seconds},335,'CEO inventory includes the overall total');
+ok(!eval {$inventory->list(administrator_id=>6,kind=>'study_times');1},'ordinary administrator cannot inspect learner study records');
+my $late='d'x32;$clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$late,sequence=>1,action=>'open');
+$time+=10;my $closed=$clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$late,sequence=>3,action=>'close',event_at=>$time);
+my $stale=$clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$late,sequence=>2,action=>'heartbeat',event_at=>$time);
+is($stale->{total_seconds},$closed->{total_seconds},'an older heartbeat arriving after close is ignored');
+is($db->selectrow_array('SELECT COUNT(*) FROM academy_achievements'),0,'elapsed time does not create an achievement');
+$db->disconnect;done_testing;

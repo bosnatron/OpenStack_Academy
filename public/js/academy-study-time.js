@@ -1,54 +1,62 @@
 (() => {
   'use strict';
-  const panel=document.querySelector('#academy-study-time');
-  if (!panel) return;
-  const started=document.querySelector('#study-time-started'),total=document.querySelector('#study-time-total');
-  const status=document.querySelector('#study-time-status'),toggle=document.querySelector('#study-time-toggle');
-  const assessmentLinks=document.querySelectorAll('.study-assessment-link');
-  const lesson=panel.dataset.lessonId,t=key=>window.AcademyI18n.t(key);
-  let state=null,base=0,busy=false,valid=false;
-  const duration=seconds=>{
-    const value=Math.max(0,Math.floor(seconds)),hours=Math.floor(value/3600),minutes=Math.floor(value%3600/60),secs=value%60;
-    return `${hours} h ${minutes} min ${secs} s`;
-  };
-  function render() {
-    assessmentLinks.forEach(link=>{link.hidden=!valid;});
-    if (!state) return;
-    const lang=document.documentElement.lang==='en'?'en-GB':'bs-BA';
-    started.dateTime=new Date(Number(state.started_at)*1000).toISOString();
-    started.textContent=new Date(Number(state.started_at)*1000).toLocaleString(lang);
-    const extra=state.running?Math.max(0,(performance.now()-base)/1000):0;
-    total.textContent=duration(Number(state.total_seconds)+extra);
-    toggle.textContent=t(state.running?'study_pause':'study_resume');toggle.disabled=busy || !valid;
-    status.textContent=t(!valid?'study_error':state.running?'study_running':'study_paused');
+  const lesson=document.currentScript?.dataset.lessonId;
+  if (!lesson || !window.crypto?.getRandomValues) return;
+  const links=document.querySelectorAll('.study-assessment-link');
+  const csrf=document.querySelector('meta[name="csrf-token"]')?.content;
+  if (!csrf) return;
+  let active=null, idleTimer=null, lastInteraction=performance.now();
+  const idleMs=300000;
+  const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  function request(session,sequence,action,when) {
+    const eventAt=action==='open' ? 0 : Math.floor(session.anchorServer+Math.max(0,when-session.anchorPerf)/1000);
+    const body=new URLSearchParams({lesson_id:lesson,tab_token:session.token,sequence:String(sequence),action,event_at:String(eventAt)});
+    return fetch('/academy/api/study/time/activity',{method:'POST',credentials:'same-origin',keepalive:true,
+      headers:{'X-CSRF-Token':csrf},body}).then(response=>{if(!response.ok) throw new Error('study unavailable');return response.json();}).then(result=>{
+        if (action==='open') {if (!Number.isFinite(Number(result.observed_at))) throw new Error('study unavailable');session.anchorServer=Number(result.observed_at);session.anchorPerf=performance.now();}
+        return result;
+      });
   }
-  async function post(path,fields) {
-    const token=document.querySelector('meta[name="csrf-token"]')?.content;
-    if (!token) throw new Error('missing token');
-    const response=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':token},body:new URLSearchParams(fields)});
-    if (!response.ok) throw new Error('unavailable');
-    const result=await response.json();
-    if (!result || !Number.isFinite(Number(result.started_at)) || !Number.isFinite(Number(result.total_seconds)) || !Number.isInteger(Number(result.revision))) throw new Error('invalid result');
+  function queue(session,action) {
+    const sequence=++session.sequence,when=performance.now();
+    const result=session.pending.then(()=>request(session,sequence,action,when));
+    session.pending=result.catch(()=>{});
     return result;
   }
-  async function synchronize() {
-    if (busy) return;
-    busy=true;toggle.disabled=true;
-    try {state=await post('/academy/api/study/time/start',{lesson_id:lesson});base=performance.now();valid=true;}
-    catch (_) {valid=false;status.textContent=t('study_error');}
-    finally {busy=false;render();}
+  function stop() {
+    if (idleTimer) clearTimeout(idleTimer);idleTimer=null;
+    if (!active) return;
+    const session=active;active=null;const sequence=++session.sequence,when=performance.now();
+    // Start a keepalive request immediately while the page is still alive.
+    // A late older heartbeat is ignored by the server's sequence check.
+    if (Number.isFinite(session.anchorServer)) request(session,sequence,'close',when).catch(()=>{});
+    else session.pending.then(()=>request(session,sequence,'close',when)).catch(()=>{});
   }
-  toggle.addEventListener('click',async ()=>{
-    if (busy || !valid || !state) return;
-    busy=true;render();
-    try {
-      state=await post('/academy/api/study/time/change',{lesson_id:lesson,revision:state.revision,action:state.running?'pause':'resume'});
-      base=performance.now();valid=true;
-    } catch (_) {valid=false;}
-    finally {busy=false;render();}
-    if (!valid) await synchronize();
-  });
-  document.querySelectorAll('.academy-language-select').forEach(input=>input.addEventListener('change',()=>queueMicrotask(render)));
-  document.addEventListener('visibilitychange',()=>{if (!document.hidden) synchronize();});
-  setInterval(render,1000);synchronize();
+  function idleSchedule() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer=setTimeout(()=>{if(performance.now()-lastInteraction>=idleMs) stop();else idleSchedule();},Math.max(0,idleMs-(performance.now()-lastInteraction)));
+  }
+  function begin() {
+    if (active || document.hidden) return;
+    const session={token:token(),sequence:0,pending:Promise.resolve(),interaction:false};active=session;
+    lastInteraction=performance.now();idleSchedule();
+    queue(session,'open').then(()=>{links.forEach(link=>{link.hidden=false;});}).catch(()=>{if(active===session) stop();});
+  }
+  function interaction() {
+    if (document.hidden) return;
+    lastInteraction=performance.now();
+    if (!active) begin();
+    else {active.interaction=true;idleSchedule();}
+  }
+  for (const name of ['scroll','wheel','pointerdown','touchstart','keydown'])
+    document.addEventListener(name,interaction,{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) stop();});
+  window.addEventListener('pagehide',stop);
+  setInterval(()=>{
+    if (!active) return;
+    if (document.hidden || performance.now()-lastInteraction>=idleMs) {stop();return;}
+    const session=active,action=session.interaction?'interaction':'heartbeat';session.interaction=false;
+    queue(session,action).catch(()=>{if(active===session) stop();});
+  },10000);
+  begin();
 })();

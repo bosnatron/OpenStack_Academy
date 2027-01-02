@@ -38,7 +38,9 @@
     </section>
     <h3 data-i18n="professor_members">Učenici</h3><ul id="professor-members"></ul>
     <h3 data-i18n="professor_results">Rezultati</h3><ul id="professor-results"></ul>
+    <h3 data-i18n="study_time_title">Vrijeme učenja</h3><ul id="professor-study-times"></ul>
     <p><a id="professor-csv" class="academy-nav-button" href="#" data-i18n="professor_export_csv" hidden>Preuzmi CSV</a>
+      <a id="professor-xml" class="academy-nav-button" href="#" data-i18n="professor_export_xml" hidden>Preuzmi XML</a>
       <% IF pdf_available %><a id="professor-pdf" class="academy-nav-button" href="#" data-i18n="professor_export_pdf" hidden>Preuzmi PDF</a><% END %></p>
     <h3 data-i18n="professor_invitations">Pozivnice</h3><ul id="professor-invitations"></ul>
     <form id="professor-invite-form" class="academy-auth-form" method="post" action="/academy/api/classes/invitations/issue">
@@ -70,7 +72,7 @@
     <p id="professor-status" role="status" aria-live="polite"></p>
   </form>
 </section>
-<script src="/js/academy-professor.js" defer></script>
+<script src="/js/academy-professor.js?v=study-automatic-1" defer></script>
 <script src="/js/academy-professor-materials.js" defer></script>
 
 <script src="/js/academy-achievement-professor.js" defer></script>

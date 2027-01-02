@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use parent 'Academy::Storage';
-use Academy::Storage qw(valid_id require_active_role learner_admitted);
+use Academy::Storage qw(valid_id require_active_role require_ceo_admin learner_admitted);
 use Academy::QuestionAccess qw(ordinary_draft_clause);
 use Academy::SQLiteCompat ();
 
@@ -35,10 +35,8 @@ my %queries=(
       FROM academy_invitations i WHERE i.id>? ORDER BY i.id LIMIT ?},
     lessons => q{SELECT id,position,next_lesson_id,assessment_enabled,assessment_revision,timing_revision,student_available,study_wait_seconds,answer_wait_seconds
       FROM academy_lessons WHERE id>? ORDER BY id LIMIT ?},
-    study_times => q{SELECT s.id,s.learner_id,s.lesson_id,s.started_at,s.running_since,s.accumulated_seconds,
-      CASE WHEN s.running_since IS NOT NULL THEN 1 ELSE 0 END AS running,
-      s.accumulated_seconds + CASE WHEN s.running_since IS NOT NULL
-        THEN MAX(0,CAST(strftime('%s','now') AS INTEGER)-s.running_since) ELSE 0 END AS total_seconds,
+    study_times => q{SELECT s.id,s.learner_id,s.lesson_id,s.started_at,s.accumulated_seconds AS total_seconds,
+      (SELECT COALESCE(SUM(all_s.accumulated_seconds),0) FROM academy_study_time all_s WHERE all_s.learner_id=s.learner_id) AS overall_seconds,
       a.registered_at,i.username FROM academy_study_time s
       JOIN academy_accounts a ON a.id=s.learner_id LEFT JOIN academy_local_identities i ON i.account_id=s.learner_id
       WHERE s.id>? ORDER BY s.id LIMIT ?},
@@ -87,6 +85,7 @@ sub list {
     croak 'invalid cursor' unless !ref($after) && $after =~ /\A(?:0|[1-9][0-9]{0,17})\z/;
     return $self->_transaction(sub {
         require_active_role($self->{dbh},$admin,'administrator');
+        require_ceo_admin($self->{dbh},$admin,$self->{ceo_account_id}) if $kind eq 'study_times';
         if ($kind eq 'questions' && (!defined($self->{ceo_account_id}) || $admin ne $self->{ceo_account_id})) {
             return $self->{dbh}->selectall_arrayref(q{SELECT q.id,q.lesson_id,q.approved,q.revision,q.prompt_bs,q.prompt_en,
               q.choice1_bs,q.choice1_en,q.choice2_bs,q.choice2_en,q.choice3_bs,q.choice3_en,q.choice4_bs,q.choice4_en,q.correct_choice

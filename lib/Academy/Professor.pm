@@ -59,7 +59,7 @@ sub _report {
     my $rows=$self->{dbh}->selectall_arrayref(q{SELECT m.learner_id,i.username,a.registered_at FROM academy_class_members m
       JOIN academy_accounts a ON a.id=m.learner_id LEFT JOIN academy_local_identities i ON i.account_id=m.learner_id WHERE m.class_id=?},{Slice=>{}},$class);
     my %names=map {$_->{learner_id}=>$_} @$rows;
-    for my $row (@{$report->{members}},@{$report->{results}}) {
+    for my $row (@{$report->{members}},@{$report->{results}},@{$report->{study_times}}) {
         my $account=$names{$row->{learner_id}} || {};
         $row->{username}=$account->{username};$row->{registered_at}=$account->{registered_at};
     }

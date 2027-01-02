@@ -45,6 +45,9 @@ my $report=$prof->class_report(session=>$s->(1),class_id=>$class)->{data};
 is_deeply([map {$_->{username}} @{$report->{members}}],['=formula','učenik'],'report includes usernames only for the class members');
 ok(!grep(exists($_->{contact_email}),@{$report->{members}}),'report does not expose contact addresses');
 is(Academy::ReportExport::_safe_cell("\x{a0}=fictional",1),"'\x{a0}=fictional",'Unicode whitespace cannot precede an unescaped formula prefix');
+ok(-r Academy::ReportExport::resolve_font_path(undef),'bundled font is available when no font is configured');
+my $local_prof=Academy::Professor->new(dbh=>$db,max_age=>600,idle_timeout=>120,clock=>sub{1000});
+like($local_prof->export_report(session=>$s->(1),class_id=>$class,format=>'pdf',language=>'en')->{data},qr/^%PDF-/,'class PDF uses the bundled font in the local profile');
 SKIP: {
     skip 'Unicode font or pdftotext unavailable',4 unless -r $font && system('sh','-c','command -v pdftotext >/dev/null 2>&1')==0;
     my $pdf=$prof->export_report(session=>$s->(1),class_id=>$class,format=>'pdf',language=>'bs')->{data};

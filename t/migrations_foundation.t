@@ -8,10 +8,10 @@ use Academy::Migrations;
 
 my $dir=tempdir(CLEANUP=>1);
 my $db="$dir/fixture.sqlite";
-is(Academy::Migrations->apply(database_path=>$db,migration_dir=>'migrations'),29,'applies all twenty-nine migrations');
+is(Academy::Migrations->apply(database_path=>$db,migration_dir=>'migrations'),30,'applies all thirty migrations');
 is(Academy::Migrations->apply(database_path=>$db,migration_dir=>'migrations'),0,'repeat migration is idempotent');
 my $h=DBI->connect("dbi:SQLite:dbname=$db",'','',{RaiseError=>1,PrintError=>0});
-is($h->selectrow_array('SELECT COUNT(*) FROM academy_schema_migrations'),29,'records the applied migration hashes');
+is($h->selectrow_array('SELECT COUNT(*) FROM academy_schema_migrations'),30,'records the applied migration hashes');
 is($h->selectrow_array(q{SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name='academy_invalidate_challenges_on_contact_change'}),1,'trigger is present');
 $h->disconnect;
 mkdir "$dir/copies" or die $!;

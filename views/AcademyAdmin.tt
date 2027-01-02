@@ -55,7 +55,7 @@
       <option value="classes" data-i18n="admin_classes">Razredi</option>
       <option value="invitations" data-i18n="admin_invitations">Pozivnice</option>
       <option value="lessons" data-i18n="admin_lessons">Lekcije</option>
-      <option value="study_times" data-i18n="study_time_title">Vrijeme učenja</option>
+      <% IF ceo_access %><option value="study_times" data-i18n="study_time_title">Vrijeme učenja</option><% END %>
       <option value="questions" data-i18n="admin_questions">Pitanja</option>
       <option value="materials" data-i18n="admin_materials">Nastavni materijali</option>
       <option value="results" data-i18n="admin_results">Rezultati</option>
@@ -129,4 +129,4 @@
     </form>
   </section>
 </section>
-<script src="/js/academy-admin.js" defer></script>
+<script src="/js/academy-admin.js?v=study-automatic-1" defer></script>

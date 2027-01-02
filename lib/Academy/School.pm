@@ -178,7 +178,11 @@ sub class_report {
         my $members=$dbh->selectall_arrayref('SELECT learner_id,joined_at FROM academy_class_members WHERE class_id=? ORDER BY learner_id',{Slice=>{}},$class);
         my $results=$dbh->selectall_arrayref(q{SELECT a.learner_id,a.lesson_id,a.id AS attempt_id,a.score,a.result,a.graded_at
           FROM assessment_attempts a JOIN academy_class_members m ON m.learner_id=a.learner_id AND m.class_id=a.class_id WHERE a.class_id=? AND a.state='graded' ORDER BY a.id},{Slice=>{}},$class);
-        return { class=>$class_info, members=>$members, results=>$results };
+        my $study=$dbh->selectall_arrayref(q{SELECT s.learner_id,s.lesson_id,s.started_at,s.accumulated_seconds AS total_seconds,
+          (SELECT COALESCE(SUM(x.accumulated_seconds),0) FROM academy_study_time x WHERE x.learner_id=s.learner_id) AS overall_seconds
+          FROM academy_study_time s JOIN academy_class_members m ON m.learner_id=s.learner_id
+          WHERE m.class_id=? ORDER BY s.learner_id,s.lesson_id},{Slice=>{}},$class);
+        return { class=>$class_info, members=>$members, results=>$results, study_times=>$study };
     });
 }
 1;

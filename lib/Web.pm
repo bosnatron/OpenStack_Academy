@@ -68,6 +68,14 @@ get '/' => sub {
         next_page => $next };
 };
 
+get '/academy/privacy' => sub {
+    my $enabled=foundation_auth_enabled();
+    return template 'AcademyPrivacy',{unlocked=>session('academy_unlocked'),
+      authenticated=>$enabled ? Academy::ApiRoutes->learner_signed_in(session->id) : 0,
+      admin_authenticated=>$enabled ? Academy::ApiRoutes->administrator_authorized(session->id) : 0,
+      professor_access=>$enabled ? Academy::ApiRoutes->professor_authorized(session->id) : 0,previous_page=>'/'};
+};
+
 post '/api/chess/unlock' => sub {
     content_type 'application/json';
     my $body = request->body // '';

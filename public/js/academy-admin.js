@@ -17,7 +17,7 @@
     lessons:[['id','admin_id'],['position','admin_position'],['assessment_enabled','admin_assessment_enabled'],['student_available','admin_available'],['study_wait_seconds','admin_study_wait'],['answer_wait_seconds','admin_answer_wait']],
     questions:[['id','admin_id'],['lesson_id','admin_lesson_id'],['question','admin_question_content'],['correct_choice','admin_correct_answer'],['approved','admin_approved'],['revision','admin_revision']],
     materials:[['id','admin_id'],['lesson_id','admin_lesson_id'],['kind','admin_material_kind'],['status','admin_state'],['revision','admin_revision'],['title_bs','admin_material_title_bs'],['title_en','admin_material_title_en']],
-    study_times:[['id','admin_id'],['username','auth_username'],['lesson_id','admin_lesson_id'],['started_at','study_started'],['total_seconds','study_total'],['running','admin_state']],
+    study_times:[['id','admin_id'],['username','auth_username'],['lesson_id','admin_lesson_id'],['started_at','study_started'],['total_seconds','study_total'],['overall_seconds','study_overall']],
     results:[['id','admin_id'],['learner_id','admin_learner_id'],['lesson_id','admin_lesson_id'],['class_id','admin_class_id'],['state','admin_state'],['score','admin_score'],['result','admin_result'],['invalidated','admin_attempt_invalidated']]
   };
   let items=[], cursors=[0], busy=false, selectedMaterial=null, materialUncertain=false, selectedQuestion=null, questionUncertain=false;
@@ -30,8 +30,7 @@
       return `${row.username || '—'} · ${date}`;
     }
     if (select.value==='study_times' && key==='started_at') return new Date(Number(row[key])*1000).toLocaleString(lang);
-    if (select.value==='study_times' && key==='running') return t(Number(row[key])?'study_running':'study_paused');
-    if (select.value==='study_times' && key==='total_seconds') {const n=Math.max(0,Number(row[key])||0);return `${Math.floor(n/3600)} h ${Math.floor(n%3600/60)} min ${Math.floor(n%60)} s`;}
+    if (select.value==='study_times' && (key==='total_seconds' || key==='overall_seconds')) {const n=Math.max(0,Number(row[key])||0);return `${Math.floor(n/3600)} h ${Math.floor(n%3600/60)} min ${Math.floor(n%60)} s`;}
     if (key==='question') return ['bs','en'].map(lang=>`${lang.toUpperCase()}: ${row['prompt_'+lang]}\n${[1,2,3,4].map(n=>`${n}. ${row['choice'+n+'_'+lang]}`).join('\n')}`).join('\n\n');
     if (key==='kind' && ['teaching','solution'].includes(row[key])) return t('professor_materials_'+row[key]);
     if (key==='expires_at' && row[key]) return new Date(Number(row[key])*1000).toLocaleString(document.documentElement.lang==='en'?'en-GB':'bs-BA');

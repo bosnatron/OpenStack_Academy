@@ -16,7 +16,7 @@ $db->do('INSERT INTO academy_accounts(id,identity_verified) VALUES(1,1)');$db->d
 $db->do('INSERT INTO academy_lessons(id,position) VALUES(1,1)');$db->do(q{INSERT INTO assessment_attempts(id,learner_id,lesson_id,state) VALUES(1,1,1,'open')});$db->disconnect;
 ok(!eval {Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations');1},'pre-binding course upgrade is held instead of guessing lesson identities');
 BoundCourseFixture->prepare($path);
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),2,'verified bound course applies reorder and login migrations');
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),3,'verified bound course applies later migrations');
 $db=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$db->do('PRAGMA foreign_keys=ON');
 is($db->selectrow_array('SELECT invalidated FROM assessment_attempts WHERE id=1'),0,'existing open attempt remains valid after migration');
 ok(!eval {$db->do(q{INSERT INTO assessment_attempts(learner_id,lesson_id,state) VALUES(1,1,'open')});1},'live open attempt still prevents duplicate attempt');

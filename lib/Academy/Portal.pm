@@ -18,6 +18,7 @@ my %operations=(
     'learner.begin_study' => ['learner','begin_study'],
     'learner.start_study_time' => ['learner','start_study_time'],
     'learner.change_study_time' => ['learner','change_study_time'],
+    'learner.study_activity' => ['learner','study_activity'],
     'learner.start_attempt' => ['learner','start_attempt'],
     'learner.read_attempt' => ['learner','read_attempt'],
     'learner.answer' => ['learner','answer'],

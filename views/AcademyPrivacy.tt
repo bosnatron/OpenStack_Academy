@@ -1,0 +1,6 @@
+<section class="academy-lesson" aria-labelledby="privacy-title">
+  <h1 id="privacy-title" data-i18n="privacy_title">Privatnost</h1>
+  <p data-i18n="privacy_study">Academy bilježi početak lekcije i ukupno vrijeme učenja.</p>
+  <p data-i18n="privacy_details">Ne bilježimo položaj skrolanja, pritisnute tipke ni druge detalje aktivnosti.</p>
+  <p data-i18n="privacy_access">Podatke možete vidjeti u svom izvještaju.</p>
+</section>

@@ -23,6 +23,7 @@ $db->do(q{INSERT INTO academy_professor_verifications(professor_id,status,review
 
 # Additional schema and approval fixtures required by current admission policy.
 { open my $f,'<','migrations/025_independent_admission.sql' or die $!; local $/; my $sql=<$f>; close $f; $sql =~ s/^--[^\n]*\n//mg; $db->do($_) for grep {/\S/} split /;/,$sql; }
+{ open my $f,'<','migrations/026_study_time_registration.sql' or die $!; local $/; my $sql=<$f>; close $f; $db->{sqlite_allow_multiple_statements}=1;$db->do($sql);$db->{sqlite_allow_multiple_statements}=0; }
 $db->do(q{INSERT INTO academy_independent_admission(learner_id,status,revision,reviewed_by) VALUES (4,'approved',1,7),(8,'approved',1,7)});
 my $school=Academy::School->new(dbh=>$db);
 my $revision=sub {my ($id)=@_;return $db->selectrow_array('SELECT revision FROM academy_classes WHERE id=?',undef,$id)};

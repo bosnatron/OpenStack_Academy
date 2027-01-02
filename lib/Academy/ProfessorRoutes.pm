@@ -9,8 +9,8 @@ sub install {
         unless (session('academy_unlocked') && Academy::ApiRoutes->professor_authorized(session->id)) {
             status 403;return 'Access unavailable';
         }
-        my $font=config->{academy_foundation}{report_font_path};
-        my $pdf_available=defined($font) && !ref($font) && -f $font && -r $font;
+        require Academy::ReportExport;
+        my $pdf_available=defined Academy::ReportExport::resolve_font_path(config->{academy_foundation}{report_font_path});
         return template 'AcademyProfessor',{authenticated=>1,professor_access=>1,unlocked=>1,previous_page=>'/',pdf_available=>$pdf_available};
     };
     return 1;

@@ -31,7 +31,7 @@ $h=db($path);is($h->selectrow_array('SELECT unlocked FROM academy_progress WHERE
 # Reproduce a previously applied historical binding migration in a fictional
 # fixture. The current upgrader does not run that inference on old courses.
 apply_historical_027($h);$h->disconnect;
-is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),2,'bound existing course applies the reorder and login migrations');
+is(Academy::Migrations->apply(database_path=>$path,migration_dir=>'migrations'),3,'bound existing course applies the later migrations');
 $h=db($path);my $original=$h->selectall_arrayref('SELECT competency_id,lesson_id FROM academy_competency_bindings ORDER BY competency_id',{Slice=>{}});
 is(scalar @$original,11,'eleven existing lesson identities are bound');
 is($h->selectrow_array(q{SELECT lesson_id FROM academy_competency_bindings WHERE competency_id='perl.first_programs'}),108,'Perl is bound to the original lesson identity');

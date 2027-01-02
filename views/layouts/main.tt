@@ -8,7 +8,7 @@
   <title>Perl Academy</title>
   <% IF canonical_url %><link rel="canonical" href="<% canonical_url | html %>"><% END %>
   <link rel="stylesheet" href="/css/style.css">
-  <script src="/js/academy-i18n.js?v=orbital-1" defer></script>
+  <script src="/js/academy-i18n.js?v=study-automatic-1" defer></script>
 </head>
 <body class="terminal-theme<% IF unlocked || linux_choice || admin_authenticated %> lesson-index<% END %>">
   <% IF academy_first_login_wisdom %><div id="academy-first-login-wisdom" class="academy-wisdom" role="status" data-i18n="first_login_wisdom">Nije sramota ne znati. Sramota je pretvarati se da znaš.</div><script src="/js/academy-first-login.js" defer></script><% END %>
@@ -25,15 +25,7 @@
   </header>
   <main class="container" id="main-content">
     <% IF study_lesson_id && !admin_preview %>
-    <section id="academy-study-time" data-lesson-id="<% study_lesson_id | html %>" aria-labelledby="study-time-title">
-      <h2 id="study-time-title" data-i18n="study_time_title">Vrijeme učenja</h2>
-      <p><span data-i18n="study_started">Početak učenja</span>: <time id="study-time-started">—</time></p>
-      <p><span data-i18n="study_total">Utrošeno vrijeme za učenje</span>: <output id="study-time-total">—</output></p>
-      <p id="study-time-status" role="status" aria-live="polite"></p>
-      <button id="study-time-toggle" type="button" class="academy-nav-button" disabled></button>
-      <p data-i18n="study_time_running_note">Dok ne pauzirate, vrijeme se računa i kada zatvorite stranicu.</p>
-    </section>
-    <script src="/js/academy-study-time.js" defer></script>
+    <script src="/js/academy-study-time.js?v=automatic-1" data-lesson-id="<% study_lesson_id | html %>" defer></script>
     <% END %>
     <% content %>
     <% IF previous_page || next_page || next_locked %>
@@ -45,7 +37,7 @@
     <% END %>
   </main>
   <footer class="site-footer">
-    <div class="container">© 2026 Perl Academy · <a href="/license.html" data-i18n="licenses">Autorska prava i licence</a></div>
+    <div class="container">© 2026 Perl Academy · <a href="/license.html" data-i18n="licenses">Autorska prava i licence</a> · <a href="/academy/privacy" data-i18n="privacy_title">Privatnost</a></div>
   </footer>
   <img class="slackware-penguin" src="/images/slackware-mascot.svg" width="512" height="594" alt="Pingvin Tux" data-i18n-alt="mascot">
   <div id="creditMagnifier" class="magnifier" aria-hidden="true"><p id="magnifiedCredit" class="magnified-credit"></p></div>

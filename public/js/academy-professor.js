@@ -2,9 +2,9 @@
   'use strict';
   const form=document.querySelector('#professor-create-class'),list=document.querySelector('#professor-classes'),status=document.querySelector('#professor-status');
   const selected=document.querySelector('#professor-class'),detailsStatus=document.querySelector('#professor-details-status');
-  const members=document.querySelector('#professor-members'),results=document.querySelector('#professor-results'),invitations=document.querySelector('#professor-invitations');
+  const members=document.querySelector('#professor-members'),results=document.querySelector('#professor-results'),invitations=document.querySelector('#professor-invitations'),studyTimes=document.querySelector('#professor-study-times');
   const inviteForm=document.querySelector('#professor-invite-form'),inviteNote=document.querySelector('#professor-invite-note'),inviteToken=document.querySelector('#professor-invite-token');
-  const csv=document.querySelector('#professor-csv'),pdf=document.querySelector('#professor-pdf'),refreshButton=document.querySelector('#professor-refresh');
+  const csv=document.querySelector('#professor-csv'),xml=document.querySelector('#professor-xml'),pdf=document.querySelector('#professor-pdf'),refreshButton=document.querySelector('#professor-refresh');
   const editControls=document.querySelector('#professor-edit-controls'),editForm=document.querySelector('#professor-edit-form'),archive=document.querySelector('#professor-archive');
   if (!form || !list || !status || !selected || !detailsStatus || !members || !results || !invitations || !inviteForm || !inviteNote || !inviteToken || !csv || !refreshButton || !editControls || !editForm || !archive) return;
   const t=key=>window.AcademyI18n.t(key), show=key=>window.AcademyI18n.setStatus(status,()=>t(key));
@@ -89,8 +89,8 @@
   window.addEventListener('academy:languagechange',expiryLanguage);expiryLanguage();
   inviteForm.addEventListener('reset',()=>{dateInput.setCustomValidity('');closeCalendar();});
   function drawDetails() {
-    members.replaceChildren();results.replaceChildren();invitations.replaceChildren();
-    csv.hidden=!current;if (pdf) pdf.hidden=!current;editControls.hidden=!current;
+    members.replaceChildren();results.replaceChildren();invitations.replaceChildren();studyTimes.replaceChildren();
+    csv.hidden=!current;xml.hidden=!current;if (pdf) pdf.hidden=!current;editControls.hidden=!current;
     if (!current) {syncControls();return;}
     const id=current.id,lang=document.documentElement.lang==='en'?'en':'bs';
     const registration=row=>row.registered_at == null ? t('registration_unknown') : new Date(Number(row.registered_at)*1000).toLocaleDateString(lang==='en'?'en-GB':'bs-BA');
@@ -99,6 +99,7 @@
       editId=id;editRevision=current.report.class.revision;
     }
     csv.href=`/academy/api/classes/${encodeURIComponent(id)}/export/csv?language=${lang}`;
+    xml.href=`/academy/api/classes/${encodeURIComponent(id)}/export/xml?language=${lang}`;
     if (pdf) pdf.href=`/academy/api/classes/${encodeURIComponent(id)}/export/pdf?language=${lang}`;
     for (const member of current.report.members) {
       const row=document.createElement('li');row.append(document.createTextNode(`${t('professor_member_id')}: ${member.learner_id}${member.username ? ' · '+member.username : ''} · ${t('registration_date')}: ${registration(member)} `));
@@ -108,6 +109,11 @@
     for (const result of current.report.results) {
       const row=document.createElement('li');const key='assessment_result_'+String(result.result).replace(/ /g,'_');
       row.textContent=`${t('professor_member_id')}: ${result.learner_id}${result.username ? ' · '+result.username : ''} · ${t('registration_date')}: ${registration(result)} · ${t('admin_lesson_id')}: ${result.lesson_id} · ${result.score}/10 · ${t(key)}`;results.append(row);
+    }
+    for (const study of current.report.study_times) {
+      const duration=n=>`${Math.floor(n/3600)} h ${Math.floor(n%3600/60)} min ${n%60} s`;
+      const started=new Date(Number(study.started_at)*1000),startedText=`${pad(started.getDate())}.${pad(started.getMonth()+1)}.${started.getFullYear()}. ${pad(started.getHours())}:${pad(started.getMinutes())}`;
+      const row=document.createElement('li');row.textContent=`${study.username || study.learner_id} · ${t('registration_date')}: ${registration(study)} · ${t('admin_lesson_id')}: ${study.lesson_id} · ${t('study_started')}: ${startedText} · ${t('study_total')}: ${duration(Number(study.total_seconds))} · ${t('study_overall')}: ${duration(Number(study.overall_seconds))}`;studyTimes.append(row);
     }
     for (const item of current.invitations) {
       const row=document.createElement('li');const expiry=new Date(Number(item.expires_at)*1000);

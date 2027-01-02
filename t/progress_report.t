@@ -6,10 +6,12 @@ my $dir=tempdir(CLEANUP=>1);my $path="$dir/fixture.sqlite";
 sub connect_db {my $d=DBI->connect("dbi:SQLite:dbname=$path",'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});$d->do('PRAGMA foreign_keys=ON');return $d}
 my $db=connect_db();my $now=time;my $session=sub {{account_id=>$_[0],generation=>0,issued_at=>$now,last_seen=>$now}};
 my $learner=Academy::Learner->new(dbh=>$db,max_age=>600,idle_timeout=>120,ceo_account_id=>1);
-my $clock=Academy::StudyTime->new(dbh=>$db);my $s=$clock->start(learner_id=>2,lesson_id=>1);
-$db->do('UPDATE academy_study_time SET running_since=running_since-180 WHERE learner_id=2 AND lesson_id=1');
-my $paused=$clock->change(learner_id=>2,lesson_id=>1,revision=>$s->{revision},action=>'pause');
-ok(!$paused->{running} && $paused->{total_seconds}>=180,'elapsed study time is saved at pause');
+my $tick=int(time);no warnings 'redefine';local *Academy::StudyTime::_now=sub {$tick};
+my $clock=Academy::StudyTime->new(dbh=>$db);my $token='a'x32;
+$clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$token,sequence=>1,action=>'open');
+for my $seq (2..19) {$tick+=10;$clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$token,sequence=>$seq,action=>'heartbeat')}
+my $paused=$clock->activity(learner_id=>2,lesson_id=>1,tab_token=>$token,sequence=>20,action=>'close');
+ok(!$paused->{running} && $paused->{total_seconds}==180,'confirmed study time is saved on close');
 my $total=$paused->{total_seconds};$clock->start(learner_id=>2,lesson_id=>1);$clock->start(learner_id=>2,lesson_id=>1);
 is($db->selectrow_array('SELECT accumulated_seconds FROM academy_study_time WHERE learner_id=2 AND lesson_id=1'),$total,'repeated starts while paused do not double-count');
 is($db->selectrow_array('SELECT COUNT(*) FROM academy_achievements WHERE learner_id=2'),0,'study time alone does not award an achievement');
@@ -23,6 +25,7 @@ $svc->review(professor_id=>4,submission_id=>$submission,expected_revision=>1,dec
 my $xml=decode('UTF-8',$learner->export_progress(session=>$session->(2),format=>'xml',language=>'bs')->{data});
 like($xml,qr/<progress language="bs" learner_id="2"/,'Bosnian XML belongs to the session learner');
 like($xml,qr/study_seconds="$total" timer="paused"/,'XML contains stored pause-aware study time');
+like($xml,qr/overall_study_seconds="$total"/,'XML contains the overall study total');
 like($xml,qr/<assessment [^>]*score="8"[^>]*completed_at=/,'XML includes completed score and date');
 like($xml,qr/<practical [^>]*name="Siguran početak"[^>]*approved_at=/,'XML includes actual practical approval and date');
 unlike($xml,qr/private fictional work/,'submitted work is not unnecessarily exported');

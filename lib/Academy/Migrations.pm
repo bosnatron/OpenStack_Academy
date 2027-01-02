@@ -35,6 +35,7 @@ my @EXPECTED = qw(
     027_competency_bindings.sql
     028_curriculum_order.sql
     029_first_login_wisdom.sql
+    030_automatic_study_time.sql
 );
 
 # Administrative setup only. Neither this database path nor this directory may
