@@ -29,9 +29,11 @@ with sync_playwright() as pw:
         option=page.locator('#professor-class option').filter(has_text=school);option.wait_for(state='attached');class_id=option.get_attribute('value');page.locator('#professor-class').select_option(class_id)
         year=datetime.now().year+1
         page.locator('#professor-expiry-date').fill(f'02.01.{year}.');page.locator('#professor-expiry-time').fill('12:30')
+        assert page.locator('#professor-calendar-toggle').is_enabled() and page.locator('#professor-calendar-unavailable').is_hidden()
         page.locator('#professor-calendar-toggle').click()
         assert 'January' in page.locator('#professor-calendar').inner_text()
-        page.locator('#professor-expiry-date').fill(f'03.11.{year}.')
+        page.locator('#professor-expiry-date').fill('');page.locator('#professor-expiry-date').press_sequentially(f'0311{year}')
+        assert page.locator('#professor-expiry-date').input_value()==f'03.11.{year}.'
         assert 'November' in page.locator('#professor-calendar').inner_text()
         assert page.locator('#professor-expiry').input_value()==f'{year}-11-03T12:30'
         page.locator('.academy-language-select').select_option('bs');assert 'novembar' in page.locator('#professor-calendar').inner_text()
@@ -60,6 +62,15 @@ with sync_playwright() as pw:
         page.on('dialog',lambda dialog:dialog.accept());page.locator('#professor-archive').click()
         page.wait_for_function("document.querySelector('#professor-class').value === ''")
         assert teacher.request.get(base+f'/academy/api/classes/{class_id}/report').status==403
+        fallback=teacher.new_page();fallback.route('**/js/academy-professor.js*',lambda route:route.abort());fallback.goto(base+'/academy/professor')
+        assert fallback.locator('#professor-expiry').is_hidden() and fallback.locator('#professor-expiry-date').is_visible()
+        assert fallback.locator('#professor-calendar-toggle').is_disabled() and fallback.locator('#professor-calendar-unavailable').is_visible()
+        assert fallback.locator('#professor-invite-form button[type=submit]').is_disabled()
+        fallback.close()
+        missing_language=teacher.new_page();missing_language.route('**/js/academy-i18n.js*',lambda route:route.abort());missing_language.goto(base+'/academy/professor')
+        assert missing_language.locator('#professor-expiry').is_hidden() and missing_language.locator('#professor-expiry-date').is_visible()
+        assert missing_language.locator('#professor-calendar-toggle').is_disabled() and missing_language.locator('#professor-invite-form button[type=submit]').is_disabled()
+        missing_language.close()
         results.append({'width':width,'result':'PASS'});student.close();teacher.close()
     browser.close()
 print(json.dumps({'status':'PASS','cases':results,'data':'fictional only','external_network':'blocked'}))

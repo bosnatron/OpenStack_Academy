@@ -44,17 +44,19 @@
       <% IF pdf_available %><a id="professor-pdf" class="academy-nav-button" href="#" data-i18n="professor_export_pdf" hidden>Preuzmi PDF</a><% END %></p>
     <h3 data-i18n="professor_invitations">Pozivnice</h3><ul id="professor-invitations"></ul>
     <form id="professor-invite-form" class="academy-auth-form" method="post" action="/academy/api/classes/invitations/issue">
-      <label for="professor-expiry" data-i18n="professor_expiry">Pozivnica ističe</label>
-      <input id="professor-expiry" name="expiry" type="datetime-local" required>
-      <div id="professor-expiry-bs" hidden>
+      <span data-i18n="professor_expiry">Pozivnica ističe</span>
+      <input id="professor-expiry" name="expiry" type="datetime-local" hidden disabled>
+      <div id="professor-expiry-bs">
         <label for="professor-expiry-date" data-i18n="professor_expiry_date">Datum isteka (dan.mjesec.godina)</label>
-        <input id="professor-expiry-date" type="text" inputmode="numeric" placeholder="DD.MM.GGGG." autocomplete="off" disabled>
-        <button id="professor-calendar-toggle" type="button" class="academy-nav-button" aria-expanded="false" aria-controls="professor-calendar" data-i18n="professor_calendar">Kalendar</button>
+        <input id="professor-expiry-date" type="text" inputmode="numeric" placeholder="DD.MM.GGGG." autocomplete="off" required>
+        <button id="professor-calendar-toggle" type="button" class="academy-nav-button" aria-expanded="false" aria-controls="professor-calendar" data-i18n="professor_calendar" disabled>Kalendar</button>
+        <p id="professor-calendar-unavailable" role="status" data-i18n="professor_calendar_unavailable">Kalendar nije dostupan. Osvježite stranicu.</p>
         <div id="professor-calendar" class="professor-calendar" hidden></div>
         <label for="professor-expiry-time" data-i18n="professor_expiry_time">Vrijeme isteka</label>
-        <input id="professor-expiry-time" type="text" inputmode="numeric" placeholder="HH:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" disabled>
+        <input id="professor-expiry-time" type="text" inputmode="numeric" placeholder="HH:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" autocomplete="off" required>
       </div>
-      <button type="submit" class="academy-nav-button" data-i18n="professor_issue">Kreiraj pozivnicu</button>
+      <button type="submit" class="academy-nav-button" data-i18n="professor_issue" disabled>Kreiraj pozivnicu</button>
+      <noscript><p>Za kreiranje pozivnice uključite JavaScript. / Enable JavaScript to create an invitation.</p></noscript>
     </form>
     <p id="professor-invite-note" data-i18n="professor_invite_note" hidden>Kopirajte ovaj kod sada; neće biti ponovo prikazan.</p>
     <code id="professor-invite-token"></code>
@@ -72,7 +74,7 @@
     <p id="professor-status" role="status" aria-live="polite"></p>
   </form>
 </section>
-<script src="/js/academy-professor.js?v=study-automatic-1" defer></script>
+<script src="/js/academy-professor.js?v=calendar-2" defer></script>
 <script src="/js/academy-professor-materials.js" defer></script>
 
 <script src="/js/academy-achievement-professor.js" defer></script>

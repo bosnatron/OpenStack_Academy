@@ -8,7 +8,7 @@
   <title>Perl Academy</title>
   <% IF canonical_url %><link rel="canonical" href="<% canonical_url | html %>"><% END %>
   <link rel="stylesheet" href="/css/style.css">
-  <script src="/js/academy-i18n.js?v=study-automatic-1" defer></script>
+  <script src="/js/academy-i18n.js?v=calendar-2" defer></script>
 </head>
 <body class="terminal-theme<% IF unlocked || linux_choice || admin_authenticated %> lesson-index<% END %>">
   <% IF academy_first_login_wisdom %><div id="academy-first-login-wisdom" class="academy-wisdom" role="status" data-i18n="first_login_wisdom">Nije sramota ne znati. Sramota je pretvarati se da znaš.</div><script src="/js/academy-first-login.js" defer></script><% END %>

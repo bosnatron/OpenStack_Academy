@@ -6,7 +6,7 @@
   const inviteForm=document.querySelector('#professor-invite-form'),inviteNote=document.querySelector('#professor-invite-note'),inviteToken=document.querySelector('#professor-invite-token');
   const csv=document.querySelector('#professor-csv'),xml=document.querySelector('#professor-xml'),pdf=document.querySelector('#professor-pdf'),refreshButton=document.querySelector('#professor-refresh');
   const editControls=document.querySelector('#professor-edit-controls'),editForm=document.querySelector('#professor-edit-form'),archive=document.querySelector('#professor-archive');
-  if (!form || !list || !status || !selected || !detailsStatus || !members || !results || !invitations || !inviteForm || !inviteNote || !inviteToken || !csv || !refreshButton || !editControls || !editForm || !archive) return;
+  if (!window.AcademyI18n || !form || !list || !status || !selected || !detailsStatus || !members || !results || !invitations || !inviteForm || !inviteNote || !inviteToken || !csv || !refreshButton || !editControls || !editForm || !archive) return;
   const t=key=>window.AcademyI18n.t(key), show=key=>window.AcademyI18n.setStatus(status,()=>t(key));
   const showDetails=key=>window.AcademyI18n.setStatus(detailsStatus,()=>t(key));
   let current=null,version=0,writing=false,editId=null,editRevision=null;
@@ -72,6 +72,7 @@
     drawCalendar();calendar.hidden=false;calendarToggle.setAttribute('aria-expanded','true');
   });
   dateInput.addEventListener('input',()=>{
+    if (/^\d{8}$/.test(dateInput.value)) dateInput.value=`${dateInput.value.slice(0,2)}.${dateInput.value.slice(2,4)}.${dateInput.value.slice(4)}.`;
     syncExpiryDate();
     const date=parsedDate();
     if (!calendar.hidden && date && (calendarYear!==date.year || calendarMonth!==date.month-1)) {
@@ -86,6 +87,7 @@
     syncExpiryDate();
     if (!calendar.hidden) drawCalendar();
   }
+  calendarToggle.disabled=false;document.querySelector('#professor-calendar-unavailable').hidden=true;
   window.addEventListener('academy:languagechange',expiryLanguage);expiryLanguage();
   inviteForm.addEventListener('reset',()=>{dateInput.setCustomValidity('');closeCalendar();});
   function drawDetails() {
