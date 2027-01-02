@@ -27,10 +27,21 @@ with sync_playwright() as pw:
   spent=db.execute('SELECT accumulated_seconds FROM academy_study_time WHERE learner_id=2 AND lesson_id=1').fetchone()[0];time.sleep(2)
   assert db.execute('SELECT accumulated_seconds FROM academy_study_time WHERE learner_id=2 AND lesson_id=1').fetchone()[0]==spent
   page.goto(base+'/academy/privacy');expect(page.locator('body')).to_contain_text('scroll positions');assert ctx.request.get(base+'/Step02',max_redirects=0).status==302
+  # Leave while the open request has reached SQLite but its response is still
+  # delayed; page teardown must not strand an open activity token.
+  page.add_init_script('''(() => {if(location.pathname!='/Step01'||sessionStorage.getItem('delayed-open-tested'))return;
+    const original=window.fetch;let delayed=false;
+    window.fetch=(url,options)=>{const open=String(url).includes('/study/time/activity') && options?.body?.get('action')==='open';
+      if(open && !delayed){delayed=true;sessionStorage.setItem('delayed-open-tested','1');
+        return original(url,options).then(response=>new Promise(resolve=>setTimeout(()=>resolve(response),2000)));}
+      return original(url,options);};})();''')
   page.goto(base+'/Step01');deadline=time.monotonic()+10
   while not db.execute('SELECT COUNT(*) FROM academy_study_activity_tabs WHERE learner_id=2 AND closed=0').fetchone()[0] and time.monotonic()<deadline:time.sleep(.1)
   assert db.execute('SELECT COUNT(*) FROM academy_study_activity_tabs WHERE learner_id=2 AND closed=0').fetchone()[0]>=1
   page.goto(base+'/')
+  deadline=time.monotonic()+10
+  while db.execute('SELECT COUNT(*) FROM academy_study_activity_tabs WHERE learner_id=2 AND closed=0').fetchone()[0] and time.monotonic()<deadline:time.sleep(.1)
+  assert db.execute('SELECT COUNT(*) FROM academy_study_activity_tabs WHERE learner_id=2 AND closed=0').fetchone()[0]==0
   if width==1440:
    events=[]
    def simulate(route):

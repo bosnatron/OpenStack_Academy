@@ -52,23 +52,27 @@ sub activity {
       && defined($action) && !ref($action) && $action =~ /\A(?:open|heartbeat|interaction|close)\z/;
     return $self->_transaction(sub {
       $self->_eligible($learner,$lesson);my $dbh=$self->{dbh};my $now=_now();
+      # A page may close before its open response provides a server clock
+      # anchor. Zero on a close is a conservative, unanchored stop marker.
+      my $unanchored=$action eq 'close' && defined($args{event_at}) && !ref($args{event_at}) && $args{event_at} eq '0';
       my $event=$now;
-      if (defined($args{event_at}) && $action ne 'open') {
+      if (defined($args{event_at}) && $action ne 'open' && !$unanchored) {
         $event=valid_id($args{event_at});$event=$now if $event>$now;
       }
       $dbh->do('DELETE FROM academy_study_activity_tabs WHERE last_seen<?',undef,$now-600);
       my $row=$dbh->selectrow_hashref(q{SELECT lesson_id,last_seen,last_interaction,sequence,closed
         FROM academy_study_activity_tabs WHERE learner_id=? AND tab_token=?},undef,$learner,$token);
       if (!$row) {
-        croak 'activity unavailable' unless $action eq 'open' && $seq==1;
+        croak 'activity unavailable' unless ($action eq 'open' && $seq==1) || ($unanchored && $seq>=2);
         $self->start(learner_id=>$learner,lesson_id=>$lesson);
-        $dbh->do(q{INSERT INTO academy_study_activity_tabs(learner_id,lesson_id,tab_token,last_seen,last_interaction,sequence)
-          VALUES(?,?,?,?,?,?)},undef,$learner,$lesson,$token,$now,$now,$seq);
+        $dbh->do(q{INSERT INTO academy_study_activity_tabs(learner_id,lesson_id,tab_token,last_seen,last_interaction,sequence,closed)
+          VALUES(?,?,?,?,?,?,?)},undef,$learner,$lesson,$token,$now,$now,$seq,$unanchored?1:0);
         $dbh->do('INSERT OR IGNORE INTO academy_study_activity_clock(learner_id,last_accounted) VALUES(?,?)',undef,$learner,$now);
         return $self->_snapshot($learner,$lesson,$now);
       }
       croak 'activity unavailable' unless $row->{lesson_id}==$lesson;
       return $self->_snapshot($learner,$lesson,$now) if $seq <= $row->{sequence};
+      $event=$row->{last_seen} if $unanchored;
       croak 'activity unavailable' if $row->{closed} || $action eq 'open' || $event<$row->{last_seen};
       my ($accounted)=$dbh->selectrow_array('SELECT last_accounted FROM academy_study_activity_clock WHERE learner_id=?',undef,$learner);
       croak 'activity unavailable' unless defined $accounted;
